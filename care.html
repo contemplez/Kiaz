@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>気圧が下がる日の自律神経ケア｜ストレッチ・入浴・睡眠のヒント｜KIAZ</title>
+    <meta name="description" content="気圧や天気の変化でからだが重い日に。ストレッチ、ぬるめの入浴、睡眠、水分補給など、今日からできる自律神経を整えるセルフケアのヒントをまとめました。">
+    <meta name="theme-color" content="#fff8f3">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="KIAZ">
+    <meta property="og:title" content="気圧が下がる日の自律神経ケア｜ストレッチ・入浴・睡眠のヒント｜KIAZ">
+    <meta property="og:description" content="気圧や天気の変化でからだが重い日に。ストレッチ、ぬるめの入浴、睡眠、水分補給など、今日からできる自律神経を整えるセルフケアのヒントをまとめました。">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 44 44%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect x=%224%22 y=%224%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%235a362c%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%23ff7a8a%22 stroke=%22%235a362c%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221%22 r=%2213%22 fill=%22%23fff%22 stroke=%22%235a362c%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3%22 fill=%22none%22 stroke=%22%23ffb8c2%22 stroke-width=%222.2%22 stroke-dasharray=%221.4 2.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20.5 21.4L26.3 14.8%22 stroke=%22%235a362c%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221.4%22 r=%222.4%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2215.7%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2225.3%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2216.3%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225.9%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2213%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Ccircle cx=%2228%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Cpath d=%22M18.8 29.8q1.7 1.8 3.4 0%22 fill=%22none%22 stroke=%22%235a362c%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z%22 fill=%22%23fff3d6%22/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        // 暖色ライトテーマ: slateを「クリーム〜ココア」の反転スケールに置き換え
+                        slate: {
+                            50: '#2f1c16', 100: '#432820', 200: '#5a362c', 300: '#6e4538',
+                            400: '#8a5e4e', 500: '#9a6f5d', 600: '#c99a84', 700: '#f1c6b1',
+                            800: '#fde6da', 850: '#fff1ea', 900: '#ffffff', 950: '#fff8f3'
+                        },
+                        // アクセント: コーラルピンク
+                        indigo: {
+                            200: '#9d2f4a', 300: '#b83a58', 400: '#e0526d', 500: '#f0647e',
+                            600: '#e8566f', 700: '#c9405a', 950: '#f58ca0'
+                        },
+                        emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
+                        amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
+                        orange: { 300: '#9a3412', 400: '#c2410c', 950: '#fdba74' },
+                        rose: { 200: '#9f1239', 300: '#be123c', 400: '#e11d48', 950: '#fda4af' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(253, 230, 218, 0.7); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(224, 140, 120, 0.5); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(224, 100, 100, 0.8); }
+        * { -webkit-tap-highlight-color: transparent; }
+        /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
+        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #ff7a8a; -webkit-text-stroke: 4px #5a362c; paint-order: stroke fill; text-shadow: 2px 2px 0 #5a362c, 3px 3px 0 #5a362c; letter-spacing: .04em; }
+        .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
+        main section { box-shadow: 0 10px 28px -12px rgba(217, 100, 90, 0.28) !important; }
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+            50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
+        }
+        .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
+        @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .mascot-float svg { animation: floaty 3.4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased pb-14">
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <a href="./" class="flex items-center gap-2 min-w-0">
+                <svg viewBox="0 0 44 44" class="w-10 h-10 shrink-0" aria-hidden="true">
+                    <rect x="4" y="4" width="38" height="38" rx="12" fill="#5a362c"/>
+                    <rect x="1.5" y="1.5" width="38" height="38" rx="12" fill="#ff7a8a" stroke="#5a362c" stroke-width="2.6"/>
+                    <circle cx="20.5" cy="21" r="13" fill="#fff" stroke="#5a362c" stroke-width="2.4"/>
+                    <path d="M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3" fill="none" stroke="#ffb8c2" stroke-width="2.2" stroke-dasharray="1.4 2.4" stroke-linecap="round"/>
+                    <path d="M20.5 21.4L26.3 14.8" stroke="#5a362c" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="20.5" cy="21.4" r="2.4" fill="#5a362c"/>
+                    <circle cx="15.7" cy="27.4" r="1.6" fill="#5a362c"/><circle cx="25.3" cy="27.4" r="1.6" fill="#5a362c"/>
+                    <circle cx="16.3" cy="26.8" r=".5" fill="#fff"/><circle cx="25.9" cy="26.8" r=".5" fill="#fff"/>
+                    <circle cx="13" cy="29.4" r="1.5" fill="#ffb8c2"/><circle cx="28" cy="29.4" r="1.5" fill="#ffb8c2"/>
+                    <path d="M18.8 29.8q1.7 1.8 3.4 0" fill="none" stroke="#5a362c" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff3d6"/>
+                </svg>
+                <span class="font-logo text-[26px] sm:text-[30px] leading-none">KIAZ</span>
+            </a>
+            <a href="./" class="shrink-0 text-xs font-bold text-indigo-300 hover:underline">← 気圧をチェック</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+        <div>
+            <h1 class="text-lg sm:text-2xl font-black text-slate-100 leading-snug">気圧が下がる日の、自律神経ケア</h1>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mt-2">
+                気圧や天気が変わる日に、からだが重い、だるい、と感じる方は少なくありません。
+                ここでは、毎日の暮らしの中でできる、自律神経を整えるセルフケアの例を紹介します。
+            </p>
+            <p class="text-[11px] text-slate-500 leading-relaxed mt-2">
+                ※ 医療行為や診断、治療を目的としたものではありません。効果には個人差があります。症状が気になるときは、かかりつけ医にご相談ください。
+            </p>
+        </div>
+
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🌅</span>朝：からだのスイッチを入れる</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きる時間をできるだけ毎日そろえます（休日も±1時間くらいに）。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きたらカーテンを開けて、朝の光を浴びます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>コップ1杯の水か白湯をゆっくり飲みます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>軽くでもいいので、朝ごはんを食べます。</span></li>
+            </ul>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🧘</span>ストレッチ・深呼吸（合計5分）</h2>
+            <ol class="space-y-2 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">1</span><span><b>深呼吸</b>：4秒かけて鼻から吸い、6〜8秒かけて口からゆっくり吐きます。5回くり返します。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">2</span><span><b>肩まわし</b>：両肩を前から後ろへ、大きく10回まわします。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">3</span><span><b>首のストレッチ</b>：頭をゆっくり横に倒し、20秒キープ。反対側も行います。痛いところまで倒さないでください。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">4</span><span><b>耳をやさしくほぐす</b>：耳を軽くつまんで、上・横・下に引っぱり、後ろへ5回まわします。気持ちよく感じる強さで行います。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">5</span><span><b>ふくらはぎ</b>：かかとの上げ下げを15回。足の血のめぐりを意識します。</span></li>
+            </ol>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>38〜40℃くらいのぬるめのお湯に、10〜15分ほどつかります。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>熱すぎるお湯や長風呂は、かえって疲れるので避けます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>寝る1〜2時間前に入ると、気持ちよく眠りに入りやすくなります。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>入浴の前後に、コップ1杯の水分をとります。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>シャワーだけの日は、首の後ろや肩にお湯をあてて温めます。</span></li>
+            </ul>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">😴</span>睡眠：就寝前は、静かに</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>寝る前の1時間は、スマホやパソコンの画面を控えめにします。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>午後のカフェインと、寝る前のお酒は控えめにします。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>部屋は暗めにして、静かな音楽や、ゆっくりした呼吸で気持ちを落ち着けます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>眠れない夜があっても、翌朝の起床時間はそろえておきます。</span></li>
+            </ul>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🥗</span>食事・水分：こまめに、バランスよく</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>水分をこまめにとります。のどが渇く前に少しずつ飲みます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>食事を抜かず、主食・主菜・副菜をそろえます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>冷たいものをとりすぎず、温かい飲み物も取り入れます。</span></li>
+            </ul>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">📅</span>予定の立て方：余裕をもたせる</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>気圧の変化が大きい日は、予定を詰めこみすぎず、休める時間を入れておきます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>大事な用事は、体調注意度が低い日にずらせるか、前日までに考えます。</span></li>
+                <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>「今日はつらくなりそう」と思う日は、早めに休む・早めに帰る、を選んでOKです。</span></li>
+            </ul>
+        </section>
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-black text-slate-100">🎯 レベル別・過ごし方の目安</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="rounded-xl border border-rose-500/40 bg-rose-950/25 p-3">
+                    <div class="text-xs font-black text-rose-400 mb-0.5">🔴 Lv.4 要警戒</div>
+                    <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">予定に余裕を。睡眠を最優先に、ぬるめの入浴と深呼吸で早めに休みます。</div>
+                </div>
+                <div class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3">
+                    <div class="text-xs font-black text-orange-400 mb-0.5">🟠 Lv.3 警戒</div>
+                    <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">早めの休息と、無理をしないスケジュールを。軽いストレッチをはさみます。</div>
+                </div>
+                <div class="rounded-xl border border-amber-500/40 bg-amber-950/25 p-3">
+                    <div class="text-xs font-black text-amber-400 mb-0.5">🟡 Lv.2 注意</div>
+                    <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">こまめな水分補給と、肩・首のストレッチで体調を整えておきます。</div>
+                </div>
+                <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-3">
+                    <div class="text-xs font-black text-emerald-400 mb-0.5">🟢 Lv.1 安定</div>
+                    <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">普段どおりにお過ごしください。生活リズムを保つ日にします。</div>
+                </div>
+            </div>
+        </section>
+        <section class="rounded-2xl border-2 border-rose-500/50 bg-rose-950/25 p-4 sm:p-5 shadow-lg space-y-2">
+            <h2 class="text-sm sm:text-base font-black text-rose-300">⚠️ こんなときは、すぐ医療機関へ</h2>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>これまでにない、突然の激しい頭痛がある</span></li>
+                <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>ろれつが回らない、顔や手足にしびれ・力が入らない感じがある</span></li>
+                <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>立っていられないほどの強いめまいや、意識がぼんやりする</span></li>
+                <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>胸の痛みや、強い息苦しさがある</span></li>
+            </ul>
+            <p class="text-[11px] text-slate-400 leading-relaxed">緊急と感じたら、迷わず救急（119番）や医療機関へ。つらい症状が続くときや、繰り返すときは、かかりつけ医に相談してください。</p>
+        </section>
+
+        <a href="./" class="block text-center rounded-2xl bg-slate-900 border-2 border-slate-800 hover:border-indigo-500 p-4 text-sm font-black text-indigo-300 transition">今日の気圧と体調注意度をチェックする ›</a>
+
+        <footer class="text-[11px] text-slate-500 px-1 pt-2 leading-relaxed">
+            本ページは現在βテスト版です。内容は一般的なセルフケアの情報であり、医師の診断や治療に代わるものではありません。
+        </footer>
+    </main>
+</body>
+</html>
