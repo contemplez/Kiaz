@@ -3,9 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>気圧チェッカー 72h β | 気圧・気温・天気と体調ログ</title>
+    <title>気圧チェッカー 72h｜3日先までの気圧・気温グラフと体調注意度の目安</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 40 40%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2213%22 fill=%22%23ff7a8a%22/%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2213.5%22 cy=%2224%22 r=%226%22/%3E%3Ccircle cx=%2221%22 cy=%2219%22 r=%228.2%22/%3E%3Ccircle cx=%2228.5%22 cy=%2224.2%22 r=%225.8%22/%3E%3Crect x=%2213.5%22 y=%2224%22 width=%2215%22 height=%226.4%22 rx=%223.2%22/%3E%3C/g%3E%3Ccircle cx=%2217%22 cy=%2224.6%22 r=%222%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2225%22 cy=%2224.6%22 r=%222%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2217.7%22 cy=%2223.9%22 r=%22.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225.7%22 cy=%2223.9%22 r=%22.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2213.6%22 cy=%2227.3%22 r=%221.7%22 fill=%22%23ffb8c2%22/%3E%3Ccircle cx=%2228.4%22 cy=%2227.3%22 r=%221.7%22 fill=%22%23ffb8c2%22/%3E%3Cpath d=%22M19.4 27.2q1.6 1.9 3.2 0%22 fill=%22none%22 stroke=%22%235a362c%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M31.5 5.5c.9-1.5 3.3-.9 3.3 1 0 1.5-1.7 2.5-3.3 3.9-1.6-1.4-3.3-2.4-3.3-3.9 0-1.9 2.4-2.5 3.3-1z%22 fill=%22%23fff3d6%22/%3E%3Cpath d=%22M8 8.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z%22 fill=%22%23fff3d6%22/%3E%3C/svg%3E">
-    <meta name="description" content="Open-Meteoの気象データをもとに、72時間先までの気圧変化と体調注意度の目安を表示します。体調ログで自分の傾向も振り返れます。">
+    <meta name="description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
+    <meta name="theme-color" content="#fff8f3">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <!-- SNS共有(OGP)。公開URLが決まったら og:url / og:image / canonical を追加します -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="気圧チェッカー 72h">
+    <meta property="og:title" content="気圧チェッカー 72h｜3日先までの気圧・気温グラフと体調注意度の目安">
+    <meta property="og:description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="気圧チェッカー 72h｜3日先までの気圧・気温グラフと体調注意度の目安">
+    <meta name="twitter:description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"気圧チェッカー 72h","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"ja","description":"気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
@@ -129,7 +141,7 @@
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"></path></svg>
                         </div>
-                        <input id="locationSearchInput" type="text" placeholder="例: 新宿区西新宿2丁目、渋谷駅、熊本市北区" class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
+                        <input id="locationSearchInput" type="text" placeholder="例: 東京都新宿区、渋谷駅、東京都新宿区西新宿2-8-1" class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
                         <button id="clearSearchBtn" type="button" class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 text-xs">✕</button>
                     </div>
                     <button id="modalGpsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
@@ -426,6 +438,33 @@
                     <button id="clearLogsBtn" type="button" class="text-[11px] text-slate-500 hover:text-rose-300 transition">すべて削除</button>
                 </div>
                 <div id="logList" class="space-y-1.5"></div>
+            </div>
+        </section>
+
+        <!-- このサイトについて（検索エンジンにも伝わる説明文） -->
+        <section id="about" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="text-sm sm:text-base font-bold text-slate-100">気圧チェッカー 72h について</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                気圧の変化で、頭が重い、だるい、肩や首がこる、と感じる方は少なくありません。
+                このサイトは、これから72時間（3日間）の気圧・気温・天気をグラフで確認し、「いつ気をつけたいか」の目安をひと目で分かるようにするためのツールです。
+            </p>
+            <div class="space-y-2.5">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-100">体調注意度（Lv.1〜Lv.4）とは？</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">気圧が1時間・3時間・6時間のあいだにどれだけ下がるかを基準に、4段階で表示します。感度（敏感・標準・鈍感）を切り替えて、ご自身の感じ方に合わせられます。</p>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-100">体調ログでできること</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">頭痛・だるさ・めまいなどをワンタップで記録し、過去7日間の気圧グラフに重ねて振り返れます。記録はお使いの端末の中にだけ保存され、サーバーには送りません。</p>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-100">地点の選び方</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">47都道府県の一覧、住所・駅名の検索、現在地（GPS）から選べます。気象データは数km四方の単位で提供されるため、同じ市区町村内での違いは小さくなります。</p>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-100">ご利用にあたって</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">表示はOpen-Meteoの気象データをもとにした体調管理の目安で、医療行為や診断を目的としたものではありません。体調がすぐれないときは、かかりつけ医にご相談ください。</p>
+                </div>
             </div>
         </section>
 
@@ -740,13 +779,7 @@
 
             updateLocationLabels();
 
-            if (save) {
-                try {
-                    localStorage.setItem(STORAGE_KEY_LOCATION, JSON.stringify(state.location));
-                } catch (e) {
-                    console.warn('localStorageへの保存をスキップしました:', e);
-                }
-            }
+            if (save) persistLocation(state.location);
 
             if (state.isDemoMode) {
                 state.isDemoMode = false;
@@ -760,9 +793,35 @@
             fetchHistory();
         }
 
+        // 地点の保存: localStorage と Cookie の両方に書く（アプリ内ブラウザ等で片方が消える対策）
+        const COOKIE_KEY = 'baro_loc';
+
+        function persistLocation(loc) {
+            const json = JSON.stringify(loc);
+            let ok = false;
+            try { localStorage.setItem(STORAGE_KEY_LOCATION, json); ok = true; } catch (e) { console.warn('localStorageに保存できません:', e); }
+            try {
+                document.cookie = `${COOKIE_KEY}=${encodeURIComponent(json)}; max-age=31536000; path=/; SameSite=Lax`;
+                if (document.cookie.indexOf(COOKIE_KEY + '=') !== -1) ok = true;
+            } catch (e) { console.warn('Cookieに保存できません:', e); }
+            if (!ok) showToast('この環境では地点を保存できません。次回は選び直しが必要です（プライベートモードやアプリ内ブラウザの可能性があります）。', 'error');
+        }
+
+        function readSavedLocationRaw() {
+            try {
+                const v = localStorage.getItem(STORAGE_KEY_LOCATION);
+                if (v) return v;
+            } catch (e) { /* 次の方法へ */ }
+            try {
+                const m = document.cookie.split('; ').find(c => c.startsWith(COOKIE_KEY + '='));
+                if (m) return decodeURIComponent(m.slice(COOKIE_KEY.length + 1));
+            } catch (e) { /* 保存なし */ }
+            return null;
+        }
+
         function loadSavedLocation() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY_LOCATION);
+                const raw = readSavedLocationRaw();
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
