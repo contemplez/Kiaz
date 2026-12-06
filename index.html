@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>気圧チェッカー 72h β | 気圧・気温・天気と体調ログ</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 40 40%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2213%22 fill=%22%23ff7a8a%22/%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2213.5%22 cy=%2224%22 r=%226%22/%3E%3Ccircle cx=%2221%22 cy=%2219%22 r=%228.2%22/%3E%3Ccircle cx=%2228.5%22 cy=%2224.2%22 r=%225.8%22/%3E%3Crect x=%2213.5%22 y=%2224%22 width=%2215%22 height=%226.4%22 rx=%223.2%22/%3E%3C/g%3E%3Ccircle cx=%2217%22 cy=%2224.6%22 r=%222%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2225%22 cy=%2224.6%22 r=%222%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2217.7%22 cy=%2223.9%22 r=%22.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225.7%22 cy=%2223.9%22 r=%22.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2213.6%22 cy=%2227.3%22 r=%221.7%22 fill=%22%23ffb8c2%22/%3E%3Ccircle cx=%2228.4%22 cy=%2227.3%22 r=%221.7%22 fill=%22%23ffb8c2%22/%3E%3Cpath d=%22M19.4 27.2q1.6 1.9 3.2 0%22 fill=%22none%22 stroke=%22%235a362c%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M31.5 5.5c.9-1.5 3.3-.9 3.3 1 0 1.5-1.7 2.5-3.3 3.9-1.6-1.4-3.3-2.4-3.3-3.9 0-1.9 2.4-2.5 3.3-1z%22 fill=%22%23fff3d6%22/%3E%3Cpath d=%22M8 8.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z%22 fill=%22%23fff3d6%22/%3E%3C/svg%3E">
+    <meta name="description" content="Open-Meteoの気象データをもとに、72時間先までの気圧変化と体調注意度の目安を表示します。体調ログで自分の傾向も振り返れます。">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        // 暖色ライトテーマ: slateを「クリーム〜ココア」の反転スケールに置き換え
+                        slate: {
+                            50: '#2f1c16', 100: '#432820', 200: '#5a362c', 300: '#6e4538',
+                            400: '#8a5e4e', 500: '#9a6f5d', 600: '#c99a84', 700: '#f1c6b1',
+                            800: '#fde6da', 850: '#fff1ea', 900: '#ffffff', 950: '#fff8f3'
+                        },
+                        // アクセント: コーラルピンク
+                        indigo: {
+                            200: '#9d2f4a', 300: '#b83a58', 400: '#e0526d', 500: '#f0647e',
+                            600: '#e8566f', 700: '#c9405a', 950: '#f58ca0'
+                        },
+                        emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
+                        amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
+                        orange: { 300: '#9a3412', 400: '#c2410c', 950: '#fdba74' },
+                        rose: { 200: '#9f1239', 300: '#be123c', 400: '#e11d48', 950: '#fda4af' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(253, 230, 218, 0.7); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(224, 140, 120, 0.5); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(224, 100, 100, 0.8); }
+        * { -webkit-tap-highlight-color: transparent; }
+        .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
+        main section { box-shadow: 0 10px 28px -12px rgba(217, 100, 90, 0.28) !important; }
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+            50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
+        }
+        .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
+        @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .mascot-float svg { animation: floaty 3.4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white pb-14">
+
+    <!-- ヘッダーバー -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <svg viewBox="0 0 40 40" class="w-11 h-11 shrink-0" aria-hidden="true">
+                    <rect width="40" height="40" rx="13" fill="#ff7a8a"/>
+                    <g fill="#fff"><circle cx="13.5" cy="24" r="6"/><circle cx="21" cy="19" r="8.2"/><circle cx="28.5" cy="24.2" r="5.8"/><rect x="13.5" y="24" width="15" height="6.4" rx="3.2"/></g>
+                    <circle cx="17" cy="24.6" r="2" fill="#5a362c"/><circle cx="25" cy="24.6" r="2" fill="#5a362c"/>
+                    <circle cx="17.7" cy="23.9" r=".7" fill="#fff"/><circle cx="25.7" cy="23.9" r=".7" fill="#fff"/>
+                    <circle cx="13.6" cy="27.3" r="1.7" fill="#ffb8c2"/><circle cx="28.4" cy="27.3" r="1.7" fill="#ffb8c2"/>
+                    <path d="M19.4 27.2q1.6 1.9 3.2 0" fill="none" stroke="#5a362c" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M31.5 5.5c.9-1.5 3.3-.9 3.3 1 0 1.5-1.7 2.5-3.3 3.9-1.6-1.4-3.3-2.4-3.3-3.9 0-1.9 2.4-2.5 3.3-1z" fill="#fff3d6"/>
+                    <path d="M8 8.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff3d6"/>
+                </svg>
+                <div class="min-w-0">
+                    <h1 class="font-display text-[17px] sm:text-[22px] font-normal text-indigo-300 leading-none whitespace-nowrap">
+                        気圧チェッカー <span class="ml-0.5 align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#ff7a8a] text-white font-sans">72h</span>
+                        <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">β版</span>
+                    </h1>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-1">気圧・気温・天気で「今日のからだ」をやさしくチェック ☁️</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
+                <button id="openLocationModalBtn" type="button" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] border border-slate-700/80 text-slate-100 rounded-xl px-2.5 sm:px-3.5 py-1.5 transition shadow-sm cursor-pointer max-w-[170px] sm:max-w-[320px]">
+                    <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"></path>
+                    </svg>
+                    <span class="flex flex-col items-end min-w-0 text-right leading-tight">
+                        <span id="selectedLocationSub" class="text-[10px] font-medium text-slate-400 break-words">東京都</span>
+                        <span id="selectedLocationLabel" class="text-xs sm:text-sm font-bold break-words">新宿区</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <button id="gpsBtn" type="button" title="現在地の気圧を取得" class="p-2 bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl text-slate-300 hover:text-indigo-400 transition flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 地点・市区町村検索モーダル -->
+    <div id="locationModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg bg-slate-900 border border-slate-700/90 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-100">地点を選択・検索</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">都道府県・市区町村・区名・駅名などで細かく検索できます</p>
+                </div>
+                <button id="closeLocationModalBtn" type="button" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" aria-label="閉じる">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scrollbar">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"></path></svg>
+                        </div>
+                        <input id="locationSearchInput" type="text" placeholder="例: 熊本市北区、新宿区、横浜市港北区..." class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
+                        <button id="clearSearchBtn" type="button" class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 text-xs">✕</button>
+                    </div>
+                    <button id="modalGpsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                        <span>📍</span>
+                        <span>現在地</span>
+                    </button>
+                </div>
+
+                <div id="searchResultsSection" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-300">検索候補</span>
+                        <span id="searchStatusText" class="text-[11px] text-slate-400"></span>
+                    </div>
+                    <div id="searchResultsList" class="space-y-1.5"></div>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <div class="flex items-baseline justify-between">
+                        <div class="text-xs font-bold text-slate-300">🗾 47都道府県から選ぶ</div>
+                        <div class="text-[10px] text-slate-500">県庁所在地のデータを表示</div>
+                    </div>
+                    <div id="prefectureGrid" class="space-y-2.5"></div>
+                    <div class="text-[10px] text-slate-500">お住まいの市区町村は、上の検索ボックスでさらに細かく指定できます。</div>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <div class="text-xs font-bold text-slate-300">⭐ 人気のエリア（区・市）</div>
+                    <div id="presetCitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- β版のご案内 -->
+        <div class="rounded-xl border border-amber-400/30 bg-amber-950/20 px-4 py-2.5 text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+            現在βテスト版です。表示はOpen-Meteoの気象データをもとに算出した体調注意度の目安で、医療行為や診断を目的としたものではありません。
+        </div>
+
+        <!-- 通知トースト -->
+        <div id="statusToast" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between border transition-all">
+            <span id="statusToastText"></span>
+            <button id="closeToastBtn" class="ml-3 opacity-70 hover:opacity-100 p-1">✕</button>
+        </div>
+
+        <!-- 1. ヒーローカード -->
+        <section id="heroCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-5 sm:p-6 shadow-xl transition-all duration-300">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+
+                <div class="space-y-3 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="heroLevelBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide bg-slate-800 text-slate-200 border border-slate-700">
+                            <span id="heroLevelIcon" class="text-base leading-none">⏳</span>
+                            <span id="heroLevelText">解析中...</span>
+                        </span>
+                        <span id="updateTime" class="text-xs text-slate-400 font-medium"></span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="heroMascot" class="mascot-float shrink-0 w-[68px] h-[68px] sm:w-20 sm:h-20"></div>
+                        <div class="min-w-0">
+                            <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-0.5">
+                                72時間先までの気圧推移をスキャン中
+                            </div>
+                            <h2 id="heroTitle" class="text-lg sm:text-2xl font-black text-slate-100 leading-tight tracking-tight">
+                                しばらくお待ちください
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div id="heroActionBox" class="inline-flex items-start sm:items-center gap-2 bg-slate-950/70 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200">
+                        <span class="text-base leading-none shrink-0 mt-0.5 sm:mt-0">💡</span>
+                        <span id="heroActionText">データを取得して過ごし方の目安を表示します。</span>
+                    </div>
+                </div>
+
+                <div class="flex md:flex-col items-stretch justify-between gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-4 md:min-w-[200px] shrink-0">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">72h 最大低下幅</div>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span id="heroMaxDrop" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
+                        </div>
+                        <div id="heroMaxHourly" class="text-[11px] font-medium text-slate-400 mt-0.5">
+                            最大1時間変化: --
+                        </div>
+                    </div>
+
+                    <div class="w-px md:w-full md:h-px bg-slate-800/90"></div>
+
+                    <div class="flex flex-col justify-center">
+                        <div class="text-[11px] text-slate-400">現在の気圧</div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="currentPressure" class="text-lg sm:text-xl font-extrabold text-slate-200">----</span>
+                            <span class="text-[11px] text-slate-400">hPa</span>
+                        </div>
+                        <div id="currentTrend" class="text-[11px] font-semibold text-slate-400">
+                            前時間比: --
+                        </div>
+                    </div>
+
+                    <div class="w-px md:w-full md:h-px bg-slate-800/90"></div>
+
+                    <div class="flex flex-col justify-center">
+                        <div class="text-[11px] text-slate-400">現在の天気・気温</div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="currentWeatherIcon" class="text-xl leading-none">--</span>
+                            <span id="currentTemp" class="text-lg sm:text-xl font-extrabold text-slate-200">--</span>
+                            <span class="text-[11px] text-slate-400">°C</span>
+                        </div>
+                        <div id="currentTempTrend" class="text-[11px] font-semibold text-slate-400">
+                            前時間比: --
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 72時間気圧変化グラフ -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100">72時間（3日間）の気圧変化グラフ</h3>
+                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
+                </div>
+
+                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+                    <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
+                    <span id="inspWeather" class="text-base leading-none">--</span>
+                    <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
+                    <span class="font-bold text-slate-200"><span id="inspTemp">--</span><span class="text-[10px] font-normal text-slate-400">°C</span></span>
+                    <span id="inspDiff" class="font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
+                    <span id="inspLevelBadge" class="font-black px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">Lv.1</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-rose-400"></span>気圧（左軸 hPa）</span>
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#8a5a48"></span>気温（右軸 ℃）</span>
+                <span>☀️ 天気</span>
+            </div>
+
+            <div class="flex items-start w-full">
+                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
+                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
+                        <canvas id="pressureChart"></canvas>
+                    </div>
+                </div>
+                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
+        </section>
+
+        <!-- 2. 判定基準ガイド＆感度切り替え -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                        <span>体調注意度レベルの判定基準</span>
+                        <span id="activeSensitivityLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">標準モード</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">ご自身の感じ方に合わせて感度を切り替えると、下の基準値と表示が連動します</p>
+                </div>
+
+                <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
+                    <button type="button" data-sensitivity="high" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">敏感</button>
+                    <button type="button" data-sensitivity="normal" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm">標準</button>
+                    <button type="button" data-sensitivity="low" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">鈍感</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="criteriaGrid">
+                <div id="guideCard1" class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-black text-emerald-400">Lv.1 安定</span>
+                        <span class="text-sm">🟢</span>
+                    </div>
+                    <div id="guideText1" class="text-[11px] text-slate-300 leading-relaxed font-medium">
+                        低下幅が基準未満<br><span class="text-slate-400">気圧変化は穏やか</span>
+                    </div>
+                </div>
+
+                <div id="guideCard2" class="rounded-xl border border-amber-400/35 bg-amber-950/20 p-3 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-black text-amber-300">Lv.2 注意</span>
+                        <span class="text-sm">🟡</span>
+                    </div>
+                    <div id="guideText2" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
+                </div>
+
+                <div id="guideCard3" class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-black text-orange-400">Lv.3 警戒</span>
+                        <span class="text-sm">🟠</span>
+                    </div>
+                    <div id="guideText3" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
+                </div>
+
+                <div id="guideCard4" class="rounded-xl border border-rose-500/45 bg-rose-950/30 p-3 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-black text-rose-400">Lv.4 要警戒</span>
+                        <span class="text-sm">🔴</span>
+                    </div>
+                    <div id="guideText4" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.5 3日間の体調注意度マップ -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-slate-100">🗓️ 3日間の体調注意度マップ</h3>
+                <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
+            </div>
+            <div id="dayMapContainer" class="space-y-3">
+                <div class="text-center py-4 text-sm text-slate-500">データを読み込み中...</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[10px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fde68a"></i>Lv.2 注意</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fdba74"></i>Lv.3 警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fb7185"></i>Lv.4 要警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f1e2da"></i>データなし</span>
+            </div>
+        </section>
+
+        <!-- 4. アラートタイムライン -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100">3日先の注意タイムライン</h3>
+                    <p class="text-[11px] text-slate-400">72時間以内に見込まれる Lv.2（注意）以上の気圧低下区間</p>
+                </div>
+                <span id="alertCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
+            </div>
+
+            <div id="timelineContainer" class="space-y-3">
+                <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
+            </div>
+        </section>
+
+        <!-- 5. 体調ログ -->
+        <section id="logSection" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+            <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-100">体調ログ</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">ワンタップで記録すると、過去7日間の気圧グラフに重ねて振り返れます。記録はこの端末のブラウザ内にのみ保存されます。</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <label for="logWhenSelect" class="text-[11px] font-bold text-slate-400">いつの記録？</label>
+                <select id="logWhenSelect" class="bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 px-2.5 py-1.5 outline-none focus:border-indigo-500">
+                    <option value="0">今</option>
+                    <option value="1">1時間前</option>
+                    <option value="3">3時間前</option>
+                    <option value="6">6時間前</option>
+                    <option value="12">12時間前</option>
+                    <option value="24">24時間前</option>
+                </select>
+            </div>
+
+            <div id="logButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+            <div id="logInsight" class="hidden rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed"></div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="text-xs font-bold text-slate-300">過去7日間の気圧・気温と体調の記録</h4>
+                    <span id="historyStatus" class="text-[11px] text-slate-500"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
+                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-rose-400"></span>気圧（左軸）</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#8a5a48"></span>気温（右軸）</span>
+                    <span>● 体調の記録</span>
+                </div>
+                <div class="flex items-start w-full">
+                    <canvas id="historyAxisLeft" class="shrink-0" style="width:40px;height:240px"></canvas>
+                    <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                        <div class="min-w-[760px] h-[240px] relative">
+                            <canvas id="historyChart"></canvas>
+                        </div>
+                    </div>
+                    <canvas id="historyAxisRight" class="shrink-0" style="width:40px;height:240px"></canvas>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="text-xs font-bold text-slate-300">最近の記録</h4>
+                    <button id="clearLogsBtn" type="button" class="text-[11px] text-slate-500 hover:text-rose-300 transition">すべて削除</button>
+                </div>
+                <div id="logList" class="space-y-1.5"></div>
+            </div>
+        </section>
+
+        <!-- フッター -->
+        <footer class="pt-2 space-y-3 text-[11px] text-slate-500 px-1">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+                <div>
+                    地点: <span id="footerCoordText" class="text-slate-400">--</span>
+                </div>
+                <button id="toggleDemoBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium transition">
+                    🌀 低気圧接近シミュレーションを試す
+                </button>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 leading-relaxed space-y-1.5">
+                <p>
+                    <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Weather data by Open-Meteo.com</a>
+                    （<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY 4.0</a>）
+                </p>
+                <p>
+                    本サービスは現在βテスト版です。Open-Meteoの気象データをもとに算出した体調注意度の目安を表示するもので、当サービス独自の天気予報ではありません。
+                    医療行為や診断を目的としたものではなく、体調管理の目安としてご利用ください。体調がすぐれない時やつらい時は、かかりつけ医にご相談ください。
+                </p>
+            </div>
+
+            <div id="feedbackRow" class="hidden text-center">
+                <a id="feedbackLink" href="#" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold transition">
+                    💬 ご意見・ご要望はこちら
+                </a>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        /**
+         * 気圧チェッカー 72h β
+         * Open-Meteo Forecast API & Geocoding API を使用（非商用・無料テスト版）
+         */
+
+        // ご意見フォーム（GoogleフォームやXのURL）を入れるとフッターにリンクが表示されます
+        const FEEDBACK_URL = '';
+
+        const STORAGE_KEY_LOCATION = 'baro_checker_selected_location_v2';
+        const STORAGE_KEY_LOGS = 'baro_checker_health_logs_v1';
+
+        const PRESET_LOCATIONS = [
+            { name: '新宿区', admin1: '東京都', lat: 35.6938, lon: 139.7034 },
+            { name: '渋谷区', admin1: '東京都', lat: 35.6619, lon: 139.7038 },
+            { name: '横浜市', admin1: '神奈川県', lat: 35.4437, lon: 139.6380 },
+            { name: '名古屋市', admin1: '愛知県', lat: 35.1815, lon: 136.9066 },
+            { name: '大阪市北区', admin1: '大阪府', lat: 34.7055, lon: 135.4983 },
+            { name: '京都市', admin1: '京都府', lat: 35.0116, lon: 135.7681 },
+            { name: '神戸市', admin1: '兵庫県', lat: 34.6901, lon: 135.1955 },
+            { name: '広島市', admin1: '広島県', lat: 34.3853, lon: 132.4553 },
+            { name: '福岡市博多区', admin1: '福岡県', lat: 33.5902, lon: 130.4207 },
+            { name: '熊本市北区', admin1: '熊本県', lat: 32.8511, lon: 130.7135 },
+            { name: '熊本市中央区', admin1: '熊本県', lat: 32.8032, lon: 130.7079 },
+            { name: '鹿児島市', admin1: '鹿児島県', lat: 31.5966, lon: 130.5571 },
+            { name: '札幌市中央区', admin1: '北海道', lat: 43.0555, lon: 141.3409 },
+            { name: '仙台市', admin1: '宮城県', lat: 38.2682, lon: 140.8694 },
+            { name: '那覇市', admin1: '沖縄県', lat: 26.2124, lon: 127.6809 }
+        ];
+
+        // 47都道府県（代表地点は県庁所在地）
+        const PREFECTURES = [{"region": "北海道・東北", "items": [{"name": "北海道", "city": "札幌市", "lat": 43.0642, "lon": 141.3469}, {"name": "青森県", "city": "青森市", "lat": 40.8244, "lon": 140.74}, {"name": "岩手県", "city": "盛岡市", "lat": 39.7036, "lon": 141.1527}, {"name": "宮城県", "city": "仙台市", "lat": 38.2688, "lon": 140.8721}, {"name": "秋田県", "city": "秋田市", "lat": 39.7186, "lon": 140.1024}, {"name": "山形県", "city": "山形市", "lat": 38.2405, "lon": 140.3634}, {"name": "福島県", "city": "福島市", "lat": 37.7503, "lon": 140.4676}]}, {"region": "関東", "items": [{"name": "茨城県", "city": "水戸市", "lat": 36.3418, "lon": 140.4468}, {"name": "栃木県", "city": "宇都宮市", "lat": 36.5658, "lon": 139.8836}, {"name": "群馬県", "city": "前橋市", "lat": 36.3912, "lon": 139.0608}, {"name": "埼玉県", "city": "さいたま市", "lat": 35.8617, "lon": 139.6455}, {"name": "千葉県", "city": "千葉市", "lat": 35.6073, "lon": 140.1063}, {"name": "東京都", "city": "新宿区", "lat": 35.6895, "lon": 139.6917}, {"name": "神奈川県", "city": "横浜市", "lat": 35.4478, "lon": 139.6425}]}, {"region": "中部", "items": [{"name": "新潟県", "city": "新潟市", "lat": 37.9026, "lon": 139.0236}, {"name": "富山県", "city": "富山市", "lat": 36.6953, "lon": 137.2113}, {"name": "石川県", "city": "金沢市", "lat": 36.5613, "lon": 136.6562}, {"name": "福井県", "city": "福井市", "lat": 36.0652, "lon": 136.2216}, {"name": "山梨県", "city": "甲府市", "lat": 35.6642, "lon": 138.5684}, {"name": "長野県", "city": "長野市", "lat": 36.6513, "lon": 138.181}, {"name": "岐阜県", "city": "岐阜市", "lat": 35.4233, "lon": 136.7607}, {"name": "静岡県", "city": "静岡市", "lat": 34.9769, "lon": 138.3831}, {"name": "愛知県", "city": "名古屋市", "lat": 35.1802, "lon": 136.9066}]}, {"region": "近畿", "items": [{"name": "三重県", "city": "津市", "lat": 34.7303, "lon": 136.5086}, {"name": "滋賀県", "city": "大津市", "lat": 35.0045, "lon": 135.8686}, {"name": "京都府", "city": "京都市", "lat": 35.0212, "lon": 135.7556}, {"name": "大阪府", "city": "大阪市", "lat": 34.6937, "lon": 135.5023}, {"name": "兵庫県", "city": "神戸市", "lat": 34.6913, "lon": 135.183}, {"name": "奈良県", "city": "奈良市", "lat": 34.6851, "lon": 135.8049}, {"name": "和歌山県", "city": "和歌山市", "lat": 34.226, "lon": 135.1675}]}, {"region": "中国", "items": [{"name": "鳥取県", "city": "鳥取市", "lat": 35.5039, "lon": 134.2377}, {"name": "島根県", "city": "松江市", "lat": 35.4723, "lon": 133.0505}, {"name": "岡山県", "city": "岡山市", "lat": 34.6618, "lon": 133.9344}, {"name": "広島県", "city": "広島市", "lat": 34.3853, "lon": 132.4553}, {"name": "山口県", "city": "山口市", "lat": 34.1861, "lon": 131.4714}]}, {"region": "四国", "items": [{"name": "徳島県", "city": "徳島市", "lat": 34.0658, "lon": 134.5593}, {"name": "香川県", "city": "高松市", "lat": 34.3401, "lon": 134.0434}, {"name": "愛媛県", "city": "松山市", "lat": 33.8416, "lon": 132.7657}, {"name": "高知県", "city": "高知市", "lat": 33.5597, "lon": 133.5311}]}, {"region": "九州・沖縄", "items": [{"name": "福岡県", "city": "福岡市", "lat": 33.6064, "lon": 130.4183}, {"name": "佐賀県", "city": "佐賀市", "lat": 33.2494, "lon": 130.2988}, {"name": "長崎県", "city": "長崎市", "lat": 32.7503, "lon": 129.8777}, {"name": "熊本県", "city": "熊本市", "lat": 32.8031, "lon": 130.7079}, {"name": "大分県", "city": "大分市", "lat": 33.2382, "lon": 131.6126}, {"name": "宮崎県", "city": "宮崎市", "lat": 31.9111, "lon": 131.4239}, {"name": "鹿児島県", "city": "鹿児島市", "lat": 31.5602, "lon": 130.5581}, {"name": "沖縄県", "city": "那覇市", "lat": 26.2124, "lon": 127.6809}]}];
+
+        const SENSITIVITY_CONFIG = {
+            high: {
+                label: '敏感モード',
+                lv2: { hourly: -0.6, drop3h: -1.3, drop6h: -2.2 },
+                lv3: { hourly: -1.1, drop3h: -2.3, drop6h: -4.0 },
+                lv4: { hourly: -1.7, drop3h: -3.6, drop6h: -6.5 }
+            },
+            normal: {
+                label: '標準モード',
+                lv2: { hourly: -0.9, drop3h: -1.8, drop6h: -3.2 },
+                lv3: { hourly: -1.4, drop3h: -3.0, drop6h: -5.5 },
+                lv4: { hourly: -2.1, drop3h: -4.8, drop6h: -8.5 }
+            },
+            low: {
+                label: '鈍感モード',
+                lv2: { hourly: -1.2, drop3h: -2.5, drop6h: -4.5 },
+                lv3: { hourly: -1.9, drop3h: -4.2, drop6h: -7.5 },
+                lv4: { hourly: -2.7, drop3h: -6.2, drop6h: -11.0 }
+            }
+        };
+
+        const LEVEL_META = {
+            1: {
+                level: 1,
+                shortName: 'Lv.1 安定',
+                fullName: 'Lv.1 安定',
+                icon: '🟢',
+                title: '72時間先まで大きな気圧低下は見込まれていません',
+                action: '気圧変化は穏やかです。普段通りにお過ごしください。',
+                heroBorder: 'border-emerald-500/40 bg-[#eaf7ef]',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                dropColor: 'text-emerald-400',
+                lineColor: '#10b981',
+                fillColor: 'rgba(16, 185, 129, 0.0)',
+                cardClass: 'border-emerald-500/30 bg-emerald-950/20'
+            },
+            2: {
+                level: 2,
+                shortName: 'Lv.2 注意',
+                fullName: 'Lv.2 注意・やや低下',
+                icon: '🟡',
+                title: 'やや気圧が下がる時間帯があります',
+                action: 'こまめな水分補給や軽いストレッチで、体調を整えておきましょう。',
+                heroBorder: 'border-amber-400/50 bg-[#fff6dc]',
+                badgeClass: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
+                dropColor: 'text-amber-300',
+                lineColor: '#f59e0b',
+                fillColor: 'rgba(245, 158, 11, 0.16)',
+                cardClass: 'border-amber-400/35 bg-amber-950/20'
+            },
+            3: {
+                level: 3,
+                shortName: 'Lv.3 警戒',
+                fullName: 'Lv.3 警戒・大きめの低下',
+                icon: '🟠',
+                title: '気圧が大きく下がる見込みの時間帯があります',
+                action: '早めの休息と、無理をしないスケジュール調整を心がけましょう。',
+                heroBorder: 'border-orange-500/60 bg-[#ffeedd]',
+                badgeClass: 'bg-orange-500/25 text-orange-300 border-orange-500/50',
+                dropColor: 'text-orange-400',
+                lineColor: '#f97316',
+                fillColor: 'rgba(249, 115, 22, 0.24)',
+                cardClass: 'border-orange-500/40 bg-orange-950/25'
+            },
+            4: {
+                level: 4,
+                shortName: 'Lv.4 要警戒',
+                fullName: 'Lv.4 要警戒・急な大幅低下',
+                icon: '🔴',
+                title: '非常に大きな気圧低下の見込みがあります',
+                action: '体調に変化を感じやすい時期です。十分な睡眠とセルフケアを心がけ、予定に余裕を持たせましょう。つらい時はかかりつけ医にご相談ください。',
+                heroBorder: 'border-rose-500/80 bg-[#ffe4e8] animate-danger-glow',
+                badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-500/60',
+                dropColor: 'text-rose-400',
+                lineColor: '#e11d48',
+                fillColor: 'rgba(244, 63, 94, 0.30)',
+                cardClass: 'border-rose-500/45 bg-rose-950/30'
+            }
+        };
+
+        // 体調ログの種類
+        const LOG_TYPES = {
+            headache: { label: '頭痛', icon: '🤕', color: '#f472b6' },
+            fatigue:  { label: 'だるさ', icon: '😪', color: '#a78bfa' },
+            dizzy:    { label: 'めまい', icon: '😵‍💫', color: '#38bdf8' },
+            stiff:    { label: '肩・首こり', icon: '😣', color: '#fb923c' },
+            good:     { label: '調子良い', icon: '😊', color: '#34d399' }
+        };
+
+        let state = {
+            location: { name: '新宿区', admin1: '東京都', lat: 35.6938, lon: 139.7034, isGps: false },
+            sensitivity: 'normal',
+            isDemoMode: false,
+            hourlyData: [],
+            alertEvents: [],
+            chartInstance: null,
+            historyChartInstance: null,
+            history: [],
+            historyError: '',
+            logs: [],
+            searchTimer: null
+        };
+
+        const els = {
+            openLocationModalBtn: document.getElementById('openLocationModalBtn'),
+            selectedLocationLabel: document.getElementById('selectedLocationLabel'),
+            selectedLocationSub: document.getElementById('selectedLocationSub'),
+            heroMascot: document.getElementById('heroMascot'),
+            dayMapContainer: document.getElementById('dayMapContainer'),
+            locationModal: document.getElementById('locationModal'),
+            closeLocationModalBtn: document.getElementById('closeLocationModalBtn'),
+            locationSearchInput: document.getElementById('locationSearchInput'),
+            clearSearchBtn: document.getElementById('clearSearchBtn'),
+            modalGpsBtn: document.getElementById('modalGpsBtn'),
+            searchResultsSection: document.getElementById('searchResultsSection'),
+            searchStatusText: document.getElementById('searchStatusText'),
+            searchResultsList: document.getElementById('searchResultsList'),
+            presetCitiesGrid: document.getElementById('presetCitiesGrid'),
+            prefectureGrid: document.getElementById('prefectureGrid'),
+            currentWeatherIcon: document.getElementById('currentWeatherIcon'),
+            currentTemp: document.getElementById('currentTemp'),
+            currentTempTrend: document.getElementById('currentTempTrend'),
+            inspTemp: document.getElementById('inspTemp'),
+            footerCoordText: document.getElementById('footerCoordText'),
+            gpsBtn: document.getElementById('gpsBtn'),
+            statusToast: document.getElementById('statusToast'),
+            statusToastText: document.getElementById('statusToastText'),
+            closeToastBtn: document.getElementById('closeToastBtn'),
+            heroCard: document.getElementById('heroCard'),
+            heroLevelBadge: document.getElementById('heroLevelBadge'),
+            heroLevelIcon: document.getElementById('heroLevelIcon'),
+            heroLevelText: document.getElementById('heroLevelText'),
+            updateTime: document.getElementById('updateTime'),
+            heroTimeWindow: document.getElementById('heroTimeWindow'),
+            heroTitle: document.getElementById('heroTitle'),
+            heroActionText: document.getElementById('heroActionText'),
+            heroMaxDrop: document.getElementById('heroMaxDrop'),
+            heroMaxHourly: document.getElementById('heroMaxHourly'),
+            currentPressure: document.getElementById('currentPressure'),
+            currentTrend: document.getElementById('currentTrend'),
+            activeSensitivityLabel: document.getElementById('activeSensitivityLabel'),
+            sensitivityBtns: document.querySelectorAll('.sensitivity-btn'),
+            guideText2: document.getElementById('guideText2'),
+            guideText3: document.getElementById('guideText3'),
+            guideText4: document.getElementById('guideText4'),
+            inspTime: document.getElementById('inspTime'),
+            inspWeather: document.getElementById('inspWeather'),
+            inspPressure: document.getElementById('inspPressure'),
+            inspDiff: document.getElementById('inspDiff'),
+            inspLevelBadge: document.getElementById('inspLevelBadge'),
+            timelineContainer: document.getElementById('timelineContainer'),
+            alertCountBadge: document.getElementById('alertCountBadge'),
+            toggleDemoBtn: document.getElementById('toggleDemoBtn'),
+            logWhenSelect: document.getElementById('logWhenSelect'),
+            logButtons: document.getElementById('logButtons'),
+            logInsight: document.getElementById('logInsight'),
+            historyStatus: document.getElementById('historyStatus'),
+            logList: document.getElementById('logList'),
+            clearLogsBtn: document.getElementById('clearLogsBtn'),
+            feedbackRow: document.getElementById('feedbackRow'),
+            feedbackLink: document.getElementById('feedbackLink')
+        };
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function getWeatherInfo(code, hour) {
+            const night = typeof hour === 'number' && (hour < 6 || hour >= 18);
+            if (code === 0) return { icon: night ? '🌙' : '☀️', text: '快晴' };
+            if (code <= 3) return { icon: night ? '☁️' : '⛅', text: '晴れ/曇り' };
+            if (code <= 48) return { icon: '☁️', text: '曇り/霧' };
+            if (code <= 67) return { icon: '🌧️', text: '雨' };
+            if (code <= 77) return { icon: '❄️', text: '雪' };
+            if (code <= 82) return { icon: '🌦️', text: 'にわか雨' };
+            if (code <= 99) return { icon: '⛈️', text: '雷雨' };
+            return { icon: '☁️', text: '曇り' };
+        }
+
+        const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
+
+        function formatDateWithWeekday(date) {
+            return `${date.getMonth() + 1}/${date.getDate()}(${WEEKDAYS_JA[date.getDay()]})`;
+        }
+
+        function formatDayLabel(date) {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+            const dateStr = formatDateWithWeekday(date);
+
+            if (diffDays === 0) return `今日 ${dateStr}`;
+            if (diffDays === 1) return `明日 ${dateStr}`;
+            if (diffDays === 2) return `明後日 ${dateStr}`;
+            return dateStr;
+        }
+
+        function formatShortDateTime(date) {
+            const h = String(date.getHours()).padStart(2, '0');
+            return `${formatDayLabel(date)} ${h}:00`;
+        }
+
+        function formatLogDateTime(date) {
+            const h = String(date.getHours()).padStart(2, '0');
+            const m = String(date.getMinutes()).padStart(2, '0');
+            return `${formatDateWithWeekday(date)} ${h}:${m}`;
+        }
+
+        // 都道府県・市・区まで細かく分けて表示するための分解
+        function getLocationParts(loc) {
+            if (loc.isGps) return { sub: '', main: loc.name || '現在地 (GPS)' };
+            const name = loc.name || '';
+            const subs = [loc.admin1, loc.admin2, loc.admin3].filter(v => v && v !== name && !name.startsWith(v));
+            const uniq = subs.filter((v, i) => subs.indexOf(v) === i);
+            return { sub: uniq.join(' '), main: name };
+        }
+
+        function formatLocationDisplayName(loc) {
+            const p = getLocationParts(loc);
+            return p.sub ? `${p.sub} ${p.main}` : p.main;
+        }
+
+        function updateLocationLabels() {
+            const p = getLocationParts(state.location);
+            els.selectedLocationSub.textContent = p.sub;
+            els.selectedLocationSub.classList.toggle('hidden', !p.sub);
+            els.selectedLocationLabel.textContent = p.main;
+            const displayName = formatLocationDisplayName(state.location);
+            els.footerCoordText.textContent = `${displayName} (${state.location.lat.toFixed(3)}, ${state.location.lon.toFixed(3)})`;
+        }
+
+        function setLocation(loc, save = true) {
+            state.location = {
+                name: loc.name,
+                admin1: loc.admin1 || '',
+                admin2: loc.admin2 || '',
+                admin3: loc.admin3 || '',
+                lat: Number(loc.lat),
+                lon: Number(loc.lon),
+                isGps: Boolean(loc.isGps)
+            };
+
+            updateLocationLabels();
+
+            if (save) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_LOCATION, JSON.stringify(state.location));
+                } catch (e) {
+                    console.warn('localStorageへの保存をスキップしました:', e);
+                }
+            }
+
+            if (state.isDemoMode) {
+                state.isDemoMode = false;
+                els.toggleDemoBtn.textContent = '🌀 低気圧接近シミュレーションを試す';
+                els.statusToast.classList.add('hidden');
+            }
+
+            renderPresetLocations();
+            renderPrefectureGrid();
+            fetchPressureData();
+            fetchHistory();
+        }
+
+        function loadSavedLocation() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LOCATION);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+                        state.location = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('保存済み地点の読み込みに失敗しました:', e);
+            }
+            updateLocationLabels();
+        }
+
+        function renderPresetLocations() {
+            els.presetCitiesGrid.innerHTML = PRESET_LOCATIONS.map((p, idx) => {
+                const isSelected = !state.location.isGps &&
+                    Math.abs(state.location.lat - p.lat) < 0.01 &&
+                    Math.abs(state.location.lon - p.lon) < 0.01;
+
+                return `
+                    <button type="button" data-preset-idx="${idx}" class="preset-city-btn text-left px-3 py-2 rounded-xl border text-xs transition flex flex-col ${
+                        isSelected
+                            ? 'bg-indigo-600/20 border-indigo-500 text-slate-100 font-bold shadow-sm'
+                            : 'bg-slate-950/70 hover:bg-slate-800 border-slate-800 text-slate-300'
+                    }">
+                        <span class="text-[10px] ${isSelected ? 'text-indigo-300' : 'text-slate-500'}">${escapeHtml(p.admin1)}</span>
+                        <span class="truncate font-bold mt-0.5">${escapeHtml(p.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            els.presetCitiesGrid.querySelectorAll('.preset-city-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = PRESET_LOCATIONS[Number(btn.dataset.presetIdx)];
+                    if (chosen) {
+                        setLocation(chosen, true);
+                        closeLocationModal();
+                        showToast(`地点を「${formatLocationDisplayName(chosen)}」に変更しました。`, 'info');
+                    }
+                });
+            });
+        }
+
+        function renderPrefectureGrid() {
+            els.prefectureGrid.innerHTML = PREFECTURES.map((g, gi) => {
+                const buttons = g.items.map((p, pi) => {
+                    const sel = !state.location.isGps &&
+                        Math.abs(state.location.lat - p.lat) < 0.01 &&
+                        Math.abs(state.location.lon - p.lon) < 0.01;
+                    const cls = sel
+                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                        : 'bg-slate-950/70 hover:bg-slate-800 border-slate-800 text-slate-200';
+                    return '<button type="button" data-pref="' + gi + '-' + pi + '" class="pref-btn px-1.5 py-2 rounded-lg border text-[11px] font-bold transition ' + cls + '">' + escapeHtml(p.name) + '</button>';
+                }).join('');
+                return '<div><div class="text-[10px] font-bold text-slate-500 mb-1">' + escapeHtml(g.region) + '</div><div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5">' + buttons + '</div></div>';
+            }).join('');
+
+            els.prefectureGrid.querySelectorAll('.pref-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [gi, pi] = btn.dataset.pref.split('-').map(Number);
+                    const p = PREFECTURES[gi].items[pi];
+                    const locObj = { name: p.city, admin1: p.name, lat: p.lat, lon: p.lon, isGps: false };
+                    setLocation(locObj, true);
+                    closeLocationModal();
+                    showToast('地点を「' + formatLocationDisplayName(locObj) + '」に変更しました。', 'info');
+                });
+            });
+        }
+
+        async function searchLocationsByQuery(query) {
+            const trimmed = query.trim();
+            if (!trimmed) {
+                els.searchResultsSection.classList.add('hidden');
+                els.clearSearchBtn.classList.add('hidden');
+                return;
+            }
+
+            els.clearSearchBtn.classList.remove('hidden');
+            els.searchResultsSection.classList.remove('hidden');
+            els.searchStatusText.textContent = '検索中...';
+
+            try {
+                const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=30&language=ja&format=json`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Geocoding APIエラー');
+                const data = await res.json();
+
+                const results = (data.results || []).filter(r => r.country_code === 'JP' || !r.country_code);
+                if (results.length === 0) {
+                    els.searchStatusText.textContent = '0件';
+                    els.searchResultsList.innerHTML = `
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-xs text-slate-400">
+                            一致する市区町村が見つかりませんでした。別の表記（例：「熊本市」「新宿」など）でお試しください。
+                        </div>
+                    `;
+                    return;
+                }
+
+                els.searchStatusText.textContent = `${results.length}件ヒット`;
+                els.searchResultsList.innerHTML = results.map((item, idx) => {
+                    const subLabel = [item.admin1, item.admin2, item.admin3].filter(Boolean).join(' ');
+                    return `
+                        <button type="button" data-search-idx="${idx}" class="search-result-item w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 hover:bg-indigo-950/50 border border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-100">${escapeHtml(item.name)}</div>
+                                <div class="text-[11px] text-slate-400">${escapeHtml(subLabel || '日本')}</div>
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-500 shrink-0">${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                els.searchResultsList.querySelectorAll('.search-result-item').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const chosen = results[Number(btn.dataset.searchIdx)];
+                        if (chosen) {
+                            const locObj = {
+                                name: chosen.name,
+                                admin1: chosen.admin1 || '',
+                                admin2: chosen.admin2 || '',
+                                admin3: chosen.admin3 || '',
+                                lat: chosen.latitude,
+                                lon: chosen.longitude,
+                                isGps: false
+                            };
+                            setLocation(locObj, true);
+                            closeLocationModal();
+                            showToast(`地点を「${formatLocationDisplayName(locObj)}」に変更しました。`, 'info');
+                        }
+                    });
+                });
+            } catch (err) {
+                console.warn('地名検索エラー:', err);
+                els.searchStatusText.textContent = '通信エラー';
+                els.searchResultsList.innerHTML = `
+                    <div class="rounded-xl bg-rose-950/40 border border-rose-800/60 px-3.5 py-2.5 text-xs text-rose-200">
+                        検索サーバーに接続できませんでした。下の主要エリアから選択するか、時間をおいてお試しください。
+                    </div>
+                `;
+            }
+        }
+
+        function openLocationModal() {
+            renderPresetLocations();
+            renderPrefectureGrid();
+            els.locationModal.classList.remove('hidden');
+            setTimeout(() => els.locationSearchInput.focus(), 50);
+        }
+
+        function closeLocationModal() {
+            els.locationModal.classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            els.statusToastText.textContent = message;
+            els.statusToast.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between border transition-all ';
+            if (type === 'error') {
+                els.statusToast.className += 'bg-rose-100 border-[#fda4af] text-rose-900';
+            } else if (type === 'demo') {
+                els.statusToast.className += 'bg-amber-100 border-[#fcd34d] text-amber-900';
+            } else {
+                els.statusToast.className += 'bg-slate-900 border-slate-700 text-slate-200';
+            }
+            els.statusToast.classList.remove('hidden');
+        }
+
+        function updateCriteriaGuide() {
+            const cfg = SENSITIVITY_CONFIG[state.sensitivity];
+            els.activeSensitivityLabel.textContent = cfg.label;
+
+            els.guideText2.innerHTML = `1時間 <span class="text-amber-300 font-bold">${cfg.lv2.hourly}hPa</span> 以下<br>または 6hで <span class="text-amber-300 font-bold">${cfg.lv2.drop6h}hPa</span>`;
+            els.guideText3.innerHTML = `1時間 <span class="text-orange-400 font-bold">${cfg.lv3.hourly}hPa</span> 以下<br>または 6hで <span class="text-orange-400 font-bold">${cfg.lv3.drop6h}hPa</span>`;
+            els.guideText4.innerHTML = `1時間 <span class="text-rose-400 font-bold">${cfg.lv4.hourly}hPa</span> 以下<br>または 6hで <span class="text-rose-400 font-bold">${cfg.lv4.drop6h}hPa</span>`;
+        }
+
+        async function fetchPressureData() {
+            updateCriteriaGuide();
+
+            if (state.isDemoMode) {
+                processAndRender(generateRealisticDemoData());
+                return;
+            }
+
+            const { lat, lon } = state.location;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                const data = await response.json();
+                if (!data.hourly || !data.hourly.time) throw new Error('不正なレスポンスデータです');
+
+                processAndRender(parseOpenMeteoResponse(data));
+            } catch (err) {
+                console.warn('API取得に失敗したためフォールバックデータを表示します:', err);
+                showToast('気象データへの接続が不安定なため、低気圧接近シミュレーションを表示しています。', 'error');
+                state.isDemoMode = true;
+                els.toggleDemoBtn.textContent = '📡 リアルタイム気象データに戻す';
+                processAndRender(generateRealisticDemoData());
+            }
+        }
+
+        function parseOpenMeteoResponse(data) {
+            const times = data.hourly.time;
+            const pressures = data.hourly.pressure_msl;
+            const codes = data.hourly.weather_code;
+            const temps = data.hourly.temperature_2m;
+
+            const now = new Date();
+            const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
+            const startWindow = currentHourStart - (6 * 3600 * 1000);
+            const endWindow = currentHourStart + (72 * 3600 * 1000);
+
+            const items = [];
+            for (let i = 0; i < times.length; i++) {
+                const t = new Date(times[i]);
+                const ts = t.getTime();
+                if (ts >= startWindow && ts <= endWindow && pressures[i] !== null) {
+                    items.push({
+                        time: t,
+                        isFutureOrNow: ts >= currentHourStart,
+                        pressure: Number(pressures[i].toFixed(1)),
+                        weatherCode: codes[i] ?? 1,
+                        temp: temps[i] ?? 15
+                    });
+                }
+            }
+            return items;
+        }
+
+        function generateRealisticDemoData() {
+            const now = new Date();
+            const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
+            const items = [];
+
+            for (let offset = -6; offset <= 72; offset++) {
+                const t = new Date(currentHourStart + offset * 3600 * 1000);
+                const hour = t.getHours();
+                const diurnal = Math.sin((hour - 4) * Math.PI / 6) * 0.6;
+
+                let storm1 = 0;
+                if (offset >= 20 && offset <= 32) {
+                    const p = (offset - 20) / 12;
+                    storm1 = -13.5 * Math.pow(Math.sin(p * Math.PI / 2), 1.3);
+                } else if (offset > 32 && offset <= 48) {
+                    const rec = (offset - 32) / 16;
+                    storm1 = -13.5 + (11.5 * rec);
+                } else if (offset > 48) {
+                    storm1 = -2.0;
+                }
+
+                let storm2 = 0;
+                if (offset >= 54 && offset <= 63) {
+                    const p2 = (offset - 54) / 9;
+                    storm2 = -4.2 * Math.sin(p2 * Math.PI / 2);
+                } else if (offset > 63) {
+                    storm2 = -4.2 + ((offset - 63) / 9) * 3.0;
+                }
+
+                const pressure = Number((1018.0 + diurnal + storm1 + storm2).toFixed(1));
+                let weatherCode = 1;
+                if (offset >= 24 && offset <= 34) weatherCode = 95;
+                else if (offset >= 20 && offset <= 38) weatherCode = 63;
+                else if (offset >= 55 && offset <= 64) weatherCode = 80;
+
+                const temp = Number((12 + 4 * Math.sin((hour - 9) * Math.PI / 12) - (storm1 < -3 ? 2 : 0)).toFixed(1));
+                items.push({ time: t, isFutureOrNow: offset >= 0, pressure, weatherCode, temp });
+            }
+            return items;
+        }
+
+        function evaluatePointLevel(diff1h, diff3h, diff6h, cfg) {
+            if (diff1h <= cfg.lv4.hourly || diff3h <= cfg.lv4.drop3h || diff6h <= cfg.lv4.drop6h) return 4;
+            if (diff1h <= cfg.lv3.hourly || diff3h <= cfg.lv3.drop3h || diff6h <= cfg.lv3.drop6h) return 3;
+            if (diff1h <= cfg.lv2.hourly || diff3h <= cfg.lv2.drop3h || diff6h <= cfg.lv2.drop6h) return 2;
+            return 1;
+        }
+
+        function processAndRender(rawItems) {
+            const cfg = SENSITIVITY_CONFIG[state.sensitivity];
+
+            const enriched = rawItems.map((item, idx) => {
+                const p1 = idx >= 1 ? rawItems[idx - 1].pressure : item.pressure;
+                const p3 = idx >= 3 ? rawItems[idx - 3].pressure : item.pressure;
+                const p6 = idx >= 6 ? rawItems[idx - 6].pressure : item.pressure;
+
+                const diff1h = Number((item.pressure - p1).toFixed(1));
+                const diff3h = Number((item.pressure - p3).toFixed(1));
+                const diff6h = Number((item.pressure - p6).toFixed(1));
+
+                const tempDiff1h = idx >= 1 ? Number((item.temp - rawItems[idx - 1].temp).toFixed(1)) : 0;
+
+                return { ...item, diff1h, diff3h, diff6h, tempDiff1h, level: evaluatePointLevel(diff1h, diff3h, diff6h, cfg) };
+            });
+
+            const forecast72h = enriched.filter(d => d.isFutureOrNow).slice(0, 73);
+            state.hourlyData = forecast72h;
+
+            const events = extractAlertEvents(forecast72h);
+            state.alertEvents = events;
+
+            renderHeroCard(forecast72h, events);
+            renderDayMap(forecast72h);
+            renderTimeline(events);
+            renderChart(forecast72h);
+
+            if (forecast72h.length > 0) updateInspector(forecast72h[0]);
+        }
+
+        function extractAlertEvents(data) {
+            const events = [];
+            let currentEvent = null;
+
+            for (let i = 0; i < data.length; i++) {
+                const pt = data[i];
+                if (pt.level >= 2) {
+                    if (!currentEvent) {
+                        let startIdx = i;
+                        if (i >= 1 && data[i - 1].pressure > pt.pressure) startIdx = i - 1;
+                        if (i >= 2 && data[i - 2].pressure > data[startIdx].pressure) startIdx = i - 2;
+
+                        currentEvent = {
+                            startTime: data[startIdx].time,
+                            endTime: pt.time,
+                            startPressure: data[startIdx].pressure,
+                            minPressure: pt.pressure,
+                            maxLevel: pt.level,
+                            maxDrop1h: pt.diff1h,
+                            maxDrop3h: pt.diff3h
+                        };
+                    } else {
+                        currentEvent.endTime = pt.time;
+                        if (pt.pressure < currentEvent.minPressure) currentEvent.minPressure = pt.pressure;
+                        if (pt.level > currentEvent.maxLevel) currentEvent.maxLevel = pt.level;
+                        if (pt.diff1h < currentEvent.maxDrop1h) currentEvent.maxDrop1h = pt.diff1h;
+                        if (pt.diff3h < currentEvent.maxDrop3h) currentEvent.maxDrop3h = pt.diff3h;
+                    }
+                } else if (currentEvent) {
+                    currentEvent.totalDrop = Number((currentEvent.minPressure - currentEvent.startPressure).toFixed(1));
+                    events.push(currentEvent);
+                    currentEvent = null;
+                }
+            }
+            if (currentEvent) {
+                currentEvent.totalDrop = Number((currentEvent.minPressure - currentEvent.startPressure).toFixed(1));
+                events.push(currentEvent);
+            }
+            return events;
+        }
+
+        // くもちゃん（レベルに合わせて表情が変わるマスコット）
+        function renderMascot(level) {
+            const c = LEVEL_META[level].lineColor;
+            const ink = '#5a362c';
+            const shapes = '<circle cx="27" cy="50" r="13"/><circle cx="41" cy="41" r="17"/><circle cx="56" cy="50" r="13"/><rect x="27" y="50" width="29" height="13" rx="6"/>';
+            const dot = (x) => `<circle cx="${x}" cy="48" r="2.4" fill="${ink}"/>`;
+            const stroke = (d) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+            const drop = (x, y) => `<path d="M${x} ${y}q-3.2 5 0 7.4q3.2-2.4 0-7.4z" fill="#7dd3fc"/>`;
+            let face = '';
+            let extra = '';
+            if (level === 1) {
+                face = dot(35) + dot(48) + stroke('M37 54Q41.5 59.5 46 54');
+                extra = '<path d="M68 16l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#fcd34d"/><path d="M12 24l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4z" fill="#fcd34d"/>';
+            } else if (level === 2) {
+                face = dot(35) + dot(48) + stroke('M38 56Q41.5 57.6 45 56');
+                extra = drop(66, 30);
+            } else if (level === 3) {
+                face = dot(35) + dot(48) + stroke('M31 43l7 2.4') + stroke('M52 43l-7 2.4') + stroke('M37 58Q41.5 53.5 46 58');
+                extra = drop(68, 28) + drop(11, 36);
+            } else {
+                face = stroke('M32.5 45.5l5 5M37.5 45.5l-5 5M45.5 45.5l5 5M50.5 45.5l-5 5') + stroke('M35.5 58q2.5-3 5 0t5 0');
+                extra = drop(68, 30) + drop(10, 38) + '<path d="M66 8l-6 10h4.5l-3.5 9 9-12h-5z" fill="#fcd34d"/>';
+            }
+            const cheeks = '<circle cx="29.5" cy="54" r="3.4" fill="#ff8fa3" opacity=".45"/><circle cx="53.5" cy="54" r="3.4" fill="#ff8fa3" opacity=".45"/>';
+            return `<svg viewBox="0 0 80 80" class="w-full h-full" role="img" aria-label="${LEVEL_META[level].shortName}のくもちゃん">
+                <ellipse cx="41" cy="71" rx="22" ry="3" fill="rgba(120,60,40,.10)"/>
+                <g fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round" opacity=".92">${shapes}</g>
+                <g fill="#fff">${shapes}</g>
+                ${cheeks}${face}${extra}
+            </svg>`;
+        }
+
+        function renderHeroCard(data, events) {
+            if (!data.length) return;
+            const nowPt = data[0];
+
+            els.currentPressure.textContent = nowPt.pressure.toFixed(1);
+            els.currentWeatherIcon.textContent = getWeatherInfo(nowPt.weatherCode, nowPt.time.getHours()).icon;
+            els.currentTemp.textContent = nowPt.temp.toFixed(1);
+            const tSign = nowPt.tempDiff1h > 0 ? '+' : '';
+            els.currentTempTrend.textContent = `前時間比: ${tSign}${nowPt.tempDiff1h.toFixed(1)} °C`;
+            const sign1h = nowPt.diff1h > 0 ? '+' : '';
+            els.currentTrend.textContent = `前時間比: ${sign1h}${nowPt.diff1h.toFixed(1)} hPa`;
+            els.currentTrend.className = 'text-[11px] font-bold ' + (
+                nowPt.level >= 3 ? 'text-rose-400' :
+                nowPt.level === 2 ? 'text-amber-300' : 'text-emerald-400'
+            );
+
+            const now = new Date();
+            els.updateTime.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 更新`;
+
+            let highestLevel = 1;
+            let primaryEvent = null;
+
+            if (events.length > 0) {
+                primaryEvent = events.reduce((worst, curr) => {
+                    if (curr.maxLevel !== worst.maxLevel) return curr.maxLevel > worst.maxLevel ? curr : worst;
+                    return curr.totalDrop < worst.totalDrop ? curr : worst;
+                });
+                highestLevel = primaryEvent.maxLevel;
+            }
+
+            const meta = LEVEL_META[highestLevel];
+            els.heroMascot.innerHTML = renderMascot(highestLevel);
+
+            els.heroCard.className = `rounded-2xl border-2 p-5 sm:p-6 shadow-xl transition-all duration-300 ${meta.heroBorder}`;
+            els.heroLevelBadge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide border ${meta.badgeClass}`;
+            els.heroLevelIcon.textContent = meta.icon;
+            els.heroLevelText.textContent = meta.fullName;
+
+            if (primaryEvent) {
+                els.heroTimeWindow.textContent = `見込み時間帯: ${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}`;
+                els.heroTitle.textContent = `${meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
+                els.heroActionText.textContent = meta.action;
+
+                els.heroMaxDrop.textContent = primaryEvent.totalDrop.toFixed(1);
+                els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
+                els.heroMaxHourly.textContent = `最大1時間変化: ${primaryEvent.maxDrop1h.toFixed(1)} hPa/h`;
+            } else {
+                const minP = Math.min(...data.map(d => d.pressure));
+                const maxP = Math.max(...data.map(d => d.pressure));
+                const min1h = Math.min(...data.map(d => d.diff1h));
+
+                els.heroTimeWindow.textContent = '対象期間: これから72時間（3日間）';
+                els.heroTitle.textContent = meta.title;
+                els.heroActionText.textContent = meta.action;
+
+                els.heroMaxDrop.textContent = min1h < 0 ? min1h.toFixed(1) : '0.0';
+                els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
+                els.heroMaxHourly.textContent = `3日間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
+            }
+        }
+
+        // 1時間ごとの注意度をカラーストリップで見せる「3日間マップ」
+        const CELL_COLORS = { 1: '#b8ecd0', 2: '#fde68a', 3: '#fdba74', 4: '#fb7185' };
+        const EMPTY_CELL_BG = '#f1e2da';
+
+        function renderDayMap(data) {
+            if (!data.length) {
+                els.dayMapContainer.innerHTML = '';
+                return;
+            }
+
+            const days = [];
+            data.forEach(pt => {
+                const key = `${pt.time.getFullYear()}-${pt.time.getMonth()}-${pt.time.getDate()}`;
+                let d = days.find(x => x.key === key);
+                if (!d) {
+                    d = { key, date: pt.time, hours: {}, pts: [] };
+                    days.push(d);
+                }
+                d.hours[pt.time.getHours()] = pt;
+                d.pts.push(pt);
+            });
+
+            els.dayMapContainer.innerHTML = days.map(d => {
+                const maxLv = Math.max(...d.pts.map(p => p.level));
+                const meta = LEVEL_META[maxLv];
+                const temps = d.pts.map(p => p.temp);
+                const press = d.pts.map(p => p.pressure);
+                const tMax = Math.max(...temps), tMin = Math.min(...temps);
+                const pMax = Math.max(...press), pMin = Math.min(...press);
+                const rep = d.hours[12] || d.hours[15] || d.hours[9] || d.pts[Math.floor(d.pts.length / 2)];
+                const w = getWeatherInfo(rep.weatherCode, rep.time.getHours());
+
+                let cells = '';
+                for (let h = 0; h < 24; h++) {
+                    const p = d.hours[h];
+                    const bg = p ? CELL_COLORS[p.level] : EMPTY_CELL_BG;
+                    const tip = p ? `${h}時 ${p.pressure.toFixed(1)}hPa / ${p.temp.toFixed(1)}℃` : '';
+                    cells += `<div class="h-5 first:rounded-l-md last:rounded-r-md" style="background:${bg}" title="${tip}"></div>`;
+                }
+
+                let icons = '';
+                for (let b = 0; b < 8; b++) {
+                    const p = d.hours[b * 3 + 1] || d.hours[b * 3] || d.hours[b * 3 + 2];
+                    const icon = p ? getWeatherInfo(p.weatherCode, p.time.getHours()).icon : '';
+                    icons += `<div class="text-center text-[13px] leading-none h-4">${icon}</div>`;
+                }
+
+                return `
+                    <div class="rounded-xl border ${meta.cardClass} p-3">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-2xl leading-none">${w.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-extrabold text-slate-100">${formatDayLabel(d.date)}</div>
+                                    <div class="text-[11px] text-slate-400">${w.text} ・ 🌡️ <span class="font-bold" style="color:#8a5a48">${tMax.toFixed(0)}°</span> / <span class="font-bold" style="color:#8a5a48">${tMin.toFixed(0)}°</span> ・ 気圧 ${pMin.toFixed(0)}〜${pMax.toFixed(0)}</div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black border ${meta.badgeClass}">${meta.icon} ${meta.shortName}</span>
+                        </div>
+                        <div class="grid overflow-hidden rounded-md" style="grid-template-columns:repeat(24,minmax(0,1fr))">${cells}</div>
+                        <div class="grid grid-cols-8 mt-1">${icons}</div>
+                        <div class="grid grid-cols-4 text-[9px] text-slate-500 mt-0.5"><span>0時</span><span>6時</span><span>12時</span><span>18時</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTimeline(events) {
+            els.alertCountBadge.textContent = `${events.length}件`;
+
+            if (events.length === 0) {
+                els.timelineContainer.innerHTML = `
+                    <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 text-center text-xs sm:text-sm text-slate-400">
+                        🟢 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
+                    </div>
+                `;
+                return;
+            }
+
+            els.timelineContainer.innerHTML = events.map(ev => {
+                const meta = LEVEL_META[ev.maxLevel];
+                return `
+                    <div class="rounded-xl border ${meta.cardClass} p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-black border ${meta.badgeClass}">
+                                    <span>${meta.icon}</span>
+                                    <span>${meta.shortName}</span>
+                                </span>
+                                <span class="text-sm sm:text-base font-extrabold text-slate-100">
+                                    ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong> → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
+                                <span class="text-slate-400">|</span>
+                                <span>最大1時間低下: <strong class="${meta.dropColor}">${ev.maxDrop1h.toFixed(1)} hPa/h</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-0.5">
+                                <div class="h-2 flex-1 max-w-[220px] rounded-full bg-slate-800 overflow-hidden">
+                                    <div class="h-full rounded-full" style="width:${Math.min(100, Math.abs(ev.totalDrop) / 12 * 100)}%;background:${meta.lineColor}"></div>
+                                </div>
+                                <span class="text-[10px] text-slate-400">落差の大きさ</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800/60 pt-2 sm:pt-0 shrink-0">
+                            <span class="text-xs text-slate-400 sm:hidden">区間合計低下幅</span>
+                            <div class="text-right">
+                                <div class="text-lg sm:text-xl font-black ${meta.dropColor}">${ev.totalDrop.toFixed(1)} hPa</div>
+                                <div class="text-[10px] text-slate-400">区間トータル変化</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateInspector(pt) {
+            if (!pt) return;
+            const weather = getWeatherInfo(pt.weatherCode, pt.time.getHours());
+            const meta = LEVEL_META[pt.level];
+
+            els.inspTime.textContent = formatShortDateTime(pt.time);
+            els.inspWeather.textContent = weather.icon;
+            els.inspPressure.textContent = pt.pressure.toFixed(1);
+            els.inspTemp.textContent = pt.temp.toFixed(1);
+
+            const sign = pt.diff1h > 0 ? '+' : '';
+            els.inspDiff.textContent = `1h比 ${sign}${pt.diff1h.toFixed(1)}`;
+            els.inspDiff.className = 'font-bold px-1.5 py-0.5 rounded text-[11px] ' + (
+                pt.level >= 3 ? 'bg-rose-500/20 text-rose-300' :
+                pt.level === 2 ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-300'
+            );
+
+            els.inspLevelBadge.textContent = `${meta.icon} ${meta.shortName}`;
+            els.inspLevelBadge.className = `font-black px-2 py-0.5 rounded text-[11px] border ${meta.badgeClass}`;
+        }
+
+        function roundAxis(minV, maxV, step) {
+            return { min: Math.floor(minV / step) * step, max: Math.ceil(maxV / step) * step };
+        }
+
+        function pickTempStep(range) {
+            return range <= 8 ? 2 : (range <= 20 ? 5 : 10);
+        }
+
+        // 横スクロールしても目盛りが動かないよう、軸だけ別キャンバスに描く
+        function drawExternalAxis(canvas, chart, scaleId, side, color, fmt) {
+            const scale = chart.scales[scaleId];
+            if (!canvas || !scale) return;
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth || 40;
+            const h = chart.height;
+            canvas.style.height = h + 'px';
+            const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+            if (canvas.width !== pw || canvas.height !== ph) {
+                canvas.width = pw;
+                canvas.height = ph;
+            }
+            const c = canvas.getContext('2d');
+            c.setTransform(dpr, 0, 0, dpr, 0, 0);
+            c.clearRect(0, 0, w, h);
+            const { top, bottom } = chart.chartArea;
+
+            c.strokeStyle = 'rgba(224, 160, 140, 0.45)';
+            c.lineWidth = 1;
+            c.beginPath();
+            const lx = side === 'left' ? w - 0.5 : 0.5;
+            c.moveTo(lx, top);
+            c.lineTo(lx, bottom);
+            c.stroke();
+
+            c.font = '600 11px Inter, "Noto Sans JP", sans-serif';
+            c.fillStyle = color;
+            c.textBaseline = 'middle';
+            c.textAlign = side === 'left' ? 'right' : 'left';
+            const x = side === 'left' ? w - 6 : 6;
+            scale.ticks.forEach(t => {
+                const y = scale.getPixelForValue(t.value);
+                if (y < top - 1 || y > bottom + 1) return;
+                c.fillText(fmt(t.value), x, y);
+            });
+        }
+
+        function makeExternalAxesPlugin(leftId, rightId) {
+            return {
+                id: 'externalAxes',
+                afterRender(chart) {
+                    drawExternalAxis(document.getElementById(leftId), chart, 'y', 'left', '#8a5e4e', v => `${v}`);
+                    drawExternalAxis(document.getElementById(rightId), chart, 'y1', 'right', '#8a5a48', v => `${v}°`);
+                }
+            };
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('pressureChart').getContext('2d');
+
+            if (state.chartInstance) state.chartInstance.destroy();
+
+            const labels = data.map(d => `${d.time.getHours()}時`);
+            const values = data.map(d => d.pressure);
+            const temps = data.map(d => d.temp);
+            const pAxis = roundAxis(Math.min(...values) - 3, Math.max(...values) + 1, 2);
+            const minVal = pAxis.min;
+            const maxVal = pAxis.max;
+            const tStep = pickTempStep(Math.max(...temps) - Math.min(...temps));
+            const tAxis = roundAxis(Math.min(...temps) - 1, Math.max(...temps) + 1, tStep);
+            const tMin = tAxis.min;
+            const tMax = tAxis.max;
+
+            const dangerBandsPlugin = {
+                id: 'dangerBands',
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                    ctx.save();
+
+                    for (let i = 0; i < data.length; i++) {
+                        const pt = data[i];
+                        const xCenter = x.getPixelForValue(i);
+                        const step = i < data.length - 1
+                            ? (x.getPixelForValue(i + 1) - xCenter)
+                            : (xCenter - x.getPixelForValue(i - 1));
+                        const left = xCenter - step / 2;
+
+                        if (pt.level >= 2) {
+                            ctx.fillStyle = LEVEL_META[pt.level].fillColor;
+                            ctx.fillRect(left, top, step, bottom - top);
+                        }
+
+                        const h = pt.time.getHours();
+                        if (h === 0 && i > 0) {
+                            ctx.beginPath();
+                            ctx.setLineDash([4, 4]);
+                            ctx.strokeStyle = 'rgba(160, 110, 90, 0.4)';
+                            ctx.lineWidth = 1;
+                            ctx.moveTo(xCenter, top);
+                            ctx.lineTo(xCenter, bottom);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            ctx.fillStyle = '#6e4538';
+                            ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
+                            ctx.fillText(formatDayLabel(pt.time), xCenter + 6, top + 15);
+                        }
+
+                        if (h % 3 === 0) {
+                            ctx.font = '14px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(getWeatherInfo(pt.weatherCode, h).icon, xCenter, bottom - 6);
+                            ctx.textAlign = 'left';
+                        }
+                    }
+
+                    if (data.length > 0) {
+                        const x0 = x.getPixelForValue(0);
+                        ctx.fillStyle = '#8a5e4e';
+                        ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
+                        ctx.fillText(formatDayLabel(data[0].time), x0 + 4, top + 15);
+                    }
+
+                    ctx.restore();
+                }
+            };
+
+            state.chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '海面気圧 (hPa)',
+                        data: values,
+                        borderWidth: 3.2,
+                        tension: 0.35,
+                        fill: false,
+                        segment: {
+                            borderColor: ctx => {
+                                const lvl = data[ctx.p1DataIndex]?.level || 1;
+                                return LEVEL_META[lvl].lineColor;
+                            }
+                        },
+                        pointRadius: ctx => {
+                            const pt = data[ctx.dataIndex];
+                            if (!pt) return 0;
+                            if (ctx.dataIndex === 0 || pt.level >= 3 || pt.time.getHours() % 6 === 0) {
+                                return pt.level >= 3 ? 4.5 : 3.5;
+                            }
+                            return 0;
+                        },
+                        pointHoverRadius: 6.5,
+                        pointBackgroundColor: ctx => {
+                            const lvl = data[ctx.dataIndex]?.level || 1;
+                            return LEVEL_META[lvl].lineColor;
+                        },
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5
+                    }, {
+                        label: '気温 (°C)',
+                        data: temps,
+                        yAxisID: 'y1',
+                        borderColor: '#8a5a48',
+                        borderWidth: 2.2,
+                        borderDash: [6, 4],
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 0,
+                        pointHoverRadius: 4.5,
+                        pointBackgroundColor: '#8a5a48',
+                        pointBorderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    onHover: (event, elements) => {
+                        if (elements && elements.length > 0) updateInspector(data[elements[0].index]);
+                    },
+                    onClick: (event, elements) => {
+                        if (elements && elements.length > 0) updateInspector(data[elements[0].index]);
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(67, 40, 32, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(224, 140, 120, 0.6)',
+                            borderWidth: 1,
+                            padding: 11,
+                            displayColors: false,
+                            callbacks: {
+                                title: (items) => {
+                                    const pt = data[items[0].dataIndex];
+                                    const w = getWeatherInfo(pt.weatherCode, pt.time.getHours());
+                                    const meta = LEVEL_META[pt.level];
+                                    return `${formatShortDateTime(pt.time)}  ${w.icon}  [${meta.shortName}]`;
+                                },
+                                label: (item) => {
+                                    const pt = data[item.dataIndex];
+                                    if (item.datasetIndex === 1) {
+                                        const st = pt.tempDiff1h > 0 ? '+' : '';
+                                        return `気温: ${pt.temp.toFixed(1)} °C（1時間比 ${st}${pt.tempDiff1h.toFixed(1)}）`;
+                                    }
+                                    const s1 = pt.diff1h > 0 ? '+' : '';
+                                    const s3 = pt.diff3h > 0 ? '+' : '';
+                                    return [
+                                        `気圧: ${pt.pressure.toFixed(1)} hPa`,
+                                        `1時間変化: ${s1}${pt.diff1h.toFixed(1)} hPa`,
+                                        `3時間変化: ${s3}${pt.diff3h.toFixed(1)} hPa`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(224, 160, 140, 0.22)', drawTicks: false },
+                            ticks: {
+                                color: '#8a5e4e',
+                                font: { size: 11, weight: '600' },
+                                maxRotation: 0,
+                                autoSkip: false,
+                                callback: function(val, index) {
+                                    const pt = data[index];
+                                    if (!pt) return '';
+                                    const h = pt.time.getHours();
+                                    if (h === 0) return `${formatDateWithWeekday(pt.time)} 0時`;
+                                    return (h % 3 === 0) ? `${h}時` : '';
+                                }
+                            }
+                        },
+                        y: {
+                            min: minVal,
+                            max: maxVal,
+                            grid: { color: 'rgba(224, 160, 140, 0.22)' },
+                            border: { display: false },
+                            ticks: { display: false, stepSize: 2 },
+                            afterFit: (scale) => { scale.width = 0; }
+                        },
+                        y1: {
+                            position: 'right',
+                            min: tMin,
+                            max: tMax,
+                            grid: { drawOnChartArea: false },
+                            border: { display: false },
+                            ticks: { display: false, stepSize: tStep },
+                            afterFit: (scale) => { scale.width = 0; }
+                        }
+                    }
+                },
+                plugins: [dangerBandsPlugin, makeExternalAxesPlugin('axisLeft', 'axisRight')]
+            });
+        }
+
+        // ============================================================
+        // 体調ログ
+        // ============================================================
+
+        function loadLogs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LOGS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.logs = parsed
+                            .filter(l => l && typeof l.ts === 'number' && LOG_TYPES[l.type])
+                            .sort((a, b) => a.ts - b.ts);
+                    }
+                }
+            } catch (e) {
+                console.warn('体調ログの読み込みに失敗しました:', e);
+                state.logs = [];
+            }
+        }
+
+        function saveLogs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
+                return true;
+            } catch (e) {
+                console.warn('体調ログの保存に失敗しました:', e);
+                showToast('この環境では記録を保存できませんでした（ブラウザのプライベートモード等）。', 'error');
+                return false;
+            }
+        }
+
+        function renderLogButtons() {
+            els.logButtons.innerHTML = Object.entries(LOG_TYPES).map(([key, t]) => `
+                <button type="button" data-log-type="${key}" class="log-btn flex flex-col items-center gap-1 px-2 py-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 active:scale-95 border border-slate-800 hover:border-slate-600 transition">
+                    <span class="text-2xl leading-none">${t.icon}</span>
+                    <span class="text-xs font-bold text-slate-200">${t.label}</span>
+                </button>
+            `).join('');
+
+            els.logButtons.querySelectorAll('.log-btn').forEach(btn => {
+                btn.addEventListener('click', () => addLog(btn.dataset.logType));
+            });
+        }
+
+        function addLog(type) {
+            if (!LOG_TYPES[type]) return;
+            const offsetH = Number(els.logWhenSelect.value) || 0;
+            const ts = Math.floor((Date.now() - offsetH * 3600 * 1000) / 60000) * 60000;
+
+            state.logs.push({ ts, type });
+            state.logs.sort((a, b) => a.ts - b.ts);
+            // 保存容量を抑えるため、直近90日分のみ保持
+            const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
+            state.logs = state.logs.filter(l => l.ts >= cutoff);
+
+            if (saveLogs()) {
+                showToast(`「${LOG_TYPES[type].label}」を記録しました。`, 'info');
+            }
+            els.logWhenSelect.value = '0';
+            renderLogList();
+            renderHistoryChart();
+        }
+
+        function deleteLog(ts, type) {
+            const idx = state.logs.findIndex(l => l.ts === ts && l.type === type);
+            if (idx >= 0) {
+                state.logs.splice(idx, 1);
+                saveLogs();
+                renderLogList();
+                renderHistoryChart();
+            }
+        }
+
+        function renderLogList() {
+            const recent = state.logs.slice(-10).reverse();
+            if (recent.length === 0) {
+                els.logList.innerHTML = `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-3 text-xs text-slate-500 text-center">まだ記録がありません。上のボタンをタップして記録してみましょう。</div>`;
+                els.clearLogsBtn.classList.add('hidden');
+                return;
+            }
+            els.clearLogsBtn.classList.remove('hidden');
+
+            els.logList.innerHTML = recent.map(l => {
+                const t = LOG_TYPES[l.type];
+                return `
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-base leading-none">${t.icon}</span>
+                            <span class="font-bold text-slate-100">${t.label}</span>
+                            <span class="text-slate-400">${formatLogDateTime(new Date(l.ts))}</span>
+                        </div>
+                        <button type="button" data-del-ts="${l.ts}" data-del-type="${l.type}" class="del-log-btn text-[11px] text-slate-500 hover:text-rose-300 px-1.5 py-0.5 transition">削除</button>
+                    </div>
+                `;
+            }).join('');
+
+            els.logList.querySelectorAll('.del-log-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteLog(Number(btn.dataset.delTs), btn.dataset.delType));
+            });
+        }
+
+        // 過去7日間の気圧（実績値）の取得
+        async function fetchHistory() {
+            const { lat, lon } = state.location;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,temperature_2m&past_days=7&forecast_days=1&timezone=Asia%2FTokyo`;
+            els.historyStatus.textContent = '読み込み中...';
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+                const data = await res.json();
+                if (!data.hourly || !data.hourly.time) throw new Error('不正なレスポンスデータです');
+
+                const now = new Date();
+                const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
+
+                const items = [];
+                for (let i = 0; i < data.hourly.time.length; i++) {
+                    const t = new Date(data.hourly.time[i]);
+                    const p = data.hourly.pressure_msl[i];
+                    const tp = data.hourly.temperature_2m ? data.hourly.temperature_2m[i] : null;
+                    if (t.getTime() <= currentHourStart && p !== null) {
+                        items.push({ time: t, pressure: Number(p.toFixed(1)), temp: (tp === null || tp === undefined) ? null : Number(tp.toFixed(1)) });
+                    }
+                }
+                state.history = items;
+                state.historyError = '';
+                els.historyStatus.textContent = `${formatDateWithWeekday(items[0].time)} 〜 現在`;
+            } catch (err) {
+                console.warn('気圧履歴の取得に失敗しました:', err);
+                state.history = [];
+                state.historyError = '過去の気圧データを取得できませんでした。';
+                els.historyStatus.textContent = '取得エラー';
+            }
+            renderHistoryChart();
+        }
+
+        // 記録時刻を履歴データのインデックスへ対応付け
+        function logIndexInHistory(ts) {
+            const h = state.history;
+            if (h.length === 0) return -1;
+            const first = h[0].time.getTime();
+            const last = h[h.length - 1].time.getTime() + 3600 * 1000;
+            if (ts < first || ts >= last) return -1;
+            return Math.floor((ts - first) / (3600 * 1000));
+        }
+
+        function renderLogInsight() {
+            const h = state.history;
+            const symptoms = state.logs.filter(l => l.type !== 'good');
+            const diffs = [];
+            symptoms.forEach(l => {
+                const idx = logIndexInHistory(l.ts);
+                if (idx >= 6 && h[idx]) diffs.push(h[idx].pressure - h[idx - 6].pressure);
+            });
+
+            if (diffs.length < 3) {
+                els.logInsight.classList.add('hidden');
+                return;
+            }
+
+            const avgSym = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+            const all = [];
+            for (let i = 6; i < h.length; i++) all.push(h[i].pressure - h[i - 6].pressure);
+            const avgAll = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
+
+            const fmt = v => (v > 0 ? '+' : '') + v.toFixed(1);
+            els.logInsight.innerHTML = `
+                <div class="font-bold text-indigo-200 mb-0.5">📊 あなたの傾向（過去7日間・${diffs.length}件）</div>
+                不調を記録した時点の「直前6時間の気圧変化」は平均 <strong class="text-slate-100">${fmt(avgSym)} hPa</strong>
+                （期間全体の平均は ${fmt(avgAll)} hPa）。
+                <div class="text-[11px] text-slate-400 mt-1">記録が増えるほど傾向が見えやすくなります。あくまで目安であり、原因を特定するものではありません。</div>
+            `;
+            els.logInsight.classList.remove('hidden');
+        }
+
+        function renderHistoryChart() {
+            renderLogInsight();
+
+            const canvas = document.getElementById('historyChart');
+            const ctx = canvas.getContext('2d');
+            if (state.historyChartInstance) {
+                state.historyChartInstance.destroy();
+                state.historyChartInstance = null;
+            }
+
+            const h = state.history;
+            if (h.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ['historyAxisLeft', 'historyAxisRight'].forEach(id => {
+                    const ac = document.getElementById(id);
+                    if (ac) ac.getContext('2d').clearRect(0, 0, ac.width, ac.height);
+                });
+                if (state.historyError) els.historyStatus.textContent = state.historyError;
+                return;
+            }
+
+            const labels = h.map(d => `${d.time.getHours()}時`);
+            const pressures = h.map(d => d.pressure);
+
+            // 記録を時間帯ごとにまとめる
+            const logsByIdx = {};
+            state.logs.forEach(l => {
+                const idx = logIndexInHistory(l.ts);
+                if (idx >= 0) (logsByIdx[idx] = logsByIdx[idx] || []).push(l);
+            });
+            const logPoints = h.map((d, i) => logsByIdx[i] ? d.pressure : null);
+            const logColor = i => {
+                const arr = logsByIdx[i];
+                return arr ? LOG_TYPES[arr[arr.length - 1].type].color : '#fff';
+            };
+
+            const pAxis = roundAxis(Math.min(...pressures) - 1, Math.max(...pressures) + 1, 2);
+            const minVal = pAxis.min;
+            const maxVal = pAxis.max;
+            const tempVals = h.map(d => d.temp);
+            const validT = tempVals.filter(v => v !== null);
+            const tStep = pickTempStep(validT.length ? Math.max(...validT) - Math.min(...validT) : 10);
+            const tAxis = validT.length ? roundAxis(Math.min(...validT) - 1, Math.max(...validT) + 1, tStep) : { min: 0, max: 30 };
+            const tMin = tAxis.min;
+            const tMax = tAxis.max;
+
+            const dayLinesPlugin = {
+                id: 'historyDayLines',
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                    ctx.save();
+                    h.forEach((pt, i) => {
+                        if (pt.time.getHours() === 0 && i > 0) {
+                            const xc = x.getPixelForValue(i);
+                            ctx.beginPath();
+                            ctx.setLineDash([4, 4]);
+                            ctx.strokeStyle = 'rgba(160, 110, 90, 0.4)';
+                            ctx.lineWidth = 1;
+                            ctx.moveTo(xc, top);
+                            ctx.lineTo(xc, bottom);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+                            ctx.fillStyle = '#6e4538';
+                            ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
+                            ctx.fillText(formatDateWithWeekday(pt.time), xc + 5, top + 14);
+                        }
+                    });
+                    ctx.restore();
+                }
+            };
+
+            state.historyChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '海面気圧 (hPa)',
+                            data: pressures,
+                            borderColor: '#e0526d',
+                            borderWidth: 2.4,
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            order: 2
+                        },
+                        {
+                            label: '気温 (°C)',
+                            data: tempVals,
+                            yAxisID: 'y1',
+                            borderColor: '#8a5a48',
+                            borderWidth: 1.8,
+                            borderDash: [6, 4],
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 3,
+                            fill: false,
+                            order: 3
+                        },
+                        {
+                            label: '体調ログ',
+                            data: logPoints,
+                            showLine: false,
+                            pointRadius: ctx => logPoints[ctx.dataIndex] === null ? 0 : 7,
+                            pointHoverRadius: 9,
+                            pointBackgroundColor: ctx => logColor(ctx.dataIndex),
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(67, 40, 32, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(224, 140, 120, 0.6)',
+                            borderWidth: 1,
+                            padding: 10,
+                            displayColors: false,
+                            filter: item => item.datasetIndex < 2,
+                            callbacks: {
+                                title: items => {
+                                    const pt = h[items[0].dataIndex];
+                                    return `${formatDateWithWeekday(pt.time)} ${String(pt.time.getHours()).padStart(2, '0')}:00`;
+                                },
+                                label: item => item.datasetIndex === 1 ? (h[item.dataIndex].temp === null ? '' : `気温: ${h[item.dataIndex].temp.toFixed(1)} °C`) : `気圧: ${h[item.dataIndex].pressure.toFixed(1)} hPa`,
+                                afterBody: items => {
+                                    const arr = logsByIdx[items[0].dataIndex];
+                                    if (!arr) return [];
+                                    return arr.map(l => `${LOG_TYPES[l.type].icon} ${LOG_TYPES[l.type].label}（${formatLogDateTime(new Date(l.ts)).split(' ')[1]}）`);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(224, 160, 140, 0.22)', drawTicks: false },
+                            ticks: {
+                                color: '#8a5e4e',
+                                font: { size: 10, weight: '600' },
+                                maxRotation: 0,
+                                autoSkip: false,
+                                callback: (val, index) => {
+                                    const pt = h[index];
+                                    if (!pt) return '';
+                                    const hr = pt.time.getHours();
+                                    return (hr % 6 === 0) ? `${hr}時` : '';
+                                }
+                            }
+                        },
+                        y: {
+                            min: minVal,
+                            max: maxVal,
+                            grid: { color: 'rgba(224, 160, 140, 0.22)' },
+                            border: { display: false },
+                            ticks: { display: false, stepSize: 2 },
+                            afterFit: (scale) => { scale.width = 0; }
+                        },
+                        y1: {
+                            position: 'right',
+                            min: tMin,
+                            max: tMax,
+                            grid: { drawOnChartArea: false },
+                            border: { display: false },
+                            ticks: { display: false, stepSize: tStep },
+                            afterFit: (scale) => { scale.width = 0; }
+                        }
+                    }
+                },
+                plugins: [dayLinesPlugin, makeExternalAxesPlugin('historyAxisLeft', 'historyAxisRight')]
+            });
+        }
+
+        // --- イベントリスナー ---
+
+        els.openLocationModalBtn.addEventListener('click', openLocationModal);
+        els.closeLocationModalBtn.addEventListener('click', closeLocationModal);
+        els.locationModal.addEventListener('click', (e) => {
+            if (e.target === els.locationModal) closeLocationModal();
+        });
+
+        els.locationSearchInput.addEventListener('input', (e) => {
+            clearTimeout(state.searchTimer);
+            const val = e.target.value;
+            state.searchTimer = setTimeout(() => searchLocationsByQuery(val), 320);
+        });
+
+        els.clearSearchBtn.addEventListener('click', () => {
+            els.locationSearchInput.value = '';
+            els.searchResultsSection.classList.add('hidden');
+            els.clearSearchBtn.classList.add('hidden');
+            els.locationSearchInput.focus();
+        });
+
+        function requestGpsLocation() {
+            if (!navigator.geolocation) {
+                showToast('お使いのブラウザは位置情報（GPS）に対応していません。', 'error');
+                return;
+            }
+
+            els.gpsBtn.classList.add('animate-pulse', 'text-indigo-400');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    els.gpsBtn.classList.remove('animate-pulse');
+                    setLocation({
+                        name: '現在地 (GPS)',
+                        admin1: '',
+                        lat: pos.coords.latitude,
+                        lon: pos.coords.longitude,
+                        isGps: true
+                    }, true);
+                    closeLocationModal();
+                    showToast('現在地（GPS）の気圧データを取得しました。', 'info');
+                },
+                () => {
+                    els.gpsBtn.classList.remove('animate-pulse');
+                    showToast('位置情報の取得が許可されませんでした。市区町村検索から選択してください。', 'error');
+                },
+                { timeout: 8000 }
+            );
+        }
+
+        els.gpsBtn.addEventListener('click', requestGpsLocation);
+        els.modalGpsBtn.addEventListener('click', requestGpsLocation);
+
+        els.sensitivityBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newSens = btn.dataset.sensitivity;
+                state.sensitivity = newSens;
+
+                els.sensitivityBtns.forEach(b => {
+                    b.className = b.dataset.sensitivity === newSens
+                        ? 'sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm'
+                        : 'sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200';
+                });
+
+                fetchPressureData();
+            });
+        });
+
+        els.toggleDemoBtn.addEventListener('click', () => {
+            state.isDemoMode = !state.isDemoMode;
+            if (state.isDemoMode) {
+                els.toggleDemoBtn.textContent = '📡 リアルタイム気象データに戻す';
+                showToast('低気圧接近時のシミュレーションを表示中です（Lv.4 の大幅低下の例）。', 'demo');
+            } else {
+                els.toggleDemoBtn.textContent = '🌀 低気圧接近シミュレーションを試す';
+                els.statusToast.classList.add('hidden');
+            }
+            fetchPressureData();
+        });
+
+        els.closeToastBtn.addEventListener('click', () => {
+            els.statusToast.classList.add('hidden');
+        });
+
+        els.clearLogsBtn.addEventListener('click', () => {
+            if (confirm('体調ログをすべて削除します。よろしいですか？')) {
+                state.logs = [];
+                saveLogs();
+                renderLogList();
+                renderHistoryChart();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (FEEDBACK_URL) {
+                els.feedbackLink.href = FEEDBACK_URL;
+                els.feedbackRow.classList.remove('hidden');
+            }
+            loadSavedLocation();
+            loadLogs();
+            renderPresetLocations();
+            renderPrefectureGrid();
+            renderLogButtons();
+            renderLogList();
+            fetchPressureData();
+            fetchHistory();
+        });
+    </script>
+</body>
+</html>
