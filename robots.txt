@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://kiaz.rhiset.com/sitemap.xml
