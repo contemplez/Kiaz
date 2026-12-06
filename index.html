@@ -116,7 +116,7 @@
             <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-extrabold text-slate-100">地点を選択・検索</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">都道府県・市区町村・区名・駅名などで細かく検索できます</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">番地・町丁目・駅名・市区町村名で検索できます</p>
                 </div>
                 <button id="closeLocationModalBtn" type="button" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" aria-label="閉じる">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -129,7 +129,7 @@
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"></path></svg>
                         </div>
-                        <input id="locationSearchInput" type="text" placeholder="例: 熊本市北区、新宿区、横浜市港北区..." class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
+                        <input id="locationSearchInput" type="text" placeholder="例: 新宿区西新宿2丁目、渋谷駅、熊本市北区" class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
                         <button id="clearSearchBtn" type="button" class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 text-xs">✕</button>
                     </div>
                     <button id="modalGpsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
@@ -137,6 +137,8 @@
                         <span>現在地</span>
                     </button>
                 </div>
+
+                <p class="text-[10px] text-slate-500 leading-relaxed -mt-2">※気象データは数km四方の格子で提供されます。同じ市区町村内の番地違いでは、気圧の値はほとんど変わりません。</p>
 
                 <div id="searchResultsSection" class="hidden space-y-2">
                     <div class="flex items-center justify-between">
@@ -441,7 +443,7 @@
             <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 leading-relaxed space-y-1.5">
                 <p>
                     <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Weather data by Open-Meteo.com</a>
-                    （<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY 4.0</a>）
+                    （<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY 4.0</a>）／ 住所検索: <a href="https://www.gsi.go.jp/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">国土地理院</a>
                 </p>
                 <p>
                     本サービスは現在βテスト版です。Open-Meteoの気象データをもとに算出した体調注意度の目安を表示するもので、当サービス独自の天気予報ではありません。
@@ -704,7 +706,7 @@
 
         // 都道府県・市・区まで細かく分けて表示するための分解
         function getLocationParts(loc) {
-            if (loc.isGps) return { sub: '', main: loc.name || '現在地 (GPS)' };
+            if (loc.isGps) return { sub: `緯度${Number(loc.lat).toFixed(3)} 経度${Number(loc.lon).toFixed(3)}`, main: loc.name || '現在地 (GPS)' };
             const name = loc.name || '';
             const subs = [loc.admin1, loc.admin2, loc.admin3].filter(v => v && v !== name && !name.startsWith(v));
             const uniq = subs.filter((v, i) => subs.indexOf(v) === i);
@@ -829,6 +831,51 @@
             });
         }
 
+        // 国土地理院の住所検索（番地・町丁目レベル）
+        async function searchGsi(q) {
+            const url = `https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('GSI APIエラー');
+            const arr = await res.json();
+            if (!Array.isArray(arr)) return [];
+            const out = [];
+            for (const f of arr) {
+                const c = f && f.geometry && f.geometry.coordinates;
+                const title = f && f.properties && f.properties.title;
+                if (!Array.isArray(c) || c.length < 2 || !title) continue;
+                let lon = Number(c[0]), lat = Number(c[1]);
+                if (lat > 90 && lon <= 90) { const t = lat; lat = lon; lon = t; } // 念のため順序を補正
+                if (!(lat > 20 && lat < 47 && lon > 122 && lon < 155)) continue;
+                const m = String(title).match(/^(北海道|.{2,3}?[都府県])(.*)$/);
+                out.push({
+                    name: m && m[2] ? m[2] : String(title),
+                    admin1: m ? m[1] : '',
+                    admin2: '', admin3: '',
+                    latitude: lat, longitude: lon,
+                    tag: '住所'
+                });
+            }
+            return out.slice(0, 15);
+        }
+
+        async function searchOpenMeteo(q) {
+            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=30&language=ja&format=json`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Geocoding APIエラー');
+            const data = await res.json();
+            return (data.results || [])
+                .filter(r => r.country_code === 'JP' || !r.country_code)
+                .slice(0, 15)
+                .map(r => ({
+                    name: r.name,
+                    admin1: r.admin1 || '', admin2: r.admin2 || '', admin3: r.admin3 || '',
+                    latitude: r.latitude, longitude: r.longitude,
+                    tag: '地名'
+                }));
+        }
+
+        let searchSeq = 0;
+
         async function searchLocationsByQuery(query) {
             const trimmed = query.trim();
             if (!trimmed) {
@@ -837,69 +884,80 @@
                 return;
             }
 
+            const seq = ++searchSeq;
             els.clearSearchBtn.classList.remove('hidden');
             els.searchResultsSection.classList.remove('hidden');
             els.searchStatusText.textContent = '検索中...';
 
-            try {
-                const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=30&language=ja&format=json`;
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Geocoding APIエラー');
-                const data = await res.json();
+            const [gsi, om] = await Promise.allSettled([searchGsi(trimmed), searchOpenMeteo(trimmed)]);
+            if (seq !== searchSeq) return; // 古い検索結果は捨てる
 
-                const results = (data.results || []).filter(r => r.country_code === 'JP' || !r.country_code);
-                if (results.length === 0) {
-                    els.searchStatusText.textContent = '0件';
-                    els.searchResultsList.innerHTML = `
-                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-xs text-slate-400">
-                            一致する市区町村が見つかりませんでした。別の表記（例：「熊本市」「新宿」など）でお試しください。
-                        </div>
-                    `;
-                    return;
-                }
+            const results = [
+                ...(gsi.status === 'fulfilled' ? gsi.value : []),
+                ...(om.status === 'fulfilled' ? om.value : [])
+            ];
+            // ほぼ同じ座標・同じ名前の重複を除く
+            const seen = new Set();
+            const unique = results.filter(r => {
+                const key = `${r.name}|${r.latitude.toFixed(3)}|${r.longitude.toFixed(3)}`;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
 
-                els.searchStatusText.textContent = `${results.length}件ヒット`;
-                els.searchResultsList.innerHTML = results.map((item, idx) => {
-                    const subLabel = [item.admin1, item.admin2, item.admin3].filter(Boolean).join(' ');
-                    return `
-                        <button type="button" data-search-idx="${idx}" class="search-result-item w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 hover:bg-indigo-950/50 border border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-between gap-2">
-                            <div>
-                                <div class="text-xs sm:text-sm font-bold text-slate-100">${escapeHtml(item.name)}</div>
-                                <div class="text-[11px] text-slate-400">${escapeHtml(subLabel || '日本')}</div>
-                            </div>
-                            <span class="text-[10px] font-mono text-slate-500 shrink-0">${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}</span>
-                        </button>
-                    `;
-                }).join('');
-
-                els.searchResultsList.querySelectorAll('.search-result-item').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const chosen = results[Number(btn.dataset.searchIdx)];
-                        if (chosen) {
-                            const locObj = {
-                                name: chosen.name,
-                                admin1: chosen.admin1 || '',
-                                admin2: chosen.admin2 || '',
-                                admin3: chosen.admin3 || '',
-                                lat: chosen.latitude,
-                                lon: chosen.longitude,
-                                isGps: false
-                            };
-                            setLocation(locObj, true);
-                            closeLocationModal();
-                            showToast(`地点を「${formatLocationDisplayName(locObj)}」に変更しました。`, 'info');
-                        }
-                    });
-                });
-            } catch (err) {
-                console.warn('地名検索エラー:', err);
+            if (gsi.status === 'rejected' && om.status === 'rejected') {
+                console.warn('地名検索エラー:', gsi.reason, om.reason);
                 els.searchStatusText.textContent = '通信エラー';
                 els.searchResultsList.innerHTML = `
                     <div class="rounded-xl bg-rose-950/40 border border-rose-800/60 px-3.5 py-2.5 text-xs text-rose-200">
-                        検索サーバーに接続できませんでした。下の主要エリアから選択するか、時間をおいてお試しください。
+                        検索サーバーに接続できませんでした。下の都道府県から選択するか、時間をおいてお試しください。
                     </div>
                 `;
+                return;
             }
+
+            if (unique.length === 0) {
+                els.searchStatusText.textContent = '0件';
+                els.searchResultsList.innerHTML = `
+                    <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-xs text-slate-400">
+                        見つかりませんでした。「東京都新宿区西新宿2-8-1」のように都道府県から入れるか、別の表記でお試しください。
+                    </div>
+                `;
+                return;
+            }
+
+            els.searchStatusText.textContent = `${unique.length}件ヒット`;
+            els.searchResultsList.innerHTML = unique.map((item, idx) => {
+                const subLabel = [item.admin1, item.admin2, item.admin3].filter(Boolean).join(' ');
+                return `
+                    <button type="button" data-search-idx="${idx}" class="search-result-item w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 hover:bg-indigo-950/50 border border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-slate-100 break-words">${escapeHtml(item.name)}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(subLabel || '日本')}</div>
+                        </div>
+                        <span class="text-[10px] font-bold text-indigo-300 bg-indigo-600/10 rounded-full px-2 py-0.5 shrink-0">${item.tag}</span>
+                    </button>
+                `;
+            }).join('');
+
+            els.searchResultsList.querySelectorAll('.search-result-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = unique[Number(btn.dataset.searchIdx)];
+                    if (!chosen) return;
+                    const locObj = {
+                        name: chosen.name,
+                        admin1: chosen.admin1,
+                        admin2: chosen.admin2,
+                        admin3: chosen.admin3,
+                        lat: chosen.latitude,
+                        lon: chosen.longitude,
+                        isGps: false
+                    };
+                    setLocation(locObj, true);
+                    closeLocationModal();
+                    showToast(`地点を「${formatLocationDisplayName(locObj)}」に変更しました。`, 'info');
+                });
+            });
         }
 
         function openLocationModal() {
@@ -1985,6 +2043,7 @@
             }
 
             els.gpsBtn.classList.add('animate-pulse', 'text-indigo-400');
+            showToast('現在地を取得しています…（数秒かかることがあります）', 'info');
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     els.gpsBtn.classList.remove('animate-pulse');
@@ -1996,13 +2055,19 @@
                         isGps: true
                     }, true);
                     closeLocationModal();
-                    showToast('現在地（GPS）の気圧データを取得しました。', 'info');
+                    const acc = Math.round(pos.coords.accuracy || 0);
+                    showToast(`現在地を取得しました${acc ? `（誤差 約${acc}m）` : ''}。`, 'info');
                 },
-                () => {
+                (err) => {
                     els.gpsBtn.classList.remove('animate-pulse');
-                    showToast('位置情報の取得が許可されませんでした。市区町村検索から選択してください。', 'error');
+                    const msg = err && err.code === 1
+                        ? '位置情報の利用が許可されていません。ブラウザやスマホの設定で、このサイトの位置情報を許可してください。'
+                        : err && err.code === 3
+                            ? '位置情報の取得に時間がかかりました。電波の良い場所でもう一度お試しください。'
+                            : '位置情報を取得できませんでした。住所や駅名の検索から選択してください。';
+                    showToast(msg, 'error');
                 },
-                { timeout: 8000 }
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
             );
         }
 
