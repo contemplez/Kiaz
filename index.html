@@ -234,7 +234,7 @@
 
                 <div class="flex md:flex-col items-stretch justify-between gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-4 md:min-w-[200px] shrink-0">
                     <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">72h 最大低下幅</div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">72h 最大変化幅</div>
                         <div class="flex items-baseline gap-1 mt-0.5">
                             <span id="heroMaxDrop" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
                             <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
@@ -278,7 +278,7 @@
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div>
                         <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日間で、気圧が大きく動く時間帯</h3>
-                        <p class="text-[11px] text-slate-400">72時間以内の Lv.2（注意）以上の気圧低下を、変化が大きい順に表示</p>
+                        <p class="text-[11px] text-slate-400">72時間以内の Lv.2（注意）以上の気圧の低下・上昇を、変化が大きい順に表示</p>
                     </div>
                     <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
                 </div>
@@ -342,6 +342,7 @@
                 </div>
             </div>
 
+            <p class="text-[11px] text-slate-400 mb-2.5">※ 気圧が<b class="text-slate-300">下がるとき</b>だけでなく、低いところから<b class="text-slate-300">上がるとき</b>の変化も、同じ幅の基準で注意度に含めています。</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="criteriaGrid">
                 <div id="guideCard4" class="rounded-xl border border-rose-500/45 bg-rose-950/30 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
@@ -395,6 +396,19 @@
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>データなし</span>
             </div>
+        </section>
+
+        <!-- 1.6 天気と気温の変化 -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="mb-3">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌤️ 天気と気温の変化</h3>
+                <p class="text-[11px] text-slate-400">日ごとのまとめと、3時間ごとの天気・気温・雨量（Open-Meteo）</p>
+            </div>
+            <div id="wxDaySummary" class="space-y-2 mb-3"></div>
+            <div class="overflow-x-auto -mx-1 px-1 pb-1">
+                <div id="wxStrip" class="flex gap-1.5 min-w-max"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。左右にスクロールできます。</p>
         </section>
 
         <!-- 3.5 天気図・警報（グラフの下） -->
@@ -1321,6 +1335,17 @@
             return 1;
         }
 
+        // 気圧が上がる変化（低いところから戻るとき）も、低下と同じ幅の基準で判定する
+        function evaluateRiseLevel(diff1h, diff3h, diff6h, cfg) {
+            if (diff1h >= -cfg.lv4.hourly || diff3h >= -cfg.lv4.drop3h || diff6h >= -cfg.lv4.drop6h) return 4;
+            if (diff1h >= -cfg.lv3.hourly || diff3h >= -cfg.lv3.drop3h || diff6h >= -cfg.lv3.drop6h) return 3;
+            if (diff1h >= -cfg.lv2.hourly || diff3h >= -cfg.lv2.drop3h || diff6h >= -cfg.lv2.drop6h) return 2;
+            return 1;
+        }
+        function compareEvents(a, b) {
+            return (b.maxLevel - a.maxLevel) || (Math.abs(b.totalDrop) - Math.abs(a.totalDrop));
+        }
+
         function processAndRender(rawItems) {
             const cfg = SENSITIVITY_CONFIG[state.sensitivity];
 
@@ -1335,7 +1360,11 @@
 
                 const tempDiff1h = idx >= 1 ? Number((item.temp - rawItems[idx - 1].temp).toFixed(1)) : 0;
 
-                return { ...item, diff1h, diff3h, diff6h, tempDiff1h, level: evaluatePointLevel(diff1h, diff3h, diff6h, cfg) };
+                const downLevel = evaluatePointLevel(diff1h, diff3h, diff6h, cfg);
+                const upLevel = evaluateRiseLevel(diff1h, diff3h, diff6h, cfg);
+                // 低下・上昇のうち大きいほうを注意度にする（同じなら低下を優先）
+                const dir = upLevel > downLevel ? 'up' : 'down';
+                return { ...item, diff1h, diff3h, diff6h, tempDiff1h, level: Math.max(downLevel, upLevel), dir };
             });
 
             const forecast72h = enriched.filter(d => d.isFutureOrNow).slice(0, 73);
@@ -1347,6 +1376,7 @@
             renderHeroCard(forecast72h, events);
             renderWeatherNotice(forecast72h);
             renderDayMap(forecast72h);
+            renderWeatherTimeline(forecast72h);
             renderTimeline(events);
             renderChart(forecast72h);
 
@@ -1355,42 +1385,56 @@
 
         function extractAlertEvents(data) {
             const events = [];
-            let currentEvent = null;
+            let cur = null;
+            const finish = () => {
+                if (!cur) return;
+                cur.minPressure = cur.extremeP;   // 低下は最低値、上昇は最高値
+                cur.totalDrop = Number((cur.extremeP - cur.startPressure).toFixed(1));
+                events.push(cur);
+                cur = null;
+            };
 
             for (let i = 0; i < data.length; i++) {
                 const pt = data[i];
                 if (pt.level >= 2) {
-                    if (!currentEvent) {
+                    if (cur && cur.kind !== pt.dir) finish();
+                    if (!cur) {
                         let startIdx = i;
-                        if (i >= 1 && data[i - 1].pressure > pt.pressure) startIdx = i - 1;
-                        if (i >= 2 && data[i - 2].pressure > data[startIdx].pressure) startIdx = i - 2;
-
-                        currentEvent = {
+                        if (pt.dir === 'down') {
+                            if (i >= 1 && data[i - 1].pressure > pt.pressure) startIdx = i - 1;
+                            if (i >= 2 && data[i - 2].pressure > data[startIdx].pressure) startIdx = i - 2;
+                        } else {
+                            if (i >= 1 && data[i - 1].pressure < pt.pressure) startIdx = i - 1;
+                            if (i >= 2 && data[i - 2].pressure < data[startIdx].pressure) startIdx = i - 2;
+                        }
+                        cur = {
+                            kind: pt.dir,
                             startTime: data[startIdx].time,
                             endTime: pt.time,
                             startPressure: data[startIdx].pressure,
-                            minPressure: pt.pressure,
+                            extremeP: pt.pressure,
                             maxLevel: pt.level,
                             maxDrop1h: pt.diff1h,
                             maxDrop3h: pt.diff3h
                         };
                     } else {
-                        currentEvent.endTime = pt.time;
-                        if (pt.pressure < currentEvent.minPressure) currentEvent.minPressure = pt.pressure;
-                        if (pt.level > currentEvent.maxLevel) currentEvent.maxLevel = pt.level;
-                        if (pt.diff1h < currentEvent.maxDrop1h) currentEvent.maxDrop1h = pt.diff1h;
-                        if (pt.diff3h < currentEvent.maxDrop3h) currentEvent.maxDrop3h = pt.diff3h;
+                        cur.endTime = pt.time;
+                        if (cur.kind === 'down') {
+                            if (pt.pressure < cur.extremeP) cur.extremeP = pt.pressure;
+                            if (pt.diff1h < cur.maxDrop1h) cur.maxDrop1h = pt.diff1h;
+                            if (pt.diff3h < cur.maxDrop3h) cur.maxDrop3h = pt.diff3h;
+                        } else {
+                            if (pt.pressure > cur.extremeP) cur.extremeP = pt.pressure;
+                            if (pt.diff1h > cur.maxDrop1h) cur.maxDrop1h = pt.diff1h;
+                            if (pt.diff3h > cur.maxDrop3h) cur.maxDrop3h = pt.diff3h;
+                        }
+                        if (pt.level > cur.maxLevel) cur.maxLevel = pt.level;
                     }
-                } else if (currentEvent) {
-                    currentEvent.totalDrop = Number((currentEvent.minPressure - currentEvent.startPressure).toFixed(1));
-                    events.push(currentEvent);
-                    currentEvent = null;
+                } else {
+                    finish();
                 }
             }
-            if (currentEvent) {
-                currentEvent.totalDrop = Number((currentEvent.minPressure - currentEvent.startPressure).toFixed(1));
-                events.push(currentEvent);
-            }
+            finish();
             return events;
         }
 
@@ -1481,10 +1525,7 @@
             let primaryEvent = null;
 
             if (events.length > 0) {
-                primaryEvent = events.reduce((worst, curr) => {
-                    if (curr.maxLevel !== worst.maxLevel) return curr.maxLevel > worst.maxLevel ? curr : worst;
-                    return curr.totalDrop < worst.totalDrop ? curr : worst;
-                });
+                primaryEvent = events.reduce((worst, curr) => compareEvents(curr, worst) < 0 ? curr : worst);
                 highestLevel = primaryEvent.maxLevel;
             }
 
@@ -1494,26 +1535,28 @@
             els.heroCard.className = `rounded-2xl border-2 p-5 sm:p-6 shadow-xl transition-all duration-300 ${meta.heroBorder}`;
             els.heroLevelBadge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide border ${meta.badgeClass}`;
             els.heroLevelIcon.textContent = meta.icon;
-            els.heroLevelText.textContent = meta.fullName;
+            const isRise = !!(primaryEvent && primaryEvent.kind === 'up');
+            els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
                 els.heroTimeWindow.textContent = `見込み時間帯: ${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}`;
-                els.heroTitle.textContent = `${meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
+                const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
+                els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
                 els.heroActionText.textContent = meta.action;
 
-                els.heroMaxDrop.textContent = primaryEvent.totalDrop.toFixed(1);
+                els.heroMaxDrop.textContent = (primaryEvent.totalDrop > 0 ? '+' : '') + primaryEvent.totalDrop.toFixed(1);
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
-                els.heroMaxHourly.textContent = `最大1時間変化: ${primaryEvent.maxDrop1h.toFixed(1)} hPa/h`;
+                els.heroMaxHourly.textContent = `最大1時間変化: ${primaryEvent.maxDrop1h > 0 ? '+' : ''}${primaryEvent.maxDrop1h.toFixed(1)} hPa/h`;
             } else {
                 const minP = Math.min(...data.map(d => d.pressure));
                 const maxP = Math.max(...data.map(d => d.pressure));
-                const min1h = Math.min(...data.map(d => d.diff1h));
+                const min1h = data.reduce((m, d) => Math.abs(d.diff1h) > Math.abs(m) ? d.diff1h : m, 0);
 
                 els.heroTimeWindow.textContent = '対象期間: これから72時間（3日間）';
                 els.heroTitle.textContent = meta.title;
                 els.heroActionText.textContent = meta.action;
 
-                els.heroMaxDrop.textContent = min1h < 0 ? min1h.toFixed(1) : '0.0';
+                els.heroMaxDrop.textContent = min1h === 0 ? '0.0' : ((min1h > 0 ? '+' : '') + min1h.toFixed(1));
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
                 els.heroMaxHourly.textContent = `3日間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
             }
@@ -1624,21 +1667,122 @@
             }).join('');
         }
 
+
+        // 天気と気温の変化（日ごとのまとめ＋3時間ごとのストリップ）
+        function renderWeatherTimeline(data) {
+            const sumBox = document.getElementById('wxDaySummary');
+            const strip = document.getElementById('wxStrip');
+            if (!sumBox || !strip || !data.length) return;
+            const WD = ['日', '月', '火', '水', '木', '金', '土'];
+            const keyOf = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+            const days = [];
+            data.forEach(pt => {
+                const k = keyOf(pt.time);
+                let g = days.find(x => x.key === k);
+                if (!g) { g = { key: k, date: pt.time, pts: [] }; days.push(g); }
+                g.pts.push(pt);
+            });
+            const iconAt = (g, hour) => {
+                const pt = g.pts.find(p => p.time.getHours() === hour);
+                return pt ? getWeatherInfo(pt.weatherCode, hour).icon : '<span class="text-slate-500">–</span>';
+            };
+            sumBox.innerHTML = days.map(g => {
+                const temps = g.pts.map(p => p.temp);
+                const hi = Math.max(...temps), lo = Math.min(...temps);
+                const rain = g.pts.reduce((a, p) => a + (p.precip || 0), 0);
+                const label = formatDayLabel(g.date);
+                const rainTxt = rain >= 0.1 ? `<span class="text-sky-700 font-bold">☔ ${rain.toFixed(1)}mm</span>` : '<span class="text-slate-500">雨なし</span>';
+                return `
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2">
+                        <div class="text-xs font-bold text-slate-200 w-[84px] shrink-0">${label}</div>
+                        <div class="flex items-center gap-2.5 text-xl leading-none" title="朝6時・昼12時・夕18時の天気">
+                            ${[6, 12, 18].map(h => `<div class="text-center"><div>${iconAt(g, h)}</div><div class="text-[9px] text-slate-500 mt-0.5">${h}時</div></div>`).join('')}
+                        </div>
+                        <div class="text-right text-xs leading-snug">
+                            <div><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span></div>
+                            <div class="text-[11px]">${rainTxt}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            let html = '';
+            let lastDay = '';
+            const slots = data.filter(p => p.time.getHours() % 3 === 0);
+            slots.forEach(pt => {
+                const h = pt.time.getHours();
+                const idx = data.indexOf(pt);
+                const rain = data.slice(idx, idx + 3).reduce((a, p) => a + (p.precip || 0), 0);
+                const info = getWeatherInfo(pt.weatherCode, h);
+                const dayKey = keyOf(pt.time);
+                const dayHead = dayKey !== lastDay
+                    ? `<div class="text-[10px] font-black text-[#7d49ad] whitespace-nowrap">${pt.time.getMonth() + 1}/${pt.time.getDate()}(${WD[pt.time.getDay()]})</div>`
+                    : '<div class="text-[10px]">&nbsp;</div>';
+                lastDay = dayKey;
+                const rainCls = rain >= 3 ? 'bg-sky-200 text-sky-900' : (rain >= 0.1 ? 'bg-sky-100 text-sky-800' : 'text-slate-500');
+                html += `
+                    <div class="w-[52px] shrink-0 text-center rounded-xl bg-slate-950/60 border border-slate-800/80 py-1.5 ${h === 0 ? 'ml-1.5' : ''}">
+                        ${dayHead}
+                        <div class="text-[11px] text-slate-400">${String(h).padStart(2, '0')}時</div>
+                        <div class="text-2xl leading-tight my-0.5" title="${info.text}">${info.icon}</div>
+                        <div class="text-sm font-black text-slate-100">${pt.temp.toFixed(0)}°</div>
+                        <div class="mt-1 mx-1 rounded-md text-[10px] font-bold py-0.5 ${rainCls}">${rain >= 0.1 ? rain.toFixed(1) + 'mm' : '–'}</div>
+                    </div>`;
+            });
+            strip.innerHTML = html;
+        }
+
+        // 「いま」の位置を示す、はっきりした縦線とラベル
+        function nowLinePlugin(getIndex, label) {
+            return {
+                id: 'nowLine',
+                afterDatasetsDraw(chart) {
+                    const { ctx, chartArea: { top, bottom, left, right }, scales: { x } } = chart;
+                    const idx = getIndex();
+                    let xc = x.getPixelForValue(idx);
+                    if (!isFinite(xc)) return;
+                    xc = Math.min(Math.max(xc, left + 1.5), right - 1.5);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.setLineDash([]);
+                    ctx.strokeStyle = '#e0408f';
+                    ctx.lineWidth = 2.5;
+                    ctx.moveTo(xc, top);
+                    ctx.lineTo(xc, bottom);
+                    ctx.stroke();
+                    ctx.font = 'bold 11px "Zen Maru Gothic", "Noto Sans JP", sans-serif';
+                    const w = ctx.measureText(label).width + 12;
+                    const atRight = xc + w + 4 > right;
+                    const bx = atRight ? xc - w - 3 : xc + 3;
+                    ctx.fillStyle = '#e0408f';
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(bx, top + 2, w, 18, 9); else ctx.rect(bx, top + 2, w, 18);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, bx + w / 2, top + 11);
+                    ctx.restore();
+                }
+            };
+        }
+
         function renderTimeline(events) {
             els.alertCountBadge.textContent = `${events.length}件`;
 
             if (events.length === 0) {
                 els.timelineContainer.innerHTML = `
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 text-center text-xs sm:text-sm text-slate-400">
-                        🟢 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
+                        🟢 今後72時間以内に Lv.2（注意）以上の気圧の大きな変化は見込まれていません。
                     </div>
                 `;
                 return;
             }
 
-            const ranked = events.slice().sort((x, y) => (y.maxLevel - x.maxLevel) || (x.totalDrop - y.totalDrop));
+            const ranked = events.slice().sort(compareEvents);
             els.timelineContainer.innerHTML = ranked.map((ev, idx) => {
                 const meta = LEVEL_META[ev.maxLevel];
+                const up = ev.kind === 'up';
+                const sgn = v => (v > 0 ? '+' : '') + v.toFixed(1);
                 return `
                     <div class="rounded-xl border ${meta.cardClass} p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-1.5">
@@ -1647,6 +1791,7 @@
                                     <span>${meta.icon}</span>
                                     <span>${meta.shortName}</span>
                                 </span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black ${up ? 'bg-sky-100 text-sky-800' : 'bg-slate-800 text-slate-300'}">${up ? '↗ 気圧上昇' : '↘ 気圧低下'}</span>
                                 <span class="font-display text-lg sm:text-xl text-[#7d49ad]">
                                     ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
                                 </span>
@@ -1655,7 +1800,7 @@
                             <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong> → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
                                 <span class="text-slate-400">|</span>
-                                <span>最大1時間低下: <strong class="${meta.dropColor}">${ev.maxDrop1h.toFixed(1)} hPa/h</strong></span>
+                                <span>最大1時間${up ? '上昇' : '低下'}: <strong class="${meta.dropColor}">${sgn(ev.maxDrop1h)} hPa/h</strong></span>
                             </div>
                             <div class="flex items-center gap-2 pt-0.5">
                                 <div class="h-2 flex-1 max-w-[220px] rounded-full bg-slate-800 overflow-hidden">
@@ -1666,9 +1811,9 @@
                         </div>
 
                         <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800/60 pt-2 sm:pt-0 shrink-0">
-                            <span class="text-xs text-slate-400 sm:hidden">区間合計低下幅</span>
+                            <span class="text-xs text-slate-400 sm:hidden">区間合計変化幅</span>
                             <div class="text-right">
-                                <div class="text-lg sm:text-xl font-black ${meta.dropColor}">${ev.totalDrop.toFixed(1)} hPa</div>
+                                <div class="text-lg sm:text-xl font-black ${meta.dropColor}">${sgn(ev.totalDrop)} hPa</div>
                                 <div class="text-[10px] text-slate-400">区間トータル変化</div>
                             </div>
                         </div>
@@ -1793,8 +1938,8 @@
                         if (h === 0 && i > 0) {
                             ctx.beginPath();
                             ctx.setLineDash([4, 4]);
-                            ctx.strokeStyle = 'rgba(133, 102, 163, 0.4)';
-                            ctx.lineWidth = 1;
+                            ctx.strokeStyle = 'rgba(112, 76, 150, 0.75)';
+                            ctx.lineWidth = 1.5;
                             ctx.moveTo(xCenter, top);
                             ctx.lineTo(xCenter, bottom);
                             ctx.stroke();
@@ -1951,7 +2096,7 @@
                         }
                     }
                 },
-                plugins: [dangerBandsPlugin, makeExternalAxesPlugin('axisLeft', 'axisRight')]
+                plugins: [dangerBandsPlugin, nowLinePlugin(() => 0, 'いま'), makeExternalAxesPlugin('axisLeft', 'axisRight')]
             });
         }
 
@@ -2321,8 +2466,8 @@
                             const xc = x.getPixelForValue(i);
                             ctx.beginPath();
                             ctx.setLineDash([4, 4]);
-                            ctx.strokeStyle = 'rgba(133, 102, 163, 0.4)';
-                            ctx.lineWidth = 1;
+                            ctx.strokeStyle = 'rgba(112, 76, 150, 0.75)';
+                            ctx.lineWidth = 1.5;
                             ctx.moveTo(xc, top);
                             ctx.lineTo(xc, bottom);
                             ctx.stroke();
@@ -2442,7 +2587,7 @@
                         }
                     }
                 },
-                plugins: [dayLinesPlugin, makeExternalAxesPlugin('historyAxisLeft', 'historyAxisRight')]
+                plugins: [dayLinesPlugin, nowLinePlugin(() => h.length - 1, 'いま'), makeExternalAxesPlugin('historyAxisLeft', 'historyAxisRight')]
             });
         }
 

@@ -24,6 +24,14 @@ export function evaluateLevel(d1, d3, d6, cfg) {
   if (hit(cfg.lv2)) return 2;
   return 1;
 }
+// 気圧の上昇も、低下と同じ幅の基準で判定する
+export function evaluateRiseLevel(d1, d3, d6, cfg) {
+  const hit = (t) => d1 >= -t[0] || d3 >= -t[1] || d6 >= -t[2];
+  if (hit(cfg.lv4)) return 4;
+  if (hit(cfg.lv3)) return 3;
+  if (hit(cfg.lv2)) return 2;
+  return 1;
+}
 
 // items: [{t: epochMs, p: hPa}]（過去1日＋予報）。now 以降の点で判定し、Lv.2以上の連続区間を返す
 export function findEvents(items, nowMs, sens) {
@@ -32,23 +40,30 @@ export function findEvents(items, nowMs, sens) {
   const pts = items.map((it, i) => {
     const g = (n) => (i >= n ? items[i - n].p : it.p);
     const d1 = +(it.p - g(1)).toFixed(1), d3 = +(it.p - g(3)).toFixed(1), d6 = +(it.p - g(6)).toFixed(1);
-    return { t: it.t, p: it.p, level: evaluateLevel(d1, d3, d6, cfg) };
+    const down = evaluateLevel(d1, d3, d6, cfg), up = evaluateRiseLevel(d1, d3, d6, cfg);
+    return { t: it.t, p: it.p, level: Math.max(down, up), dir: up > down ? 'up' : 'down' };
   }).filter(x => x.t >= nowHour).slice(0, 73);
 
   const events = [];
   let cur = null;
-  const close = () => { if (cur) { cur.totalDrop = +(cur.minP - cur.startP).toFixed(1); events.push(cur); cur = null; } };
+  const close = () => { if (cur) { cur.endP = cur.extremeP; cur.totalDrop = +(cur.extremeP - cur.startP).toFixed(1); events.push(cur); cur = null; } };
   for (let i = 0; i < pts.length; i++) {
     const pt = pts[i];
     if (pt.level >= 2) {
+      if (cur && cur.kind !== pt.dir) close();
       if (!cur) {
         let s = i;
-        if (i >= 1 && pts[i - 1].p > pt.p) s = i - 1;
-        if (i >= 2 && pts[i - 2].p > pts[s].p) s = i - 2;
-        cur = { start: pts[s].t, end: pt.t, startP: pts[s].p, minP: pt.p, maxLevel: pt.level };
+        if (pt.dir === 'down') {
+          if (i >= 1 && pts[i - 1].p > pt.p) s = i - 1;
+          if (i >= 2 && pts[i - 2].p > pts[s].p) s = i - 2;
+        } else {
+          if (i >= 1 && pts[i - 1].p < pt.p) s = i - 1;
+          if (i >= 2 && pts[i - 2].p < pts[s].p) s = i - 2;
+        }
+        cur = { kind: pt.dir, start: pts[s].t, end: pt.t, startP: pts[s].p, extremeP: pt.p, maxLevel: pt.level };
       } else {
         cur.end = pt.t;
-        if (pt.p < cur.minP) cur.minP = pt.p;
+        if (cur.kind === 'down' ? pt.p < cur.extremeP : pt.p > cur.extremeP) cur.extremeP = pt.p;
         if (pt.level > cur.maxLevel) cur.maxLevel = pt.level;
       }
     } else close();
@@ -60,7 +75,7 @@ export function findEvents(items, nowMs, sens) {
 export function pickAlert(events, nowMs, minLevel) {
   const c = events
     .filter(e => e.maxLevel >= minLevel && e.start <= nowMs + LOOKAHEAD_MS && e.end >= nowMs)
-    .sort((a, b) => (b.maxLevel - a.maxLevel) || (a.totalDrop - b.totalDrop));
+    .sort((a, b) => (b.maxLevel - a.maxLevel) || (Math.abs(b.totalDrop) - Math.abs(a.totalDrop)));
   return c[0] || null;
 }
 
@@ -258,14 +273,14 @@ export async function runCheck(env, nowMs = Date.now()) {
 
     const ev = pickAlert(findEvents(items, nowMs, rec.sens), nowMs, rec.minLevel);
     if (!ev) continue;
-    const dedupe = `${ymdJst(ev.start)}-L${ev.maxLevel}`;
+    const dedupe = `${ymdJst(ev.start)}-${ev.kind}-L${ev.maxLevel}`;
     if ((rec.notified || {})[dedupe]) continue;
     if (nowMs - (rec.lastAt || 0) < COOLDOWN_MS) continue;
 
     const place = rec.name ? `（${rec.name}）` : '';
     const r = await sendPush(rec.subscription, {
-      title: `KIAZ｜${LEVEL_NAME[ev.maxLevel]}の気圧低下が見込まれます`,
-      body: `${fmtJst(ev.start)}〜${fmtJst(ev.end)}ごろ／${ev.startP.toFixed(1)}→${ev.minP.toFixed(1)} hPa${place}。早めの休息や予定の調整の目安にどうぞ。`,
+      title: `KIAZ｜${LEVEL_NAME[ev.maxLevel]}の気圧${ev.kind === 'up' ? '上昇' : '低下'}が見込まれます`,
+      body: `${fmtJst(ev.start)}〜${fmtJst(ev.end)}ごろ／${ev.startP.toFixed(1)}→${ev.endP.toFixed(1)} hPa${place}。早めの休息や予定の調整の目安にどうぞ。`,
       tag: 'kiaz-alert', url: 'https://kiaz.rhiset.com/'
     }, env);
     if (r === 'gone') { await env.SUBS.delete(name); continue; }
