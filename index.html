@@ -273,72 +273,18 @@
             </div>
         </section>
 
-        <!-- 3. 72時間気圧変化グラフ -->
+        <!-- 4. アラートタイムライン -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center justify-between mb-3">
                 <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
-                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日先の注意タイムライン</h3>
+                    <p class="text-[11px] text-slate-400">72時間以内に見込まれる Lv.2（注意）以上の気圧低下区間</p>
                 </div>
-
-                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
-                    <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
-                    <span id="inspWeather" class="text-base leading-none">--</span>
-                    <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
-                    <span class="font-bold text-slate-200"><span id="inspTemp">--</span><span class="text-[10px] font-normal text-slate-400">°C</span></span>
-                    <span id="inspDiff" class="font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
-                    <span id="inspLevelBadge" class="font-black px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">Lv.1</span>
-                </div>
+                <span id="alertCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
-                <span>☀️ 天気</span>
-            </div>
-
-            <div class="flex items-start w-full">
-                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
-                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
-                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
-                        <canvas id="pressureChart"></canvas>
-                    </div>
-                </div>
-                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
-        </section>
-
-        <!-- 3.5 天気図・警報（グラフの下） -->
-        <section id="jmaCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-start gap-3">
-                <span class="text-2xl leading-none mt-0.5">🗺️</span>
-                <div class="min-w-0">
-                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
-                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
-                </div>
-            </div>
-            <div id="weatherNotice" class="mt-3"></div>
-            <div id="wxChartBox" class="hidden mt-3">
-                <a id="wxChartLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener">
-                    <img id="wxChartImg" alt="実況天気図（気象庁）" referrerpolicy="no-referrer" class="w-full rounded-xl border border-slate-800 bg-white">
-                </a>
-                <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
-            </div>
-            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
-                <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">🗺️</span>
-                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">天気図</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-                <a id="jmaWarnLink" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">⚠️</span>
-                    <span class="min-w-0"><span id="jmaWarnLabel" class="block text-xs sm:text-sm font-black text-slate-100 break-words">警報・注意報</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-                <a id="jmaRadarLink" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">☔</span>
-                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">雨雲の動き</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
+            <div id="timelineContainer" class="space-y-3">
+                <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
             </div>
         </section>
 
@@ -397,33 +343,40 @@
             </div>
         </section>
 
-        <!-- 2.5 自律神経ケアへの導線 -->
-        <a href="care.html" class="block rounded-2xl bg-slate-900 border-2 border-slate-800 hover:border-indigo-500 p-4 sm:p-5 shadow-lg transition">
-            <div class="flex items-center gap-3">
-                <span class="text-3xl leading-none">🛁</span>
-                <div class="min-w-0 flex-1">
-                    <div class="font-display text-lg sm:text-xl text-[#7d49ad]">気圧が下がる日の、自律神経ケア</div>
-                    <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">ストレッチ・入浴・睡眠など、今日からできるセルフケアのヒント</div>
-                </div>
-                <span class="text-indigo-300 font-black">›</span>
-            </div>
-        </a>
-
-        <!-- 2.6 月の満ち欠け -->
-        <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌙 月の満ち欠け</h3>
-                <span id="moonNext" class="text-[11px] text-slate-400 text-right"></span>
-            </div>
-            <div class="flex items-center gap-3 mb-3">
-                <div id="moonTodayIcon" class="text-5xl leading-none">🌙</div>
+        <!-- 3. 72時間気圧変化グラフ -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                    <div id="moonTodayName" class="font-display text-base text-slate-100">--</div>
-                    <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
+                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
+                </div>
+
+                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+                    <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
+                    <span id="inspWeather" class="text-base leading-none">--</span>
+                    <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
+                    <span class="font-bold text-slate-200"><span id="inspTemp">--</span><span class="text-[10px] font-normal text-slate-400">°C</span></span>
+                    <span id="inspDiff" class="font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
+                    <span id="inspLevelBadge" class="font-black px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">Lv.1</span>
                 </div>
             </div>
-            <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
-            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
+                <span>☀️ 天気</span>
+            </div>
+
+            <div class="flex items-start w-full">
+                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
+                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
+                        <canvas id="pressureChart"></canvas>
+                    </div>
+                </div>
+                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
         </section>
 
         <!-- 1.5 3日間の体調注意度マップ -->
@@ -444,20 +397,67 @@
             </div>
         </section>
 
-        <!-- 4. アラートタイムライン -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日先の注意タイムライン</h3>
-                    <p class="text-[11px] text-slate-400">72時間以内に見込まれる Lv.2（注意）以上の気圧低下区間</p>
+        <!-- 3.5 天気図・警報（グラフの下） -->
+        <section id="jmaCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl leading-none mt-0.5">🗺️</span>
+                <div class="min-w-0">
+                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
+                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
                 </div>
-                <span id="alertCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
             </div>
-
-            <div id="timelineContainer" class="space-y-3">
-                <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
+            <div id="weatherNotice" class="mt-3"></div>
+            <div id="wxChartBox" class="hidden mt-3">
+                <a id="wxChartLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener">
+                    <img id="wxChartImg" alt="実況天気図（気象庁）" referrerpolicy="no-referrer" class="w-full rounded-xl border border-slate-800 bg-white">
+                </a>
+                <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
+            </div>
+            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">🗺️</span>
+                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">天気図</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
+                <a id="jmaWarnLink" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">⚠️</span>
+                    <span class="min-w-0"><span id="jmaWarnLabel" class="block text-xs sm:text-sm font-black text-slate-100 break-words">警報・注意報</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
+                <a id="jmaRadarLink" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">☔</span>
+                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">雨雲の動き</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
             </div>
         </section>
+
+        <!-- 2.6 月の満ち欠け -->
+        <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌙 月の満ち欠け</h3>
+                <span id="moonNext" class="text-[11px] text-slate-400 text-right"></span>
+            </div>
+            <div class="flex items-center gap-3 mb-3">
+                <div id="moonTodayIcon" class="text-5xl leading-none">🌙</div>
+                <div>
+                    <div id="moonTodayName" class="font-display text-base text-slate-100">--</div>
+                    <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
+                </div>
+            </div>
+            <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
+            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+        </section>
+
+        <!-- 2.5 自律神経ケアへの導線 -->
+        <a href="care.html" class="block rounded-2xl bg-slate-900 border-2 border-slate-800 hover:border-indigo-500 p-4 sm:p-5 shadow-lg transition">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl leading-none">🛁</span>
+                <div class="min-w-0 flex-1">
+                    <div class="font-display text-lg sm:text-xl text-[#7d49ad]">気圧が下がる日の、自律神経ケア</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">ストレッチ・入浴・睡眠など、今日からできるセルフケアのヒント</div>
+                </div>
+                <span class="text-indigo-300 font-black">›</span>
+            </div>
+        </a>
 
         <!-- 5. 体調ログ -->
         <section id="logSection" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
