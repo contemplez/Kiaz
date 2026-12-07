@@ -19,7 +19,8 @@
     <meta property="og:description" content="気圧や天気の変化でからだが重い日に。ストレッチ、ぬるめの入浴、睡眠、水分補給など、今日からできる自律神経を整えるセルフケアのヒントをまとめました。">
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 44 44%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect x=%224%22 y=%224%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%235a362c%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%23ff7a8a%22 stroke=%22%235a362c%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221%22 r=%2213%22 fill=%22%23fff%22 stroke=%22%235a362c%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3%22 fill=%22none%22 stroke=%22%23ffb8c2%22 stroke-width=%222.2%22 stroke-dasharray=%221.4 2.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20.5 21.4L26.3 14.8%22 stroke=%22%235a362c%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221.4%22 r=%222.4%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2215.7%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2225.3%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2216.3%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225.9%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2213%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Ccircle cx=%2228%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Cpath d=%22M18.8 29.8q1.7 1.8 3.4 0%22 fill=%22none%22 stroke=%22%235a362c%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z%22 fill=%22%23fff3d6%22/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
@@ -39,15 +40,16 @@
                     },
                     colors: {
                         // 暖色ライトテーマ: slateを「クリーム〜ココア」の反転スケールに置き換え
+                        // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
-                            50: '#2f1c16', 100: '#432820', 200: '#5a362c', 300: '#6e4538',
-                            400: '#8a5e4e', 500: '#9a6f5d', 600: '#c99a84', 700: '#f1c6b1',
-                            800: '#fde6da', 850: '#fff1ea', 900: '#ffffff', 950: '#fff8f3'
+                            50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
+                            400: '#7f62a0', 500: '#8d72ab', 600: '#cdb6e6', 700: '#e0d0f2',
+                            800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
-                        // アクセント: コーラルピンク
+                        // アクセント: ラベンダーパープル
                         indigo: {
-                            200: '#9d2f4a', 300: '#b83a58', 400: '#e0526d', 500: '#f0647e',
-                            600: '#e8566f', 700: '#c9405a', 950: '#f58ca0'
+                            200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
+                            600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
                         emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
                         amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
@@ -60,40 +62,28 @@
     </script>
     <style>
         .custom-scrollbar::-webkit-scrollbar { height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(253, 230, 218, 0.7); border-radius: 9999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(224, 140, 120, 0.5); border-radius: 9999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(224, 100, 100, 0.8); }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(238, 228, 249, 0.8); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(155, 127, 184, 0.5); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
-        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #ff7a8a; -webkit-text-stroke: 4px #5a362c; paint-order: stroke fill; text-shadow: 2px 2px 0 #5a362c, 3px 3px 0 #5a362c; letter-spacing: .04em; }
+        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #c9a0e2; -webkit-text-stroke: 4px #4a2a52; paint-order: stroke fill; text-shadow: 2px 2px 0 #4a2a52, 3px 3px 0 #4a2a52; letter-spacing: .04em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
-        main section { box-shadow: 0 10px 28px -12px rgba(217, 100, 90, 0.28) !important; }
+        main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
         @keyframes dangerPulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
             50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
         }
         .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
         @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-        .mascot-float svg { animation: floaty 3.4s ease-in-out infinite; }
+        .mascot-float img { animation: floaty 3.4s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased pb-14">
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
             <a href="./" class="flex items-center gap-2 min-w-0">
-                <svg viewBox="0 0 44 44" class="w-10 h-10 shrink-0" aria-hidden="true">
-                    <rect x="4" y="4" width="38" height="38" rx="12" fill="#5a362c"/>
-                    <rect x="1.5" y="1.5" width="38" height="38" rx="12" fill="#ff7a8a" stroke="#5a362c" stroke-width="2.6"/>
-                    <circle cx="20.5" cy="21" r="13" fill="#fff" stroke="#5a362c" stroke-width="2.4"/>
-                    <path d="M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3" fill="none" stroke="#ffb8c2" stroke-width="2.2" stroke-dasharray="1.4 2.4" stroke-linecap="round"/>
-                    <path d="M20.5 21.4L26.3 14.8" stroke="#5a362c" stroke-width="2.6" stroke-linecap="round"/>
-                    <circle cx="20.5" cy="21.4" r="2.4" fill="#5a362c"/>
-                    <circle cx="15.7" cy="27.4" r="1.6" fill="#5a362c"/><circle cx="25.3" cy="27.4" r="1.6" fill="#5a362c"/>
-                    <circle cx="16.3" cy="26.8" r=".5" fill="#fff"/><circle cx="25.9" cy="26.8" r=".5" fill="#fff"/>
-                    <circle cx="13" cy="29.4" r="1.5" fill="#ffb8c2"/><circle cx="28" cy="29.4" r="1.5" fill="#ffb8c2"/>
-                    <path d="M18.8 29.8q1.7 1.8 3.4 0" fill="none" stroke="#5a362c" stroke-width="1.3" stroke-linecap="round"/>
-                    <path d="M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff3d6"/>
-                </svg>
+                <img src="assets/icon-192.png" alt="KIAZ" width="40" height="40" class="w-10 h-10 shrink-0 rounded-full">
                 <span class="font-logo text-[26px] sm:text-[30px] leading-none">KIAZ</span>
             </a>
             <a href="./" class="shrink-0 text-xs font-bold text-indigo-300 hover:underline">← 気圧をチェック</a>
@@ -101,7 +91,9 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
-        <div>
+        <div class="flex items-center gap-3 sm:gap-5">
+            <img src="assets/face-happy.webp" alt="KIAZちゃん" width="239" height="179" class="w-[104px] sm:w-[150px] h-auto shrink-0 rounded-2xl">
+            <div class="min-w-0">
             <h1 class="text-lg sm:text-2xl font-black text-slate-100 leading-snug">気圧が下がる日の、自律神経ケア</h1>
             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mt-2">
                 気圧や天気が変わる日に、からだが重い、だるい、と感じる方は少なくありません。
@@ -110,6 +102,7 @@
             <p class="text-[11px] text-slate-500 leading-relaxed mt-2">
                 ※ 医療行為や診断、治療を目的としたものではありません。効果には個人差があります。症状が気になるときは、かかりつけ医にご相談ください。
             </p>
+            </div>
         </div>
 
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
@@ -127,9 +120,14 @@
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">1</span><span><b>深呼吸</b>：4秒かけて鼻から吸い、6〜8秒かけて口からゆっくり吐きます。5回くり返します。</span></li>
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">2</span><span><b>肩まわし</b>：両肩を前から後ろへ、大きく10回まわします。</span></li>
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">3</span><span><b>首のストレッチ</b>：頭をゆっくり横に倒し、20秒キープ。反対側も行います。痛いところまで倒さないでください。</span></li>
-                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">4</span><span><b>耳をやさしくほぐす</b>：耳を軽くつまんで、上・横・下に引っぱり、後ろへ5回まわします。気持ちよく感じる強さで行います。</span></li>
-                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">5</span><span><b>ふくらはぎ</b>：かかとの上げ下げを15回。足の血のめぐりを意識します。</span></li>
-            </ol>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">4</span><span><b>からだの横をのばす</b>：片手を腰に、反対の腕を頭の上へ。息を吐きながら、からだを横にゆっくり倒して20秒。反対側も行います。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">5</span><span><b>脚をやさしくのばす</b>：床に座って片脚をのばし、つま先に向かって手をのばします。痛くない範囲で20秒、反対側も行います。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">6</span><span><b>耳をやさしくほぐす</b>：耳を軽くつまんで、上・横・下に引っぱり、後ろへ5回まわします。気持ちよく感じる強さで行います。</span></li>
+                <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">7</span><span><b>ふくらはぎ</b>：かかとの上げ下げを15回。足の血のめぐりを意識します。</span></li>
+            </ol>            <div class="grid grid-cols-2 gap-3 pt-1">
+                <figure class="rounded-xl bg-slate-950/60 border border-slate-800 p-2 text-center"><img src="assets/pose-bend.webp" alt="からだの横をのばすKIAZちゃん" loading="lazy" class="mx-auto h-40 sm:h-52 w-auto"><figcaption class="text-[11px] text-slate-400 mt-1">からだの横をのばす</figcaption></figure>
+                <figure class="rounded-xl bg-slate-950/60 border border-slate-800 p-2 text-center"><img src="assets/pose-sit.webp" alt="脚をやさしくのばすKIAZちゃん" loading="lazy" class="mx-auto h-40 sm:h-52 w-auto"><figcaption class="text-[11px] text-slate-400 mt-1">脚をやさしくのばす</figcaption></figure>
+            </div>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>

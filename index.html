@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KIAZ｜3日先までの気圧・気温グラフと体調注意度の目安</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 44 44%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect x=%224%22 y=%224%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%235a362c%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2238%22 height=%2238%22 rx=%2212%22 fill=%22%23ff7a8a%22 stroke=%22%235a362c%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221%22 r=%2213%22 fill=%22%23fff%22 stroke=%22%235a362c%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3%22 fill=%22none%22 stroke=%22%23ffb8c2%22 stroke-width=%222.2%22 stroke-dasharray=%221.4 2.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20.5 21.4L26.3 14.8%22 stroke=%22%235a362c%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2220.5%22 cy=%2221.4%22 r=%222.4%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2215.7%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2225.3%22 cy=%2227.4%22 r=%221.6%22 fill=%22%235a362c%22/%3E%3Ccircle cx=%2216.3%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225.9%22 cy=%2226.8%22 r=%22.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2213%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Ccircle cx=%2228%22 cy=%2229.4%22 r=%221.5%22 fill=%22%23ffb8c2%22/%3E%3Cpath d=%22M18.8 29.8q1.7 1.8 3.4 0%22 fill=%22none%22 stroke=%22%235a362c%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z%22 fill=%22%23fff3d6%22/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
-    <meta name="theme-color" content="#fff8f3">
+    <meta name="theme-color" content="#f7f3fd">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://kiaz.rhiset.com/">
     <meta property="og:url" content="https://kiaz.rhiset.com/">
@@ -42,15 +43,16 @@
                     },
                     colors: {
                         // 暖色ライトテーマ: slateを「クリーム〜ココア」の反転スケールに置き換え
+                        // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
-                            50: '#2f1c16', 100: '#432820', 200: '#5a362c', 300: '#6e4538',
-                            400: '#8a5e4e', 500: '#9a6f5d', 600: '#c99a84', 700: '#f1c6b1',
-                            800: '#fde6da', 850: '#fff1ea', 900: '#ffffff', 950: '#fff8f3'
+                            50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
+                            400: '#7f62a0', 500: '#8d72ab', 600: '#cdb6e6', 700: '#e0d0f2',
+                            800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
-                        // アクセント: コーラルピンク
+                        // アクセント: ラベンダーパープル
                         indigo: {
-                            200: '#9d2f4a', 300: '#b83a58', 400: '#e0526d', 500: '#f0647e',
-                            600: '#e8566f', 700: '#c9405a', 950: '#f58ca0'
+                            200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
+                            600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
                         emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
                         amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
@@ -63,21 +65,21 @@
     </script>
     <style>
         .custom-scrollbar::-webkit-scrollbar { height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(253, 230, 218, 0.7); border-radius: 9999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(224, 140, 120, 0.5); border-radius: 9999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(224, 100, 100, 0.8); }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(238, 228, 249, 0.8); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(155, 127, 184, 0.5); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
-        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #ff7a8a; -webkit-text-stroke: 4px #5a362c; paint-order: stroke fill; text-shadow: 2px 2px 0 #5a362c, 3px 3px 0 #5a362c; letter-spacing: .04em; }
+        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #c9a0e2; -webkit-text-stroke: 4px #4a2a52; paint-order: stroke fill; text-shadow: 2px 2px 0 #4a2a52, 3px 3px 0 #4a2a52; letter-spacing: .04em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
-        main section { box-shadow: 0 10px 28px -12px rgba(217, 100, 90, 0.28) !important; }
+        main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
         @keyframes dangerPulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
             50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
         }
         .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
         @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-        .mascot-float svg { animation: floaty 3.4s ease-in-out infinite; }
+        .mascot-float img { animation: floaty 3.4s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white pb-14">
@@ -86,22 +88,10 @@
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                <svg viewBox="0 0 44 44" class="w-12 h-12 shrink-0" aria-hidden="true">
-                    <rect x="4" y="4" width="38" height="38" rx="12" fill="#5a362c"/>
-                    <rect x="1.5" y="1.5" width="38" height="38" rx="12" fill="#ff7a8a" stroke="#5a362c" stroke-width="2.6"/>
-                    <circle cx="20.5" cy="21" r="13" fill="#fff" stroke="#5a362c" stroke-width="2.4"/>
-                    <path d="M10.8 23.3A9.8 9.8 0 0 1 30.2 23.3" fill="none" stroke="#ffb8c2" stroke-width="2.2" stroke-dasharray="1.4 2.4" stroke-linecap="round"/>
-                    <path d="M20.5 21.4L26.3 14.8" stroke="#5a362c" stroke-width="2.6" stroke-linecap="round"/>
-                    <circle cx="20.5" cy="21.4" r="2.4" fill="#5a362c"/>
-                    <circle cx="15.7" cy="27.4" r="1.6" fill="#5a362c"/><circle cx="25.3" cy="27.4" r="1.6" fill="#5a362c"/>
-                    <circle cx="16.3" cy="26.8" r=".5" fill="#fff"/><circle cx="25.9" cy="26.8" r=".5" fill="#fff"/>
-                    <circle cx="13" cy="29.4" r="1.5" fill="#ffb8c2"/><circle cx="28" cy="29.4" r="1.5" fill="#ffb8c2"/>
-                    <path d="M18.8 29.8q1.7 1.8 3.4 0" fill="none" stroke="#5a362c" stroke-width="1.3" stroke-linecap="round"/>
-                    <path d="M7 4.2l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff3d6"/>
-                </svg>
+                <img src="assets/icon-192.png" alt="KIAZ" width="48" height="48" class="w-12 h-12 shrink-0 rounded-full">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <span class="font-logo text-[26px] sm:text-[34px]">KIAZ</span> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#ff7a8a] text-white font-sans">72h</span>
+                        <span class="font-logo text-[26px] sm:text-[34px]">KIAZ</span> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#9560c0] text-white font-sans">72h</span>
                         <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">β版</span>
                     </h1>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・72時間の気圧と体調の目安</p>
@@ -220,7 +210,7 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div id="heroMascot" class="mascot-float shrink-0 w-[68px] h-[68px] sm:w-20 sm:h-20"></div>
+                        <div id="heroMascot" class="mascot-float shrink-0 w-[104px] sm:w-[136px]"></div>
                         <div class="min-w-0">
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-0.5">
                                 72時間先までの気圧推移をスキャン中
@@ -298,8 +288,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-rose-400"></span>気圧（左軸 hPa）</span>
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#8a5a48"></span>気温（右軸 ℃）</span>
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
                 <span>☀️ 天気</span>
             </div>
 
@@ -429,7 +419,7 @@
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fdba74"></i>Lv.3 警戒</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fde68a"></i>Lv.2 注意</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f1e2da"></i>データなし</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>データなし</span>
             </div>
         </section>
 
@@ -477,8 +467,8 @@
                     <span id="historyStatus" class="text-[11px] text-slate-500"></span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
-                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-rose-400"></span>気圧（左軸）</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#8a5a48"></span>気温（右軸）</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸）</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸）</span>
                     <span>● 体調の記録</span>
                 </div>
                 <div class="flex items-start w-full">
@@ -1355,46 +1345,10 @@
             return events;
         }
 
-        // 気圧計くん（針の向きとお顔がレベルで変わる。雲ではなく「気圧」を表すマスコット）
+        // キャラクター「KIAZちゃん」（気圧のレベルで表情が変わる）
+        const MASCOT_FACES = { 1: 'face-happy', 2: 'face-calm', 3: 'face-surprised', 4: 'face-angry' };
         function renderMascot(level) {
-            const c = LEVEL_META[level].lineColor;
-            const ink = '#5a362c';
-            const cx = 40, cy = 44;
-            const pt = (deg, r) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
-            const arc = (d1, d2, col) => {
-                const [x1, y1] = pt(d1, 25), [x2, y2] = pt(d2, 25);
-                return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A25 25 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="butt"/>`;
-            };
-            // 左ほど低圧(Lv.4)、右ほど安定(Lv.1)
-            const arcs = arc(-88, -45, CELL_COLORS[4]) + arc(-45, 0, CELL_COLORS[3]) + arc(0, 45, CELL_COLORS[2]) + arc(45, 88, CELL_COLORS[1]);
-            const needleDeg = { 1: 62, 2: 22, 3: -22, 4: -62 }[level];
-            const [nx, ny] = pt(needleDeg, 21);
-            const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${ink}"/><circle cx="${x + .8}" cy="${y - .9}" r=".8" fill="#fff"/>`;
-            const stroke = (d) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-            const drop = (x, y) => `<path d="M${x} ${y}q-3.2 5 0 7.4q3.2-2.4 0-7.4z" fill="#7dd3fc"/>`;
-            let face = '', extra = '';
-            if (level === 1) {
-                face = dot(31, 58) + dot(49, 58) + stroke('M36.5 62Q40 66 43.5 62');
-                extra = '<path d="M70 12l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#ffd36b"/>';
-            } else if (level === 2) {
-                face = dot(31, 58) + dot(49, 58) + stroke('M37 63.5Q40 64.8 43 63.5');
-                extra = drop(68, 30);
-            } else if (level === 3) {
-                face = dot(31, 59) + dot(49, 59) + stroke('M26.5 53l8 2.2') + stroke('M53.5 53l-8 2.2') + stroke('M36.5 66Q40 62 43.5 66');
-                extra = drop(69, 28) + drop(9, 36);
-            } else {
-                face = stroke('M28 55l6 6M34 55l-6 6M46 55l6 6M52 55l-6 6') + stroke('M34.5 67q2.5-3 5 0t5 0');
-                extra = drop(69, 30) + drop(8, 38);
-            }
-            const cheeks = '<circle cx="25.5" cy="63" r="3" fill="#ffb8c2" opacity=".8"/><circle cx="54.5" cy="63" r="3" fill="#ffb8c2" opacity=".8"/>';
-            return `<svg viewBox="0 0 80 80" class="w-full h-full" role="img" aria-label="${LEVEL_META[level].shortName}の気圧計くん">
-                <ellipse cx="40" cy="76" rx="22" ry="2.6" fill="rgba(120,60,40,.10)"/>
-                <circle cx="40" cy="42" r="33" fill="#fff" stroke="${c}" stroke-width="5"/>
-                ${arcs}
-                <path d="M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/>
-                <circle cx="${cx}" cy="${cy}" r="3.6" fill="${ink}"/>
-                ${cheeks}${face}${extra}
-            </svg>`;
+            return `<img src="assets/${MASCOT_FACES[level]}.webp" alt="${LEVEL_META[level].shortName}のKIAZちゃん" width="239" height="179" class="w-full h-auto rounded-2xl">`;
         }
 
         // 雨量の目安（気圧のレベルとは別に表示。警報そのものではない）
@@ -1518,7 +1472,7 @@
 
         // 1時間ごとの注意度をカラーストリップで見せる「3日間マップ」
         const CELL_COLORS = { 1: '#b8ecd0', 2: '#fde68a', 3: '#fdba74', 4: '#fb7185' };
-        const EMPTY_CELL_BG = '#f1e2da';
+        const EMPTY_CELL_BG = '#e9e0f3';
 
         function renderDayMap(data) {
             if (!data.length) {
@@ -1570,7 +1524,7 @@
                                 <span class="text-2xl leading-none">${w.icon}</span>
                                 <div class="min-w-0">
                                     <div class="text-sm font-extrabold text-slate-100">${formatDayLabel(d.date)}</div>
-                                    <div class="text-[11px] text-slate-400">${w.text} ・ 🌡️ <span class="font-bold" style="color:#8a5a48">${tMax.toFixed(0)}°</span> / <span class="font-bold" style="color:#8a5a48">${tMin.toFixed(0)}°</span> ・ 気圧 ${pMin.toFixed(0)}〜${pMax.toFixed(0)}</div>
+                                    <div class="text-[11px] text-slate-400">${w.text} ・ 🌡️ <span class="font-bold" style="color:#e0679d">${tMax.toFixed(0)}°</span> / <span class="font-bold" style="color:#e0679d">${tMin.toFixed(0)}°</span> ・ 気圧 ${pMin.toFixed(0)}〜${pMax.toFixed(0)}</div>
                                 </div>
                             </div>
                             <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black border ${meta.badgeClass}">${meta.icon} ${meta.shortName}</span>
@@ -1681,7 +1635,7 @@
             c.clearRect(0, 0, w, h);
             const { top, bottom } = chart.chartArea;
 
-            c.strokeStyle = 'rgba(224, 160, 140, 0.45)';
+            c.strokeStyle = 'rgba(155, 127, 184, 0.5)';
             c.lineWidth = 1;
             c.beginPath();
             const lx = side === 'left' ? w - 0.5 : 0.5;
@@ -1705,8 +1659,8 @@
             return {
                 id: 'externalAxes',
                 afterRender(chart) {
-                    drawExternalAxis(document.getElementById(leftId), chart, 'y', 'left', '#8a5e4e', v => `${v}`);
-                    drawExternalAxis(document.getElementById(rightId), chart, 'y1', 'right', '#8a5a48', v => `${v}°`);
+                    drawExternalAxis(document.getElementById(leftId), chart, 'y', 'left', '#7f62a0', v => `${v}`);
+                    drawExternalAxis(document.getElementById(rightId), chart, 'y1', 'right', '#e0679d', v => `${v}°`);
                 }
             };
         }
@@ -1750,14 +1704,14 @@
                         if (h === 0 && i > 0) {
                             ctx.beginPath();
                             ctx.setLineDash([4, 4]);
-                            ctx.strokeStyle = 'rgba(160, 110, 90, 0.4)';
+                            ctx.strokeStyle = 'rgba(133, 102, 163, 0.4)';
                             ctx.lineWidth = 1;
                             ctx.moveTo(xCenter, top);
                             ctx.lineTo(xCenter, bottom);
                             ctx.stroke();
                             ctx.setLineDash([]);
 
-                            ctx.fillStyle = '#6e4538';
+                            ctx.fillStyle = '#553470';
                             ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
                             ctx.fillText(formatDayLabel(pt.time), xCenter + 6, top + 15);
                         }
@@ -1772,7 +1726,7 @@
 
                     if (data.length > 0) {
                         const x0 = x.getPixelForValue(0);
-                        ctx.fillStyle = '#8a5e4e';
+                        ctx.fillStyle = '#7f62a0';
                         ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
                         ctx.fillText(formatDayLabel(data[0].time), x0 + 4, top + 15);
                     }
@@ -1816,14 +1770,14 @@
                         label: '気温 (°C)',
                         data: temps,
                         yAxisID: 'y1',
-                        borderColor: '#8a5a48',
+                        borderColor: '#e0679d',
                         borderWidth: 2.2,
                         borderDash: [6, 4],
                         tension: 0.35,
                         fill: false,
                         pointRadius: 0,
                         pointHoverRadius: 4.5,
-                        pointBackgroundColor: '#8a5a48',
+                        pointBackgroundColor: '#e0679d',
                         pointBorderColor: '#ffffff'
                     }]
                 },
@@ -1841,10 +1795,10 @@
                         legend: { display: false },
                         tooltip: {
                             enabled: true,
-                            backgroundColor: 'rgba(67, 40, 32, 0.95)',
+                            backgroundColor: 'rgba(63, 37, 84, 0.95)',
                             titleColor: '#f8fafc',
                             bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(224, 140, 120, 0.6)',
+                            borderColor: 'rgba(155, 127, 184, 0.6)',
                             borderWidth: 1,
                             padding: 11,
                             displayColors: false,
@@ -1874,9 +1828,9 @@
                     },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(224, 160, 140, 0.22)', drawTicks: false },
+                            grid: { color: 'rgba(155, 127, 184, 0.25)', drawTicks: false },
                             ticks: {
-                                color: '#8a5e4e',
+                                color: '#7f62a0',
                                 font: { size: 11, weight: '600' },
                                 maxRotation: 0,
                                 autoSkip: false,
@@ -1892,7 +1846,7 @@
                         y: {
                             min: minVal,
                             max: maxVal,
-                            grid: { color: 'rgba(224, 160, 140, 0.22)' },
+                            grid: { color: 'rgba(155, 127, 184, 0.25)' },
                             border: { display: false },
                             ticks: { display: false, stepSize: 2 },
                             afterFit: (scale) => { scale.width = 0; }
@@ -2145,13 +2099,13 @@
                             const xc = x.getPixelForValue(i);
                             ctx.beginPath();
                             ctx.setLineDash([4, 4]);
-                            ctx.strokeStyle = 'rgba(160, 110, 90, 0.4)';
+                            ctx.strokeStyle = 'rgba(133, 102, 163, 0.4)';
                             ctx.lineWidth = 1;
                             ctx.moveTo(xc, top);
                             ctx.lineTo(xc, bottom);
                             ctx.stroke();
                             ctx.setLineDash([]);
-                            ctx.fillStyle = '#6e4538';
+                            ctx.fillStyle = '#553470';
                             ctx.font = 'bold 11px Inter, "Noto Sans JP", sans-serif';
                             ctx.fillText(formatDateWithWeekday(pt.time), xc + 5, top + 14);
                         }
@@ -2168,7 +2122,7 @@
                         {
                             label: '海面気圧 (hPa)',
                             data: pressures,
-                            borderColor: '#e0526d',
+                            borderColor: '#9560c0',
                             borderWidth: 2.4,
                             tension: 0.35,
                             pointRadius: 0,
@@ -2180,7 +2134,7 @@
                             label: '気温 (°C)',
                             data: tempVals,
                             yAxisID: 'y1',
-                            borderColor: '#8a5a48',
+                            borderColor: '#e0679d',
                             borderWidth: 1.8,
                             borderDash: [6, 4],
                             tension: 0.35,
@@ -2209,10 +2163,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(67, 40, 32, 0.95)',
+                            backgroundColor: 'rgba(63, 37, 84, 0.95)',
                             titleColor: '#f8fafc',
                             bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(224, 140, 120, 0.6)',
+                            borderColor: 'rgba(155, 127, 184, 0.6)',
                             borderWidth: 1,
                             padding: 10,
                             displayColors: false,
@@ -2233,9 +2187,9 @@
                     },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(224, 160, 140, 0.22)', drawTicks: false },
+                            grid: { color: 'rgba(155, 127, 184, 0.25)', drawTicks: false },
                             ticks: {
-                                color: '#8a5e4e',
+                                color: '#7f62a0',
                                 font: { size: 10, weight: '600' },
                                 maxRotation: 0,
                                 autoSkip: false,
@@ -2250,7 +2204,7 @@
                         y: {
                             min: minVal,
                             max: maxVal,
-                            grid: { color: 'rgba(224, 160, 140, 0.22)' },
+                            grid: { color: 'rgba(155, 127, 184, 0.25)' },
                             border: { display: false },
                             ticks: { display: false, stepSize: 2 },
                             afterFit: (scale) => { scale.width = 0; }
