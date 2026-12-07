@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KIAZ｜3日先までの気圧・気温グラフと体調注意度の目安</title>
+    <title>KIAZ｜72時間先までの気圧・気温グラフと体調注意度の目安</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-home-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,11 +21,11 @@
     <meta name="twitter:image" content="https://kiaz.rhiset.com/og.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="KIAZ">
-    <meta property="og:title" content="KIAZ｜3日先までの気圧・気温グラフと体調注意度の目安">
+    <meta property="og:title" content="KIAZ｜72時間先までの気圧・気温グラフと体調注意度の目安">
     <meta property="og:description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="KIAZ｜3日先までの気圧・気温グラフと体調注意度の目安">
+    <meta name="twitter:title" content="KIAZ｜72時間先までの気圧・気温グラフと体調注意度の目安">
     <meta name="twitter:description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","url":"https://kiaz.rhiset.com/","name":"KIAZ","alternateName":"気圧チェッカー","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"ja","description":"気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
     <!-- Tailwind CSS -->
@@ -50,7 +50,7 @@
                         // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
                             50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
-                            400: '#7f62a0', 500: '#8d72ab', 600: '#cdb6e6', 700: '#e0d0f2',
+                            400: '#6e5190', 500: '#765a96', 600: '#cdb6e6', 700: '#e0d0f2',
                             800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
                         // アクセント: ラベンダーパープル
@@ -197,6 +197,17 @@
 
         <div id="offlineBar" class="hidden rounded-xl border border-amber-400/40 bg-amber-950/20 px-4 py-2 text-[11px] sm:text-xs text-slate-300">📴 オフラインです。通信できるようになるまで、保存済みのデータを表示します。</div>
 
+        <div id="installCard" class="hidden rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-xs text-slate-300 leading-relaxed">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="font-display text-sm text-[#7d49ad] mb-0.5">📲 ホーム画面に追加すると、毎朝ワンタップで確認できます</div>
+                    <div id="installHelp"></div>
+                </div>
+                <button id="installClose" type="button" class="shrink-0 text-slate-500 hover:text-slate-300 text-base leading-none px-1" aria-label="閉じる">✕</button>
+            </div>
+            <button id="installBtn" type="button" class="hidden mt-2 px-3 py-1.5 rounded-lg text-xs font-black bg-[#9560c0] text-white">ホーム画面に追加する</button>
+        </div>
+
         <!-- お気に入り地点 -->
         <div id="favBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mb-1" aria-label="お気に入りの地点">
             <span class="shrink-0 text-[11px] font-bold text-slate-400">⭐ お気に入り</span>
@@ -216,16 +227,22 @@
         </div>
 
         <!-- 1. ヒーローカード -->
-        <section id="heroCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-5 sm:p-6 shadow-xl transition-all duration-300">
+        <section id="heroCard" class="relative rounded-2xl bg-slate-900 border-2 border-slate-800 p-5 sm:p-6 shadow-xl transition-all duration-300">
+            <div id="heroLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/95 text-center px-4" role="status" aria-live="polite">
+                <div class="text-3xl animate-pulse">🌀</div>
+                <div class="font-display text-base text-[#7d49ad]">気圧データを取得中…</div>
+                <div class="text-[11px] text-slate-400">最大10秒ほどかかることがあります</div>
+            </div>
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
 
                 <div class="space-y-3 flex-1">
                     <div class="flex flex-wrap items-center gap-2.5">
                         <span id="heroLevelBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide bg-slate-800 text-slate-200 border border-slate-700">
                             <span id="heroLevelIcon" class="text-base leading-none">⏳</span>
-                            <span id="heroLevelText">解析中...</span>
+                            <span id="heroLevelText">取得中…</span>
                         </span>
                         <span id="updateTime" class="text-xs text-slate-400 font-medium"></span>
+                        <button id="shareBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="この画面の内容を共有する">📤 共有</button>
                         <button id="refreshBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="最新のデータを取得し直す">↻ 更新</button>
                     </div>
 
@@ -292,8 +309,8 @@
             <div class="mt-5 pt-4 border-t border-slate-700">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div>
-                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日間で、気圧が大きく動く時間帯</h3>
-                        <p class="text-[11px] text-slate-400">72時間以内の Lv.2（注意）以上の気圧の低下・上昇を、変化が大きい順に表示</p>
+                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">このほかに気圧が動く時間帯</h3>
+                        <p class="text-[11px] text-slate-400">上の「特に注意したい時間帯」以外の Lv.2（注意）以上の低下・上昇を、時系列で表示（気圧の上昇も低下と同じ基準で判定）</p>
                     </div>
                     <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
                 </div>
@@ -316,7 +333,7 @@
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">今後72時間の気圧変化グラフ</h3>
                     <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
                 </div>
 
@@ -380,7 +397,7 @@
                 <div id="guideCard3" class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-orange-400">Lv.3 警戒</span>
-                        <span class="text-sm">🟪</span>
+                        <span class="text-sm">🟣</span>
                     </div>
                     <div id="guideText3" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
                 </div>
@@ -388,7 +405,7 @@
                 <div id="guideCard2" class="rounded-xl border border-amber-400/35 bg-amber-950/20 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-amber-300">Lv.2 注意</span>
-                        <span class="text-sm">🟣</span>
+                        <span class="text-sm">🔵</span>
                     </div>
                     <div id="guideText2" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
                 </div>
@@ -399,7 +416,7 @@
                         <span class="text-sm">🟢</span>
                     </div>
                     <div id="guideText1" class="text-[11px] text-slate-300 leading-relaxed font-medium">
-                        低下幅が基準未満<br><span class="text-slate-400">気圧変化は穏やか</span>
+                        変化幅が基準未満<br><span class="text-slate-400">気圧変化は穏やか</span>
                     </div>
                 </div>
             </div>
@@ -409,7 +426,7 @@
         <!-- 1.5 3日間の体調注意度マップ -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 3日間の体調注意度マップ</h3>
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 72時間の体調注意度マップ</h3>
                 <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
             </div>
             <div id="dayMapContainer" class="space-y-3">
@@ -420,7 +437,8 @@
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#c79af0"></i>Lv.3 警戒</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>データなし</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>灰色＝すでに過ぎた時間／72時間より先</span>
+                <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル</span>
             </div>
         </section>
 
@@ -434,7 +452,7 @@
             <div class="overflow-x-auto -mx-1 px-1 pb-1">
                 <div id="wxStrip" class="flex gap-1.5 min-w-max"></div>
             </div>
-            <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。左右にスクロールできます。</p>
+            <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
         </section>
 
         <!-- 3.5 天気図・警報（グラフの下） -->
@@ -607,12 +625,12 @@
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">KIAZ（気圧チェッカー）について</h2>
             <p class="text-xs text-slate-300 leading-relaxed">
                 気圧の変化で、頭が重い、だるい、肩や首がこる、と感じる方は少なくありません。
-                このサイトは、これから72時間（3日間）の気圧・気温・天気をグラフで確認し、「いつ気をつけたいか」の目安をひと目で分かるようにするためのツールです。
+                このサイトは、これから72時間の気圧・気温・天気をグラフで確認し、「いつ気をつけたいか」の目安をひと目で分かるようにするためのツールです。
             </p>
             <div class="space-y-2.5">
                 <div>
                     <h3 class="font-display text-sm text-[#7d49ad]">体調注意度（Lv.1〜Lv.4）とは？</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">気圧が1時間・3時間・6時間のあいだにどれだけ下がるかを基準に、4段階で表示します。感度（敏感・標準・鈍感）を切り替えて、ご自身の感じ方に合わせられます。</p>
+                    <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">気圧が1時間・3時間・6時間のあいだにどれだけ下がる（上がる）かを基準に、4段階で表示します。感度（敏感・標準・鈍感）を切り替えて、ご自身の感じ方に合わせられます。</p>
                 </div>
                 <div>
                     <h3 class="font-display text-sm text-[#7d49ad]">体調ログでできること</h3>
@@ -631,7 +649,7 @@
         </section>
 
         <!-- フッター -->
-        <footer class="pt-2 space-y-3 text-[11px] text-slate-500 px-1">
+        <footer class="pt-2 space-y-3 text-xs text-slate-400 px-1">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
                 <div>
                     地点: <span id="footerCoordText" class="text-slate-400">--</span>
@@ -645,7 +663,7 @@
                 <p>
                     <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Weather data by Open-Meteo.com</a>
                     （<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY 4.0</a>）／ <a href="care.html" class="text-indigo-300 hover:underline">自律神経ケア</a> ／ 天気図・警報: <a href="https://www.jma.go.jp/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">気象庁</a> ／ 住所検索: <a href="https://www.gsi.go.jp/" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">国土地理院</a>
-                </p>
+                 ／ <a href="privacy.html" class="text-indigo-300 hover:underline">プライバシー・運営者情報</a></p>
                 <p>
                     本サービスは現在βテスト版です。Open-Meteoの気象データをもとに算出した体調注意度の目安を表示するもので、当サービス独自の天気予報ではありません。
                     医療行為や診断を目的としたものではなく、体調管理の目安としてご利用ください。体調がすぐれない時やつらい時は、かかりつけ医にご相談ください。
@@ -716,7 +734,7 @@
                 level: 2,
                 shortName: 'Lv.2 注意',
                 fullName: 'Lv.2 注意・やや低下',
-                icon: '🟣',
+                icon: '🔵',
                 title: 'やや気圧が下がる時間帯があります',
                 action: 'こまめな水分補給や軽いストレッチで、体調を整えておきましょう。',
                 heroBorder: 'border-amber-400/50 bg-[#efe9fd]',
@@ -730,7 +748,7 @@
                 level: 3,
                 shortName: 'Lv.3 警戒',
                 fullName: 'Lv.3 警戒・大きめの低下',
-                icon: '🟪',
+                icon: '🟣',
                 title: '気圧が大きく下がる見込みの時間帯があります',
                 action: '早めの休息と、無理をしないスケジュール調整を心がけましょう。',
                 heroBorder: 'border-orange-500/60 bg-[#f3e6fb]',
@@ -856,6 +874,12 @@
             }[c]));
         }
 
+        // 雨量（precip）も加味した天気（天気コードが曇りでも、雨が降る見込みなら雨にする）
+        function wxInfoPt(pt, hour) {
+            const cat = wxCat(pt);
+            const base = getWeatherInfo(pt.weatherCode, hour);
+            return cat === 'rain' && pt.weatherCode < 51 ? { icon: '🌧️', text: '雨' } : base;
+        }
         function getWeatherInfo(code, hour) {
             const night = typeof hour === 'number' && (hour < 6 || hour >= 18);
             if (code === 0) return { icon: night ? '🌙' : '☀️', text: '快晴' };
@@ -1318,9 +1342,10 @@
             const cfg = SENSITIVITY_CONFIG[state.sensitivity];
             els.activeSensitivityLabel.textContent = cfg.label;
 
-            els.guideText2.innerHTML = `1時間 <span class="text-amber-300 font-bold">${cfg.lv2.hourly}hPa</span> 以下<br>または 6hで <span class="text-amber-300 font-bold">${cfg.lv2.drop6h}hPa</span>`;
-            els.guideText3.innerHTML = `1時間 <span class="text-orange-400 font-bold">${cfg.lv3.hourly}hPa</span> 以下<br>または 6hで <span class="text-orange-400 font-bold">${cfg.lv3.drop6h}hPa</span>`;
-            els.guideText4.innerHTML = `1時間 <span class="text-rose-400 font-bold">${cfg.lv4.hourly}hPa</span> 以下<br>または 6hで <span class="text-rose-400 font-bold">${cfg.lv4.drop6h}hPa</span>`;
+            const f = (lv, cls) => `1時間で <span class="${cls} font-bold">${Math.abs(lv.hourly).toFixed(1)}hPa</span> 以上<br>3時間で <span class="${cls} font-bold">${Math.abs(lv.drop3h).toFixed(1)}hPa</span> 以上<br>6時間で <span class="${cls} font-bold">${Math.abs(lv.drop6h).toFixed(1)}hPa</span> 以上<br><span class="text-[10px] text-slate-500">低下／上昇（いずれか1つ）</span>`;
+            els.guideText2.innerHTML = f(cfg.lv2, 'text-amber-300');
+            els.guideText3.innerHTML = f(cfg.lv3, 'text-orange-400');
+            els.guideText4.innerHTML = f(cfg.lv4, 'text-rose-400');
         }
 
         // ---------- 気象データ取得（自動再試行・端末内キャッシュ・取得時刻） ----------
@@ -1603,6 +1628,8 @@
             if (!data.length) { els.weatherNotice.innerHTML = ''; return; }
             const next = data.slice(0, 25);
             const maxP = Math.max(...next.map(d => d.precip || 0));
+            let max3 = 0;
+            for (let i = 0; i < next.length; i++) max3 = Math.max(max3, next.slice(i, i + 3).reduce((a, d) => a + (d.precip || 0), 0));
             const thunder = next.some(d => d.weatherCode >= 95);
             const rainNow = (data[0].precip || 0) >= 1;
             let icon = '🌤️', label = '大きな雨の見込みは小さめです', cls = 'border-slate-800 bg-slate-950/70 text-slate-300';
@@ -1615,8 +1642,8 @@
             const now = rainNow ? '今は雨が降っている見込みです。' : '';
             els.weatherNotice.innerHTML = `
                 <div class="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}">
-                    <span class="font-black">${icon} 今後24時間の雨量の目安: 最大 ${maxP.toFixed(1)} mm/h ― ${label}${extra}</span>
-                    <div class="text-[11px] opacity-80 mt-0.5">${now}気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
+                    <span class="font-black">${icon} 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
+                    <div class="text-[11px] opacity-80 mt-0.5">${now}3時間の合計では最大 ${max3.toFixed(1)} mm です（上の表は3時間ごとの合計）。気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
                 </div>`;
         }
 
@@ -1648,6 +1675,7 @@
                     const jst = new Date(d.getTime() + 9 * 3600 * 1000);
                     cap.textContent = `実況天気図 ${jst.getUTCMonth() + 1}/${jst.getUTCDate()} ${pad(jst.getUTCHours())}時（日本時間）／ 出典: 気象庁`;
                     box.classList.remove('hidden');
+                    const mb = document.getElementById('jmaMapLink'); if (mb) mb.classList.add('hidden');
                     fail.classList.add('hidden');
                 };
                 probe.onerror = () => tryNext(i + 1);
@@ -1661,7 +1689,7 @@
             const nowPt = data[0];
 
             els.currentPressure.textContent = nowPt.pressure.toFixed(1);
-            els.currentWeatherIcon.textContent = getWeatherInfo(nowPt.weatherCode, nowPt.time.getHours()).icon;
+            els.currentWeatherIcon.textContent = wxInfoPt(nowPt, nowPt.time.getHours()).icon;
             els.currentTemp.textContent = nowPt.temp.toFixed(1);
             const tSign = nowPt.tempDiff1h > 0 ? '+' : '';
             els.currentTempTrend.textContent = `前時間比: ${tSign}${nowPt.tempDiff1h.toFixed(1)} °C`;
@@ -1692,10 +1720,11 @@
             els.heroLevelBadge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide border ${meta.badgeClass}`;
             els.heroLevelIcon.textContent = meta.icon;
             const isRise = !!(primaryEvent && primaryEvent.kind === 'up');
+            const hl = document.getElementById('heroLoading'); if (hl) hl.classList.add('hidden');
             els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
-                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>`;
+                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>${isRise ? '<span class="block mt-1 text-[11px] font-medium text-slate-400">※ 気圧が急に上がる変化も、低下と同じ基準で注意度に含めています（目安）。</span>' : ''}`;
                 const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
                 els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
                 els.heroActionText.textContent = meta.action;
@@ -1708,13 +1737,13 @@
                 const maxP = Math.max(...data.map(d => d.pressure));
                 const min1h = data.reduce((m, d) => Math.abs(d.diff1h) > Math.abs(m) ? d.diff1h : m, 0);
 
-                els.heroTimeWindow.textContent = '対象期間: これから72時間（3日間）';
+                els.heroTimeWindow.textContent = '対象期間: これから72時間（今から3日後の同じ時刻まで）';
                 els.heroTitle.textContent = meta.title;
                 els.heroActionText.textContent = meta.action;
 
                 els.heroMaxDrop.textContent = min1h === 0 ? '0.0' : ((min1h > 0 ? '+' : '') + min1h.toFixed(1));
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
-                els.heroMaxHourly.textContent = `3日間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
+                els.heroMaxHourly.textContent = `72時間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
             }
         }
 
@@ -1728,7 +1757,16 @@
             const d = (date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
             return ((d % SYNODIC) + SYNODIC) % SYNODIC;
         }
-        function moonPhaseIndex(age) { return Math.floor(age / SYNODIC * 8 + 0.5) % 8; }
+        function moonPhaseIndex(age) {
+            if (age < 1.0 || age >= 28.5) return 0;   // 新月
+            if (age < 6.4) return 1;                  // 三日月
+            if (age < 8.4) return 2;                  // 上弦
+            if (age < 13.8) return 3;
+            if (age < 15.8) return 4;                 // 満月
+            if (age < 21.1) return 5;
+            if (age < 23.1) return 6;                 // 下弦
+            return 7;
+        }
         function renderMoon() {
             const box = document.getElementById('moonWeek');
             if (!box) return;
@@ -1760,6 +1798,70 @@
         const CELL_COLORS = { 1: '#b8ecd0', 2: '#d9cffb', 3: '#c79af0', 4: '#f58fc0' };
         const EMPTY_CELL_BG = '#e9e0f3';
 
+        // ---------- 天気の要約（時間帯ごとの雨・天気を反映） ----------
+        function wxCat(pt) {
+            const c = pt.weatherCode, pr = pt.precip || 0;
+            if (c >= 95) return 'thunder';
+            if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+            if (pr >= 0.1 || c >= 51) return 'rain';
+            if (c <= 1) return 'clear';
+            if (c === 2) return 'partly';
+            return 'cloud';
+        }
+        const WX_NAME = { clear: '晴れ', partly: '晴れ時々曇り', cloud: '曇り', rain: '雨', snow: '雪', thunder: '雷雨' };
+        const WX_SHORT = { clear: '晴れ', partly: '晴れ', cloud: '曇り', rain: '雨', snow: '雪', thunder: '雷雨' };
+        const WX_ICON = { clear: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', snow: '❄️', thunder: '⛈️' };
+        function wxIcon(cat, hour) {
+            const night = hour < 6 || hour >= 18;
+            if (night && cat === 'clear') return '🌙';
+            if (night && cat === 'partly') return '☁️';
+            return WX_ICON[cat];
+        }
+        // 時間帯（複数の1時間データ）の代表的な天気。雨が目立てば雨を優先
+        function slotCat(pts) {
+            if (!pts.length) return null;
+            if (pts.some(p => p.weatherCode >= 95)) return 'thunder';
+            if (pts.some(p => wxCat(p) === 'snow')) return 'snow';
+            const rainHrs = pts.filter(p => wxCat(p) === 'rain').length;
+            const sum = pts.reduce((a, p) => a + (p.precip || 0), 0);
+            if (pts.length <= 3 ? rainHrs >= 1 : (rainHrs >= 2 || sum >= 1)) return 'rain';
+            const cnt = {};
+            pts.forEach(p => { const c = wxCat(p); if (c !== 'rain') cnt[c] = (cnt[c] || 0) + 1; });
+            const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+            return top || 'cloud';
+        }
+        // その日の「朝(6-12)・昼(12-18)・夜(18-24)」の天気と、「晴れのち雨」のような表記を作る
+        function daySummary(pts) {
+            const ranges = [[6, 12], [12, 18], [18, 24]];
+            const slots = ranges.map(([a, b]) => {
+                const sp = pts.filter(p => p.time.getHours() >= a && p.time.getHours() < b);
+                return { cat: slotCat(sp), n: sp.length, a };
+            });
+            const cats = slots.map(x => x.cat).filter(Boolean);
+            let text = '—';
+            if (cats.length) {
+                const uniq = cats.filter((c, i) => i === 0 || c !== cats[i - 1]);
+                if (uniq.length === 1) text = WX_NAME[uniq[0]];
+                else {
+                    const rainIdx = cats.map((c, i) => c === 'rain' ? i : -1).filter(i => i >= 0);
+                    const others = cats.filter(c => c !== 'rain');
+                    const sameOther = others.length && others.every(c => WX_SHORT[c] === WX_SHORT[others[0]]);
+                    if (rainIdx.length === 1 && cats.length === 3 && rainIdx[0] === 1 && sameOther) text = `${WX_SHORT[others[0]]}時々雨`;
+                    else text = uniq.slice(0, 3).map(c => WX_SHORT[c]).join('のち');
+                }
+            }
+            const main = cats.includes('thunder') ? 'thunder' : cats.includes('snow') ? 'snow' : cats.includes('rain') ? 'rain' : (cats.sort((a, b) => cats.filter(x => x === b).length - cats.filter(x => x === a).length)[0] || 'cloud');
+            return { slots, text, mainCat: main };
+        }
+
+        function partialNote(d, days) {
+            const idx = days.indexOf(d);
+            const first = d.pts[0].time.getHours(), last = d.pts[d.pts.length - 1].time.getHours();
+            if (idx === 0 && first > 0) return `<div class="text-[10px] text-slate-500">いま（${first}時）以降のみ。過ぎた時間は灰色</div>`;
+            if (idx === days.length - 1 && last < 23) return `<div class="text-[10px] text-slate-500">${last + 1}時までの予測（それ以降は対象外）</div>`;
+            return '';
+        }
+
         function renderDayMap(data) {
             if (!data.length) {
                 els.dayMapContainer.innerHTML = '';
@@ -1785,21 +1887,24 @@
                 const press = d.pts.map(p => p.pressure);
                 const tMax = Math.max(...temps), tMin = Math.min(...temps);
                 const pMax = Math.max(...press), pMin = Math.min(...press);
-                const rep = d.hours[12] || d.hours[15] || d.hours[9] || d.pts[Math.floor(d.pts.length / 2)];
-                const w = getWeatherInfo(rep.weatherCode, rep.time.getHours());
+                const sm = daySummary(d.pts);
+                const w = { icon: WX_ICON[sm.mainCat], text: sm.text };
+                const dayRain = d.pts.reduce((a, p) => a + (p.precip || 0), 0);
 
                 let cells = '';
                 for (let h = 0; h < 24; h++) {
                     const p = d.hours[h];
                     const bg = p ? CELL_COLORS[p.level] : EMPTY_CELL_BG;
-                    const tip = p ? `${h}時 ${p.pressure.toFixed(1)}hPa / ${p.temp.toFixed(1)}℃` : '';
-                    cells += `<div class="h-5 first:rounded-l-md last:rounded-r-md" style="background:${bg}" title="${tip}"></div>`;
+                    const tip = p ? `${h}時 ${p.pressure.toFixed(1)}hPa / ${p.temp.toFixed(1)}℃ / Lv.${p.level}` : '';
+                    const num = (p && p.level >= 2) ? `<span class="text-[8px] font-black leading-none" style="color:#3b2160">${p.level}</span>` : '';
+                    cells += `<div class="h-5 flex items-center justify-center first:rounded-l-md last:rounded-r-md" style="background:${bg}" title="${tip}">${num}</div>`;
                 }
 
                 let icons = '';
                 for (let b = 0; b < 8; b++) {
                     const p = d.hours[b * 3 + 1] || d.hours[b * 3] || d.hours[b * 3 + 2];
-                    const icon = p ? getWeatherInfo(p.weatherCode, p.time.getHours()).icon : '';
+                    const slotPts = [0, 1, 2].map(k => d.hours[b * 3 + k]).filter(Boolean);
+                    const icon = slotPts.length ? wxIcon(slotCat(slotPts), b * 3 + 1) : '';
                     icons += `<div class="text-center text-[13px] leading-none h-4">${icon}</div>`;
                 }
 
@@ -1810,7 +1915,8 @@
                                 <span class="text-2xl leading-none">${w.icon}</span>
                                 <div class="min-w-0">
                                     <div class="text-sm font-extrabold text-slate-100">${formatDayLabel(d.date)}</div>
-                                    <div class="text-[11px] text-slate-400">${w.text} ・ 🌡️ <span class="font-bold" style="color:#e0679d">${tMax.toFixed(0)}°</span> / <span class="font-bold" style="color:#e0679d">${tMin.toFixed(0)}°</span> ・ 気圧 ${pMin.toFixed(0)}〜${pMax.toFixed(0)}</div>
+                                    <div class="text-[11px] text-slate-400">${w.text}${dayRain >= 0.1 ? ` ・ ☔ ${dayRain.toFixed(1)}mm` : ''} ・ 🌡️ <span class="font-bold" style="color:#c0306f">${tMax.toFixed(0)}°</span> / <span class="font-bold" style="color:#c0306f">${tMin.toFixed(0)}°</span> ・ 気圧 ${pMin.toFixed(0)}〜${pMax.toFixed(0)}</div>
+                                    ${partialNote(d, days)}
                                 </div>
                             </div>
                             <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black border ${meta.badgeClass}">${meta.icon} ${meta.shortName}</span>
@@ -1838,25 +1944,31 @@
                 if (!g) { g = { key: k, date: pt.time, pts: [] }; days.push(g); }
                 g.pts.push(pt);
             });
-            const iconAt = (g, hour) => {
-                const pt = g.pts.find(p => p.time.getHours() === hour);
-                return pt ? getWeatherInfo(pt.weatherCode, hour).icon : '<span class="text-slate-500">–</span>';
-            };
-            sumBox.innerHTML = days.map(g => {
+            sumBox.innerHTML = days.map((g, di) => {
                 const temps = g.pts.map(p => p.temp);
                 const hi = Math.max(...temps), lo = Math.min(...temps);
                 const rain = g.pts.reduce((a, p) => a + (p.precip || 0), 0);
+                const rainMax = Math.max(...g.pts.map(p => p.precip || 0));
                 const label = formatDayLabel(g.date);
+                const sm = daySummary(g.pts);
+                const firstH = g.pts[0].time.getHours(), lastH = g.pts[g.pts.length - 1].time.getHours();
+                const note = (di === 0 && firstH > 0) ? `${firstH}時〜` : ((di === days.length - 1 && lastH < 23) ? `〜${lastH + 1}時` : '');
+                const slotNames = ['朝', '昼', '夜'];
+                const slotHtml = sm.slots.map((sl, k) => `<div class="text-center w-9"><div class="text-xl leading-none">${sl.cat ? wxIcon(sl.cat, sl.a + 3) : `<span class="text-[11px] text-slate-500">${di === 0 ? '済' : '–'}</span>`}</div><div class="text-[9px] text-slate-500 mt-0.5">${slotNames[k]}</div></div>`).join('');
                 const rainTxt = rain >= 0.1 ? `<span class="text-sky-700 font-bold">☔ ${rain.toFixed(1)}mm</span>` : '<span class="text-slate-500">雨なし</span>';
                 return `
-                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2">
-                        <div class="text-xs font-bold text-slate-200 w-[84px] shrink-0">${label}</div>
-                        <div class="flex items-center gap-2.5 text-xl leading-none" title="朝6時・昼12時・夕18時の天気">
-                            ${[6, 12, 18].map(h => `<div class="text-center"><div>${iconAt(g, h)}</div><div class="text-[9px] text-slate-500 mt-0.5">${h}時</div></div>`).join('')}
-                        </div>
-                        <div class="text-right text-xs leading-snug">
-                            <div><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span></div>
-                            <div class="text-[11px]">${rainTxt}</div>
+                    <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-200">${label}${note ? `<span class="ml-1 text-[10px] font-medium text-slate-500">${note}</span>` : ''}</div>
+                                <div class="text-sm font-black text-slate-100 leading-tight">${sm.text}</div>
+                            </div>
+                            <div class="flex items-center gap-1">${slotHtml}</div>
+                            <div class="text-right text-xs leading-snug shrink-0">
+                                <div><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span></div>
+                                <div class="text-[11px]">${rainTxt}</div>
+                                ${rainMax >= 0.1 ? `<div class="text-[10px] text-slate-500">最大 ${rainMax.toFixed(1)}mm/h</div>` : ''}
+                            </div>
                         </div>
                     </div>`;
             }).join('');
@@ -1868,7 +1980,8 @@
                 const h = pt.time.getHours();
                 const idx = data.indexOf(pt);
                 const rain = data.slice(idx, idx + 3).reduce((a, p) => a + (p.precip || 0), 0);
-                const info = getWeatherInfo(pt.weatherCode, h);
+                const sc = slotCat(data.slice(idx, idx + 3));
+                const info = { icon: wxIcon(sc, h), text: WX_NAME[sc] };
                 const dayKey = keyOf(pt.time);
                 const dayHead = dayKey !== lastDay
                     ? `<div class="text-[10px] font-black text-[#7d49ad] whitespace-nowrap">${pt.time.getMonth() + 1}/${pt.time.getDate()}(${WD[pt.time.getDay()]})</div>`
@@ -1934,7 +2047,13 @@
                 return;
             }
 
-            const ranked = events.slice().sort(compareEvents);
+            const primary = events.reduce((w, c) => compareEvents(c, w) < 0 ? c : w);
+            const ranked = events.filter(e => e !== primary).sort((a, b) => a.startTime - b.startTime);
+            if (!ranked.length) {
+                els.alertCountBadge.textContent = '0件';
+                els.timelineContainer.innerHTML = '<div class="text-center py-3 text-xs text-slate-500">上の時間帯のほかに、Lv.2以上の大きな変化は見込まれていません。</div>';
+                return;
+            }
             els.timelineContainer.innerHTML = ranked.map((ev, idx) => {
                 const meta = LEVEL_META[ev.maxLevel];
                 const up = ev.kind === 'up';
@@ -1951,7 +2070,7 @@
                                 <span class="font-display text-lg sm:text-xl text-[#7d49ad]">
                                     ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
                                 </span>
-                                ${idx === 0 && ranked.length > 1 ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#9560c0] text-white">いちばん大きな変化</span>' : ''}
+                                
                             </div>
                             <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong> → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
@@ -1980,7 +2099,7 @@
 
         function updateInspector(pt) {
             if (!pt) return;
-            const weather = getWeatherInfo(pt.weatherCode, pt.time.getHours());
+            const weather = wxInfoPt(pt, pt.time.getHours());
             const meta = LEVEL_META[pt.level];
 
             els.inspTime.textContent = formatShortDateTime(pt.time);
@@ -2109,7 +2228,7 @@
                         if (h % 3 === 0) {
                             ctx.font = '14px sans-serif';
                             ctx.textAlign = 'center';
-                            ctx.fillText(getWeatherInfo(pt.weatherCode, h).icon, xCenter, bottom - 6);
+                            ctx.fillText(wxInfoPt(pt, h).icon, xCenter, bottom - 6);
                             ctx.textAlign = 'left';
                         }
                     }
@@ -2174,6 +2293,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { left: 12, right: 14, top: 4 } },
                     interaction: { mode: 'index', intersect: false },
                     onHover: (event, elements) => {
                         if (elements && elements.length > 0) updateInspector(data[elements[0].index]);
@@ -2195,7 +2315,7 @@
                             callbacks: {
                                 title: (items) => {
                                     const pt = data[items[0].dataIndex];
-                                    const w = getWeatherInfo(pt.weatherCode, pt.time.getHours());
+                                    const w = wxInfoPt(pt, pt.time.getHours());
                                     const meta = LEVEL_META[pt.level];
                                     return `${formatShortDateTime(pt.time)}  ${w.icon}  [${meta.shortName}]`;
                                 },
@@ -3144,6 +3264,45 @@
             } finally { btn.disabled = false; }
         }
 
+
+        // ---------- 共有・ホーム画面に追加の案内 ----------
+        let deferredInstall = null;
+        function initShareInstall() {
+            const shareBtn = document.getElementById('shareBtn');
+            shareBtn.addEventListener('click', async () => {
+                const loc = `${state.location.admin1 || ''}${state.location.name || ''}`;
+                const text = `${loc}の気圧注意度: ${els.heroLevelText.textContent}／${els.heroTitle.textContent}`;
+                const data = { title: 'KIAZ 気圧チェッカー 72h', text, url: 'https://kiaz.rhiset.com/' };
+                try {
+                    if (navigator.share) { await navigator.share(data); return; }
+                    await navigator.clipboard.writeText(`${text}\n${data.url}`);
+                    showToast('共有用の文章とURLをコピーしました。', 'info');
+                } catch (e) { if (e && e.name !== 'AbortError') showToast('共有できませんでした。', 'error'); }
+            });
+
+            const card = document.getElementById('installCard');
+            const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            let dismissed = false;
+            try { dismissed = localStorage.getItem('kiaz_install_dismissed') === '1'; } catch (e) { /* 無視 */ }
+            if (standalone || dismissed) return;
+            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const help = document.getElementById('installHelp');
+            if (ios) help.innerHTML = 'Safariの共有ボタン（□に↑）→「ホーム画面に追加」を選ぶと、アプリのように開けます。通知もこの形で使えます。';
+            else help.innerHTML = 'ブラウザのメニュー →「ホーム画面に追加」（または「アプリをインストール」）で追加できます。';
+            card.classList.remove('hidden');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault(); deferredInstall = e;
+                const b = document.getElementById('installBtn');
+                b.classList.remove('hidden');
+                help.textContent = '下のボタンから、ホーム画面に追加できます。';
+                b.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; card.classList.add('hidden'); };
+            });
+            document.getElementById('installClose').addEventListener('click', () => {
+                card.classList.add('hidden');
+                try { localStorage.setItem('kiaz_install_dismissed', '1'); } catch (e) { /* 無視 */ }
+            });
+        }
+
         function initPush() {
             if (pushSupported()) {
                 navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker登録に失敗:', e));
@@ -3184,6 +3343,13 @@
             fetchHistory();
             loadWeatherChart();
             initPush();
+            initShareInstall();
+            // グラフを横スクロールしたら、残っているツールチップを消す
+            const sc = document.getElementById('pressureChart').closest('.overflow-x-auto');
+            if (sc) sc.addEventListener('scroll', () => {
+                const c = state.chartInstance;
+                if (c && c.tooltip) { c.setActiveElements([]); c.tooltip.setActiveElements([], { x: 0, y: 0 }); c.update('none'); }
+            }, { passive: true });
             const syncOffline = () => document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine !== false);
             window.addEventListener('online', syncOffline); window.addEventListener('offline', syncOffline); syncOffline();
             document.getElementById('favToggleBtn').addEventListener('click', toggleFavorite);

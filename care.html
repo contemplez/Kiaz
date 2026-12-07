@@ -45,7 +45,7 @@
                         // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
                             50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
-                            400: '#7f62a0', 500: '#8d72ab', 600: '#cdb6e6', 700: '#e0d0f2',
+                            400: '#6e5190', 500: '#765a96', 600: '#cdb6e6', 700: '#e0d0f2',
                             800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
                         // アクセント: ラベンダーパープル
@@ -69,6 +69,11 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details .close-label { display: none; }
+        details[open] .close-label { display: inline; }
+        details[open] .open-label { display: none; }
         .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
@@ -175,15 +180,15 @@
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">予定に余裕を。睡眠を最優先に、ぬるめの入浴と深呼吸で早めに休みます。</div>
                 </div>
                 <div class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3">
-                    <div class="text-xs font-black text-orange-400 mb-0.5">🟪 Lv.3 警戒</div>
+                    <div class="text-xs font-black text-orange-400 mb-0.5">🟣 Lv.3 警戒</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">早めの休息と、無理をしないスケジュールを。軽いストレッチをはさみます。</div>
                 </div>
                 <div class="rounded-xl border border-amber-500/40 bg-amber-950/25 p-3">
-                    <div class="text-xs font-black text-amber-400 mb-0.5">🟣 Lv.2 注意</div>
+                    <div class="text-xs font-black text-amber-400 mb-0.5">🔵 Lv.2 注意</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">こまめな水分補給と、肩・首のストレッチで体調を整えておきます。</div>
                 </div>
                 <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-3">
-                    <div class="text-xs font-black text-emerald-400 mb-0.5">🔵 Lv.1 安定</div>
+                    <div class="text-xs font-black text-emerald-400 mb-0.5">🟢 Lv.1 安定</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">普段どおりにお過ごしください。生活リズムを保つ日にします。</div>
                 </div>
             </div>

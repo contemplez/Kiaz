@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プライバシーポリシー・運営者情報｜KIAZ</title>
+    <meta name="description" content="KIAZ（気圧チェッカー72h）のプライバシーポリシー、取得する情報と外部サービス、免責事項、運営者情報です。">
+    <meta name="theme-color" content="#f7f3fd">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://kiaz.rhiset.com/privacy.html">
+    <meta property="og:url" content="https://kiaz.rhiset.com/privacy.html">
+    <meta property="og:image" content="https://kiaz.rhiset.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:image" content="https://kiaz.rhiset.com/og.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-home-192.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="KIAZ">
+    <meta property="og:title" content="プライバシーポリシー｜KIAZ">
+    
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-home-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        // 暖色ライトテーマ: slateを「クリーム〜ココア」の反転スケールに置き換え
+                        // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
+                        slate: {
+                            50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
+                            400: '#6e5190', 500: '#765a96', 600: '#cdb6e6', 700: '#e0d0f2',
+                            800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
+                        },
+                        // アクセント: ラベンダーパープル
+                        indigo: {
+                            200: '#1f6b45', 300: '#2f8f5b', 400: '#3aa56a', 500: '#4dba7e',
+                            600: '#3aa56a', 700: '#2f8f5b', 950: '#b7e5c8'
+                        },
+                        emerald: { 300: '#065f46', 400: '#047857', 500: '#10b981', 950: '#6ee7b7', 100: '#dcf5e6', 900: '#064e3b' },
+                        amber: { 300: '#5b3d9c', 400: '#8b7cf0', 500: '#8b7cf0', 950: '#d9cffb', 100: '#efe9fd', 900: '#3f2a7a' },
+                        orange: { 300: '#6b21a8', 400: '#8e3fc8', 500: '#a24fd8', 950: '#c79af0', 100: '#f3e6fb', 900: '#4a1670' },
+                        rose: { 200: '#9d174d', 300: '#be185d', 400: '#d6338a', 500: '#e0408f', 950: '#f9b8d8', 100: '#fde4f1', 900: '#6b1042' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(238, 228, 249, 0.8); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(155, 127, 184, 0.5); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
+        * { -webkit-tap-highlight-color: transparent; }
+        /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details .close-label { display: none; }
+        details[open] .close-label { display: inline; }
+        details[open] .open-label { display: none; }
+        .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
+        .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
+        main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(224, 64, 143, 0.35); }
+            50% { box-shadow: 0 0 24px 4px rgba(224, 64, 143, 0.55); }
+        }
+        .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
+        @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .mascot-float img { animation: floaty 3.4s ease-in-out infinite; }
+    </style>
+    <script src="analytics.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-200 antialiased">
+<header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-10 backdrop-blur">
+  <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+    <a href="index.html" class="flex items-center gap-2"><img src="assets/logo.png" alt="KIAZ" width="64" height="30" class="h-9 w-auto"></a>
+    <a href="index.html" class="text-xs font-bold text-indigo-300 hover:underline">← トップに戻る</a>
+  </div>
+</header>
+<main class="max-w-3xl mx-auto px-4 py-6 space-y-5 text-sm leading-relaxed">
+  <h1 class="font-display text-2xl text-[#7d49ad]">プライバシーポリシー・運営者情報</h1>
+  <p class="text-xs text-slate-400">最終更新: 2026年12月8日（βテスト版）</p>
+
+  <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <h2 class="font-display text-lg text-[#7d49ad]">運営者情報</h2>
+    <p>サービス名: KIAZ（気圧チェッカー 72h）／ URL: https://kiaz.rhiset.com/</p>
+    <p>運営者・お問い合わせ先: 準備中（βテスト期間中のため、ご意見フォームの公開後に掲載します）</p>
+  </section>
+
+  <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <h2 class="font-display text-lg text-[#7d49ad]">端末内に保存する情報（外部へ送信しません）</h2>
+    <ul class="list-disc pl-5 space-y-1">
+      <li>選択した地点、お気に入り地点、感度の設定（ブラウザの localStorage と Cookie）</li>
+      <li>体調ログ（記録日時・症状・記録時点の気圧／気温の変化）。<b>端末内にのみ保存</b>され、運営者のサーバーには送信されません。ブラウザのデータを消すと失われるため、「バックアップ」ファイルの保存をおすすめします。</li>
+      <li>気象データの一時保存（通信できないときに表示するため。最大24時間）</li>
+    </ul>
+  </section>
+
+  <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <h2 class="font-display text-lg text-[#7d49ad]">外部のサービスへ送信される情報</h2>
+    <ul class="list-disc pl-5 space-y-1">
+      <li><b>Open-Meteo</b>（気象データ・地名検索）: 選択地点の緯度・経度、検索した地名。<a class="text-indigo-300 hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></li>
+      <li><b>国土地理院 住所検索</b>: 市区町村・住所の検索語</li>
+      <li><b>気象庁</b>: 天気図の画像の読み込み、警報・注意報ページへのリンク（リンク先は気象庁のサイトです）</li>
+      <li><b>プッシュ通知（任意）</b>: 通知をオンにした場合のみ、端末の通知用識別情報（通知先のURLと鍵）、選択地点（小数第2位までの緯度・経度と地名）、通知レベル等の設定を、通知用サーバー（Cloudflare Workers）に保存します。オフにすると削除され、60日間更新がない場合も自動で削除されます。</li>
+      <li><b>アクセス解析（導入した場合のみ）</b>: Cloudflare Web Analytics または Google アナリティクスにより、閲覧ページ・端末の種類などの統計情報を取得します。導入時はトップページに明記し、「トラッキング拒否（Do Not Track）」設定がオンの場合は計測しません。</li>
+      <li><b>配信サービス</b>: 表示のために Google Fonts、cdn.tailwindcss.com、cdn.jsdelivr.net から文字・スタイル・グラフの部品を読み込みます。その際、IPアドレス等が各サービスに送信されます。</li>
+    </ul>
+  </section>
+
+  <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <h2 class="font-display text-lg text-[#7d49ad]">データの削除</h2>
+    <p>体調ログは「すべて削除」またはブラウザのサイトデータ削除で消去できます。通知はトップの設定カードで「オフにする」を押すと、サーバー側の登録も削除されます。</p>
+  </section>
+
+  <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <h2 class="font-display text-lg text-[#7d49ad]">免責事項</h2>
+    <p>本サービスは、Open-Meteo の気象データをもとに気圧変化を計算し、体調管理の目安を表示するものです。気象庁の予報・警報の代わりにはならず、医療行為・診断・治療を目的としたものでもありません。体調がすぐれないときや、強い症状があるときは、医療機関にご相談ください。表示内容の正確性・完全性は保証できず、利用により生じた損害について責任を負いかねます。</p>
+    <p>個人別の傾向分析は、ご自身の記録と気象条件の重なりを数えたものであり、因果関係を示すものではありません。</p>
+  </section>
+</main>
+<footer class="max-w-3xl mx-auto px-4 pb-8 text-xs text-slate-400"><a href="index.html" class="text-indigo-300 hover:underline">KIAZ トップ</a> ／ <a href="care.html" class="text-indigo-300 hover:underline">自律神経ケア</a></footer>
+</body>
+</html>
