@@ -288,6 +288,42 @@
             </div>
         </section>
 
+        <!-- 3. 72時間気圧変化グラフ -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
+                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
+                </div>
+
+                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+                    <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
+                    <span id="inspWeather" class="text-base leading-none">--</span>
+                    <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
+                    <span class="font-bold text-slate-200"><span id="inspTemp">--</span><span class="text-[10px] font-normal text-slate-400">°C</span></span>
+                    <span id="inspDiff" class="font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
+                    <span id="inspLevelBadge" class="font-black px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">Lv.1</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
+                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
+                <span>☀️ 天気</span>
+            </div>
+
+            <div class="flex items-start w-full">
+                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
+                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
+                        <canvas id="pressureChart"></canvas>
+                    </div>
+                </div>
+                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
+        </section>
+
         <!-- 2. 判定基準ガイド＆感度切り替え -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -341,42 +377,6 @@
                     </div>
                 </div>
             </div>
-        </section>
-
-        <!-- 3. 72時間気圧変化グラフ -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
-                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
-                </div>
-
-                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
-                    <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
-                    <span id="inspWeather" class="text-base leading-none">--</span>
-                    <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
-                    <span class="font-bold text-slate-200"><span id="inspTemp">--</span><span class="text-[10px] font-normal text-slate-400">°C</span></span>
-                    <span id="inspDiff" class="font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">--</span>
-                    <span id="inspLevelBadge" class="font-black px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">Lv.1</span>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
-                <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
-                <span>☀️ 天気</span>
-            </div>
-
-            <div class="flex items-start w-full">
-                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
-                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
-                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
-                        <canvas id="pressureChart"></canvas>
-                    </div>
-                </div>
-                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
         </section>
 
         <!-- 1.5 3日間の体調注意度マップ -->
