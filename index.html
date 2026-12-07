@@ -458,6 +458,27 @@
             </div>
         </a>
 
+        <!-- 2.7 プッシュ通知 -->
+        <section id="pushCard" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] mb-1">🔔 気圧のお知らせ通知</h3>
+            <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mb-3">選んだ地点で、体調注意度が設定したレベル以上になりそうなとき、アプリを開いていなくてもお知らせします（3時間ごとに確認）。</p>
+            <div id="pushStatus" class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-2.5 text-xs text-slate-300 mb-3"></div>
+            <div id="pushControls" class="space-y-3">
+                <div class="flex items-center gap-2 text-xs">
+                    <label for="pushLevel" class="font-bold text-slate-300">通知するレベル</label>
+                    <select id="pushLevel" class="rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2 py-1.5">
+                        <option value="3">Lv.3 警戒 以上</option>
+                        <option value="4">Lv.4 要警戒 のみ</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="pushToggleBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-[#9560c0] text-white hover:opacity-90 active:scale-95 transition">通知をオンにする</button>
+                    <button id="pushTestBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 hover:bg-slate-800 transition">テスト通知を送る</button>
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-3 leading-relaxed">通知の設定には、お使いの端末の通知用の識別情報と、選択中の地点・通知レベルをKIAZの通知サーバー（Cloudflare）に保存します。名前やメールアドレスは扱いません。オフにすると削除されます（60日間更新がない場合も自動で削除）。通知は気圧の変化から計算した体調管理の目安で、気象庁の予報や警報ではありません。iPhoneは「ホーム画面に追加」したアイコンから開いたときのみ設定できます。</p>
+        </section>
+
         <!-- 5. 体調ログ -->
         <section id="logSection" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
             <div>
@@ -868,7 +889,7 @@
 
             updateLocationLabels();
 
-            if (save) persistLocation(state.location);
+            if (save) { persistLocation(state.location); schedulePushSync(); }
 
             if (state.isDemoMode) {
                 state.isDemoMode = false;
@@ -2497,6 +2518,7 @@
                 });
 
                 fetchPressureData();
+                schedulePushSync();
             });
         });
 
@@ -2532,6 +2554,182 @@
             }
         });
 
+
+        // ============================================================
+        // プッシュ通知（Cloudflare Workers の通知サーバーと連携）
+        // PUSH_API_URL が空の間は、通知カードは表示されません。
+        // ============================================================
+        const PUSH_API_URL = '';
+        const PUSH_VAPID_PUBLIC_KEY = 'BIRdbYGCMnbGCnGdvSFNrOIFQz8gjUnzrCxMgaGBWLqVXb7CnF0UeXekRBonH5pSPpsQ3N9IES8hA6aDyMbjEZk';
+        const PUSH_PREF_KEY = 'kiaz_push_pref_v1';
+        let pushSyncTimer = null;
+
+        function pushSupported() {
+            return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        }
+        function isIosNotStandalone() {
+            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            return ios && !standalone;
+        }
+        function readPushPref() {
+            try { return JSON.parse(localStorage.getItem(PUSH_PREF_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function writePushPref(p) {
+            try { localStorage.setItem(PUSH_PREF_KEY, JSON.stringify(p)); } catch (e) { /* 無視 */ }
+        }
+        function urlB64ToUint8Array(b64) {
+            const pad = '='.repeat((4 - b64.length % 4) % 4);
+            const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+            return Uint8Array.from(raw, c => c.charCodeAt(0));
+        }
+        async function pushApi(path, body) {
+            const res = await fetch(PUSH_API_URL.replace(/\/$/, '') + path, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error('push api ' + res.status);
+            return res.json();
+        }
+        async function getPushSubscription() {
+            const reg = await navigator.serviceWorker.ready;
+            return reg.pushManager.getSubscription();
+        }
+        async function syncPushSubscription() {
+            if (!PUSH_API_URL || !pushSupported()) return;
+            const pref = readPushPref();
+            if (!pref.enabled) return;
+            try {
+                const sub = await getPushSubscription();
+                if (!sub) return;
+                const loc = state.location;
+                await pushApi('/subscribe', {
+                    subscription: sub.toJSON(),
+                    lat: Number(loc.lat), lon: Number(loc.lon),
+                    name: `${loc.admin1 || ''}${loc.name || ''}`,
+                    minLevel: Number(pref.level) || 3,
+                    sens: state.sensitivity
+                });
+                pref.syncedAt = Date.now();
+                writePushPref(pref);
+            } catch (e) { console.warn('通知設定の同期に失敗:', e); }
+        }
+        function schedulePushSync() {
+            if (!PUSH_API_URL) return;
+            clearTimeout(pushSyncTimer);
+            pushSyncTimer = setTimeout(syncPushSubscription, 1500);
+        }
+        function setPushStatus(html) { document.getElementById('pushStatus').innerHTML = html; }
+
+        async function renderPushCard() {
+            const card = document.getElementById('pushCard');
+            if (!PUSH_API_URL) return;
+            card.classList.remove('hidden');
+            const controls = document.getElementById('pushControls');
+            const btn = document.getElementById('pushToggleBtn');
+            const testBtn = document.getElementById('pushTestBtn');
+            const sel = document.getElementById('pushLevel');
+            const pref = readPushPref();
+            sel.value = String(pref.level || 3);
+
+            if (isIosNotStandalone()) {
+                controls.classList.add('hidden');
+                setPushStatus('📱 iPhone／iPadでは、Safariの共有ボタン →「ホーム画面に追加」でKIAZを追加し、<b>ホーム画面のアイコンから開いて</b>この設定を行ってください。');
+                return;
+            }
+            if (!pushSupported()) {
+                controls.classList.add('hidden');
+                setPushStatus('このブラウザは通知に対応していません。Chrome・Edge・Safari（iOS 16.4以降はホーム画面に追加）などでお試しください。');
+                return;
+            }
+            controls.classList.remove('hidden');
+            let sub = null;
+            try { sub = await getPushSubscription(); } catch (e) { /* 無視 */ }
+            const perm = Notification.permission;
+            if (perm === 'denied') {
+                btn.classList.add('hidden'); testBtn.classList.add('hidden');
+                setPushStatus('🚫 通知がブロックされています。ブラウザ（または端末）の設定でKIAZの通知を許可してから、ページを開き直してください。');
+                return;
+            }
+            btn.classList.remove('hidden');
+            if (sub && pref.enabled) {
+                btn.textContent = '通知をオフにする';
+                btn.className = 'px-4 py-2 rounded-xl text-xs font-black border border-slate-700 text-slate-300 hover:bg-slate-800 transition';
+                testBtn.classList.remove('hidden');
+                const loc = state.location;
+                setPushStatus(`✅ オン：${escapeHtml((loc.admin1 || '') + (loc.name || ''))} で Lv.${pref.level || 3}${Number(pref.level) === 4 ? '' : ' 以上'} が見込まれるとき、お知らせします。`);
+            } else {
+                btn.textContent = '通知をオンにする';
+                btn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-[#9560c0] text-white hover:opacity-90 active:scale-95 transition';
+                testBtn.classList.add('hidden');
+                setPushStatus('現在オフです。「通知をオンにする」を押すと、端末の通知の許可を求められます。');
+            }
+        }
+
+        async function togglePush() {
+            const btn = document.getElementById('pushToggleBtn');
+            const pref = readPushPref();
+            btn.disabled = true;
+            try {
+                if (pref.enabled) {
+                    const sub = await getPushSubscription();
+                    if (sub) {
+                        try { await pushApi('/unsubscribe', { endpoint: sub.endpoint }); } catch (e) { /* サーバー側は60日で自動削除 */ }
+                        await sub.unsubscribe();
+                    }
+                    writePushPref({ enabled: false, level: pref.level || 3 });
+                    showToast('通知をオフにしました。', 'info');
+                } else {
+                    const perm = await Notification.requestPermission();
+                    if (perm !== 'granted') { showToast('通知が許可されませんでした。', 'error'); return; }
+                    const reg = await navigator.serviceWorker.ready;
+                    let sub = await reg.pushManager.getSubscription();
+                    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUSH_VAPID_PUBLIC_KEY) });
+                    writePushPref({ enabled: true, level: Number(document.getElementById('pushLevel').value) || 3 });
+                    await syncPushSubscription();
+                    showToast('通知をオンにしました。「テスト通知を送る」で確認できます。', 'info');
+                }
+            } catch (e) {
+                console.warn('通知の切り替えに失敗:', e);
+                showToast('通知の設定に失敗しました。時間をおいてもう一度お試しください。', 'error');
+            } finally {
+                btn.disabled = false;
+                renderPushCard();
+            }
+        }
+
+        async function sendPushTest() {
+            const btn = document.getElementById('pushTestBtn');
+            btn.disabled = true;
+            try {
+                const sub = await getPushSubscription();
+                if (!sub) throw new Error('no subscription');
+                await syncPushSubscription();
+                await pushApi('/test', { endpoint: sub.endpoint });
+                showToast('テスト通知を送りました。数秒待っても届かない場合は、端末の通知設定をご確認ください。', 'info');
+            } catch (e) {
+                showToast('テスト通知を送れませんでした。いったんオフにして、もう一度オンにしてみてください。', 'error');
+            } finally { btn.disabled = false; }
+        }
+
+        function initPush() {
+            if (pushSupported()) {
+                navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker登録に失敗:', e));
+            }
+            if (!PUSH_API_URL) return;
+            document.getElementById('pushToggleBtn').addEventListener('click', togglePush);
+            document.getElementById('pushTestBtn').addEventListener('click', sendPushTest);
+            document.getElementById('pushLevel').addEventListener('change', (e) => {
+                const pref = readPushPref();
+                pref.level = Number(e.target.value) || 3;
+                writePushPref(pref);
+                if (pref.enabled) { syncPushSubscription().then(renderPushCard); }
+            });
+            renderPushCard();
+            // 1日1回、地点や有効期限を更新（60日で自動削除されないように）
+            const pref = readPushPref();
+            if (pref.enabled && (!pref.syncedAt || Date.now() - pref.syncedAt > 24 * 3600 * 1000)) schedulePushSync();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             if (FEEDBACK_URL) {
                 els.feedbackLink.href = FEEDBACK_URL;
@@ -2545,6 +2743,7 @@
             fetchPressureData();
             fetchHistory();
             loadWeatherChart();
+            initPush();
         });
     </script>
 </body>
