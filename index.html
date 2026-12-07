@@ -85,6 +85,7 @@
         @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
         .mascot-float img { animation: floaty 3.4s ease-in-out infinite; }
     </style>
+    <script src="analytics.js" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white pb-14">
 
@@ -561,6 +562,7 @@
                 <div>
                     <h3 class="font-display text-sm text-[#7d49ad]">ご利用にあたって</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">表示はOpen-Meteoの気象データをもとにした体調管理の目安で、医療行為や診断を目的としたものではありません。体調がすぐれないときは、かかりつけ医にご相談ください。</p>
+                    <p id="analyticsNotice" class="hidden text-[11px] text-slate-400 leading-relaxed mt-1.5"></p>
                 </div>
             </div>
         </section>
