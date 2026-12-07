@@ -569,6 +569,20 @@
             </div>
         </section>
 
+        <!-- 5.5 あなたの気象変化と体調の傾向 -->
+        <section id="insightsCard" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-start justify-between gap-2 mb-1">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">📊 あなたの気象変化と体調の傾向</h3>
+                <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 shrink-0" role="group" aria-label="集計期間">
+                    <button type="button" data-insight-days="30" class="insight-days-btn px-2.5 py-1 text-[11px] font-bold rounded-md">30日</button>
+                    <button type="button" data-insight-days="90" class="insight-days-btn px-2.5 py-1 text-[11px] font-bold rounded-md">90日</button>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">体調を記録した「その時の気象条件」を集計して、不調のときと調子が良いときを比べます。</p>
+            <div id="insightsBody"></div>
+            <p class="text-[10px] text-slate-500 mt-3 leading-relaxed">記録時点の気象条件との一致割合を示すもので、因果関係や診断を示すものではありません。「参考」の項目は、体調への影響が医学的に確立されていない指標です。気象データを取得できた記録だけを集計します（記録時に取得できなかった古い記録は含まれません）。</p>
+        </section>
+
         <!-- このサイトについて（検索エンジンにも伝わる説明文） -->
         <section id="about" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">KIAZ（気圧チェッカー）について</h2>
@@ -2219,12 +2233,13 @@
             if (idx < 0 || !h[idx]) return null;
             const p0 = h[idx].pressure;
             const d = n => (idx - n >= 0 && h[idx - n]) ? Number((p0 - h[idx - n].pressure).toFixed(1)) : null;
-            return { p: p0, d1: d(1), d3: d(3), d6: d(6), d24: d(24) };
+            const tt = n => (idx - n >= 0 && h[idx - n] && h[idx].temp !== null && h[idx - n].temp !== null) ? Number((h[idx].temp - h[idx - n].temp).toFixed(1)) : null;
+            return { p: p0, d1: d(1), d3: d(3), d6: d(6), d24: d(24), t: h[idx].temp, td3: tt(3), td24: tt(24) };
         }
         function fillLogMetrics() {
             let changed = false;
             state.logs.forEach(l => {
-                if (!l.m || l.m.d24 === null) {
+                if (!l.m || l.m.d24 === null || l.m.td24 === undefined) {
                     const m = pressureChangesAt(l.ts);
                     if (m) { l.m = m; changed = true; }
                 }
@@ -2315,7 +2330,90 @@
             }
         }
 
-        function renderLogList() {
+
+        // ---------- あなたの気象変化と体調の傾向 ----------
+        let insightDays = 30;
+        const INSIGHT_MIN_BAD = 5;
+        const INSIGHT_CONDITIONS = [
+            { key: 'down', label: '気圧の急な低下', desc: '注意度Lv.2以上の低下幅（1・3・6時間）', ref: false,
+              test: (m, cfg) => (m.d1 == null || m.d3 == null) ? null : evaluatePointLevel(m.d1, m.d3, m.d6 == null ? 0 : m.d6, cfg) >= 2 },
+            { key: 'up', label: '気圧の急な上昇', desc: '低下と同じ幅で、上がるとき', ref: false,
+              test: (m, cfg) => (m.d1 == null || m.d3 == null) ? null : evaluateRiseLevel(m.d1, m.d3, m.d6 == null ? 0 : m.d6, cfg) >= 2 },
+            { key: 'low', label: '気圧が低い状態', desc: '海面気圧が1010hPa未満', ref: true,
+              test: (m) => m.p == null ? null : m.p < 1010 },
+            { key: 'temp', label: '気温の急な変化', desc: '24時間で±5℃以上、または3時間で−3℃以下', ref: true,
+              test: (m) => (m.td24 == null) ? null : (Math.abs(m.td24) >= 5 || (m.td3 != null && m.td3 <= -3)) }
+        ];
+
+        function analyzeLogs(days, symptom) {
+            const cfg = SENSITIVITY_CONFIG[state.sensitivity];
+            const cutoff = Date.now() - days * 24 * 3600 * 1000;
+            const usable = state.logs.filter(l => l.ts >= cutoff && l.m);
+            const bad = usable.filter(l => l.type !== 'good' && (symptom === 'all' || l.type === symptom));
+            const good = usable.filter(l => l.type === 'good');
+            const rows = INSIGHT_CONDITIONS.map(c => {
+                const calc = list => {
+                    const r = list.map(l => c.test(l.m, cfg)).filter(v => v !== null);
+                    return { n: r.length, hit: r.filter(Boolean).length };
+                };
+                const b = calc(bad), g = calc(good);
+                return { ...c, bad: b, good: g };
+            });
+            return { badCount: bad.length, goodCount: good.length, rows, total: state.logs.filter(l => l.ts >= cutoff).length, usable: usable.length };
+        }
+
+        let insightSymptom = 'all';
+        function renderInsights() {
+            const body = document.getElementById('insightsBody');
+            if (!body) return;
+            document.querySelectorAll('.insight-days-btn').forEach(b => {
+                const on = Number(b.dataset.insightDays) === insightDays;
+                b.className = 'insight-days-btn px-2.5 py-1 text-[11px] font-bold rounded-md ' + (on ? 'bg-indigo-600 text-white' : 'text-slate-400');
+            });
+            const r = analyzeLogs(insightDays, insightSymptom);
+            const symBtns = [['all', 'すべての不調']].concat(Object.entries(LOG_TYPES).filter(([k]) => k !== 'good').map(([k, t]) => [k, t.label]))
+                .map(([k, label]) => `<button type="button" data-insight-sym="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${insightSymptom === k ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-700 text-slate-300'}">${label}</button>`).join('');
+            let html = `<div class="flex flex-wrap gap-1.5 mb-3">${symBtns}</div>`;
+
+            if (r.badCount < INSIGHT_MIN_BAD) {
+                const rest = INSIGHT_MIN_BAD - r.badCount;
+                html += `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-4 text-xs text-slate-300 leading-relaxed">
+                    <div class="font-bold text-slate-100 mb-1">もう少し記録が溜まると、傾向が見えてきます</div>
+                    不調の記録：<b>${r.badCount}件</b>／${INSIGHT_MIN_BAD}件（あと${rest}件）　調子良い：<b>${r.goodCount}件</b><br>
+                    <span class="text-slate-400">不調のときだけでなく「調子良い」も記録すると、比べやすくなります。トップの「今の体調を記録」から、いつでも記録できます。</span>
+                </div>`;
+                body.innerHTML = html; bindInsightButtons(); return;
+            }
+            html += `<div class="text-[11px] text-slate-400 mb-2">対象：不調 ${r.badCount}件 ／ 調子良い ${r.goodCount}件（過去${insightDays}日）</div>
+                <div class="flex items-center gap-3 text-[10px] text-slate-400 mb-2"><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-2 rounded" style="background:#e0408f"></i>不調のとき</span><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-2 rounded" style="background:#10b981"></i>調子良いとき</span></div>
+                <div class="space-y-3">`;
+            html += r.rows.map(row => {
+                const pct = x => x.n ? Math.round(x.hit / x.n * 100) : null;
+                const bp = pct(row.bad), gp = pct(row.good);
+                const bar = (v, color, x) => v === null ? `<div class="text-[10px] text-slate-500">データなし</div>` :
+                    `<div class="flex items-center gap-2"><div class="h-2.5 flex-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${v}%;background:${color}"></div></div><span class="text-xs font-black text-slate-100 w-16 text-right">${v}% <span class="text-[10px] font-medium text-slate-500">(${x.hit}/${x.n})</span></span></div>`;
+                const note = (bp !== null && gp !== null && r.goodCount >= 3) ? (bp - gp >= 20 ? '<span class="text-[10px] font-bold text-rose-400">不調のときに多い傾向</span>' : (gp - bp >= 20 ? '<span class="text-[10px] font-bold text-emerald-500">調子良いときのほうが多い</span>' : '')) : '';
+                return `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div><span class="text-xs font-black text-slate-100">${row.label}</span>${row.ref ? '<span class="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">参考</span>' : ''}<div class="text-[10px] text-slate-500">${row.desc}</div></div>
+                        ${note}
+                    </div>
+                    <div class="space-y-1">${bar(bp, '#e0408f', row.bad)}${r.goodCount ? bar(gp, '#10b981', row.good) : ''}</div>
+                </div>`;
+            }).join('');
+            html += '</div>';
+            if (!r.goodCount) html += '<p class="text-[11px] text-slate-400 mt-2">「調子良い」の記録がまだないため、比較は表示していません。</p>';
+            body.innerHTML = html;
+            bindInsightButtons();
+        }
+        function bindInsightButtons() {
+            document.querySelectorAll('[data-insight-sym]').forEach(b => b.onclick = () => { insightSymptom = b.dataset.insightSym; renderInsights(); });
+            document.querySelectorAll('.insight-days-btn').forEach(b => b.onclick = () => { insightDays = Number(b.dataset.insightDays); renderInsights(); });
+        }
+
+        function renderLogList() { renderLogListInner(); renderInsights(); }
+
+        function renderLogListInner() {
             const recent = state.logs.slice(-10).reverse();
             if (recent.length === 0) {
                 els.logList.innerHTML = `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-3 text-xs text-slate-500 text-center">まだ記録がありません。上のボタンをタップして記録してみましょう。</div>`;
