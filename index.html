@@ -74,6 +74,11 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details .close-label { display: none; }
+        details[open] .close-label { display: inline; }
+        details[open] .open-label { display: none; }
         .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
@@ -217,7 +222,7 @@
                     <div class="flex items-center gap-3">
                         <div id="heroMascot" class="mascot-float shrink-0 w-[104px] sm:w-[136px]"></div>
                         <div class="min-w-0">
-                            <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-0.5">
+                            <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
                                 72時間先までの気圧推移をスキャン中
                             </div>
                             <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
@@ -288,6 +293,15 @@
             </div>
         </section>
 
+        <!-- 1.2 体調のクイック記録 -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
+                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
+            </div>
+            <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
+        </section>
+
         <!-- 3. 72時間気圧変化グラフ -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -324,25 +338,26 @@
             <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
         </section>
 
-        <!-- 2. 判定基準ガイド＆感度切り替え -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2">
+        <!-- 2. 判定基準ガイド＆感度切り替え（折りたたみ） -->
+        <details id="guideDetails" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <summary class="cursor-pointer flex items-center justify-between gap-2">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2">
                         <span>体調注意度レベルの判定基準</span>
                         <span id="activeSensitivityLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">標準モード</span>
                     </h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">ご自身の感じ方に合わせて感度を切り替えると、下の基準値と表示が連動します</p>
-                </div>
-
-                <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
+                <span class="open-label text-[11px] font-bold text-indigo-300 shrink-0">開く ▾</span>
+                <span class="close-label text-[11px] font-bold text-indigo-300 shrink-0">閉じる ▴</span>
+            </summary>
+            <div class="space-y-4 mt-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div><p class="text-[11px] text-slate-400 mt-0.5">ご自身の感じ方に合わせて感度を切り替えると、下の基準値と表示が連動します</p></div>
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
                     <button type="button" data-sensitivity="high" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">敏感</button>
                     <button type="button" data-sensitivity="normal" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm">標準</button>
                     <button type="button" data-sensitivity="low" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">鈍感</button>
                 </div>
-            </div>
-
-            <p class="text-[11px] text-slate-400 mb-2.5">※ 気圧が<b class="text-slate-300">下がるとき</b>だけでなく、低いところから<b class="text-slate-300">上がるとき</b>の変化も、同じ幅の基準で注意度に含めています。</p>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-2.5">※ 気圧が<b class="text-slate-300">下がるとき</b>だけでなく、低いところから<b class="text-slate-300">上がるとき</b>の変化も、同じ幅の基準で注意度に含めています。</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="criteriaGrid">
                 <div id="guideCard4" class="rounded-xl border border-rose-500/45 bg-rose-950/30 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
@@ -378,7 +393,8 @@
                     </div>
                 </div>
             </div>
-        </section>
+            </div>
+        </details>
 
         <!-- 1.5 3日間の体調注意度マップ -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
@@ -1539,7 +1555,7 @@
             els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
-                els.heroTimeWindow.textContent = `見込み時間帯: ${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}`;
+                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>`;
                 const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
                 els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
                 els.heroActionText.textContent = meta.action;
@@ -2255,6 +2271,16 @@
             els.logButtons.querySelectorAll('.log-btn').forEach(btn => {
                 btn.addEventListener('click', () => addLog(btn.dataset.logType));
             });
+
+            const quick = document.getElementById('quickLogButtons');
+            if (quick) {
+                quick.innerHTML = Object.entries(LOG_TYPES).map(([key, t]) => `
+                    <button type="button" data-quick-type="${key}" class="flex flex-col items-center gap-0.5 px-1 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 active:scale-95 border border-slate-800 transition">
+                        <span class="text-xl leading-none">${t.icon}</span>
+                        <span class="text-[10px] font-bold text-slate-200 leading-tight">${t.label}</span>
+                    </button>`).join('');
+                quick.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => addLog(btn.dataset.quickType)));
+            }
         }
 
         function addLog(type) {
