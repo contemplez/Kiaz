@@ -72,11 +72,17 @@ export function findEvents(items, nowMs, sens) {
   return events;
 }
 
-export function pickAlert(events, nowMs, minLevel) {
+export function pickAlert(events, nowMs, minLevel, kinds = 'both') {
   const c = events
-    .filter(e => e.maxLevel >= minLevel && e.start <= nowMs + LOOKAHEAD_MS && e.end >= nowMs)
+    .filter(e => (kinds === 'both' || e.kind === 'down') && e.maxLevel >= minLevel && e.start <= nowMs + LOOKAHEAD_MS && e.end >= nowMs)
     .sort((a, b) => (b.maxLevel - a.maxLevel) || (Math.abs(b.totalDrop) - Math.abs(a.totalDrop)));
   return c[0] || null;
+}
+
+// 夜間（日本時間 22:00〜翌7:00）かどうか
+export function isQuietHour(ms) {
+  const h = new Date(ms + 9 * HOUR).getUTCHours();
+  return h >= 22 || h < 7;
 }
 
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
@@ -225,6 +231,8 @@ export async function handleRequest(req, env) {
       lat: Math.round(b.lat * 100) / 100, lon: Math.round(b.lon * 100) / 100,
       name: String(b.name || '').slice(0, 40),
       minLevel: b.minLevel,
+      kinds: b.kinds === 'down' ? 'down' : 'both',
+      quiet: b.quiet !== false,
       sens: SENSITIVITY[b.sens] ? b.sens : 'normal',
       notified: prev ? prev.notified : {}, lastAt: prev ? prev.lastAt : 0,
       created: prev ? prev.created : Date.now()
@@ -262,6 +270,7 @@ export async function runCheck(env, nowMs = Date.now()) {
   for (const name of subs) {
     const rec = await env.SUBS.get(name, 'json');
     if (!rec) continue;
+    if (rec.quiet !== false && isQuietHour(nowMs)) continue;   // 夜間は送らない（次の確認で、まだ該当すれば通知）
     const ck = `${rec.lat},${rec.lon}`;
     if (!cache.has(ck)) {
       if (fetches >= MAX_FORECAST_FETCHES) continue;   // 次回に持ち越し
@@ -271,7 +280,7 @@ export async function runCheck(env, nowMs = Date.now()) {
     const items = cache.get(ck);
     if (!items) continue;
 
-    const ev = pickAlert(findEvents(items, nowMs, rec.sens), nowMs, rec.minLevel);
+    const ev = pickAlert(findEvents(items, nowMs, rec.sens), nowMs, rec.minLevel, rec.kinds);
     if (!ev) continue;
     const dedupe = `${ymdJst(ev.start)}-${ev.kind}-L${ev.maxLevel}`;
     if ((rec.notified || {})[dedupe]) continue;

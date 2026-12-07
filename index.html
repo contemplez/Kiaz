@@ -195,6 +195,15 @@
     <!-- メインコンテンツ -->
     <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
 
+        <div id="offlineBar" class="hidden rounded-xl border border-amber-400/40 bg-amber-950/20 px-4 py-2 text-[11px] sm:text-xs text-slate-300">📴 オフラインです。通信できるようになるまで、保存済みのデータを表示します。</div>
+
+        <!-- お気に入り地点 -->
+        <div id="favBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mb-1" aria-label="お気に入りの地点">
+            <span class="shrink-0 text-[11px] font-bold text-slate-400">⭐ お気に入り</span>
+            <div id="favChips" class="flex items-center gap-1.5"></div>
+            <button id="favToggleBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-dashed border-indigo-500/60 text-indigo-300 hover:bg-indigo-500/10 transition whitespace-nowrap">☆ この地点を登録</button>
+        </div>
+
         <!-- β版のご案内 -->
         <div class="rounded-xl border border-amber-400/30 bg-amber-950/20 px-4 py-2.5 text-[11px] sm:text-xs text-slate-300 leading-relaxed">
             現在βテスト版です。表示はOpen-Meteoの気象データをもとに算出した体調注意度の目安で、医療行為や診断を目的としたものではありません。
@@ -217,6 +226,7 @@
                             <span id="heroLevelText">解析中...</span>
                         </span>
                         <span id="updateTime" class="text-xs text-slate-400 font-medium"></span>
+                        <button id="refreshBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="最新のデータを取得し直す">↻ 更新</button>
                     </div>
 
                     <div class="flex items-center gap-3">
@@ -502,6 +512,14 @@
                         <option value="4">Lv.4 要警戒 のみ</option>
                     </select>
                 </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <label for="pushKinds" class="font-bold text-slate-300">通知する変化</label>
+                    <select id="pushKinds" class="rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2 py-1.5">
+                        <option value="both">気圧の低下と上昇</option>
+                        <option value="down">気圧の低下のみ</option>
+                    </select>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-300"><input id="pushQuiet" type="checkbox" class="rounded" checked> 夜間（22:00〜翌7:00）は通知しない</label>
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="pushToggleBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-[#9560c0] text-white hover:opacity-90 active:scale-95 transition">通知をオンにする</button>
                     <button id="pushTestBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 hover:bg-slate-800 transition">テスト通知を送る</button>
@@ -558,14 +576,15 @@
                 <div class="flex items-center justify-between mb-1.5">
                     <h4 class="text-xs font-bold text-slate-300">最近の記録</h4>
                     <div class="flex items-center gap-2.5 text-[11px]">
-                        <button id="exportLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">書き出し</button>
+                        <button id="exportLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">バックアップ</button>
+                        <button id="exportCsvBtn" type="button" class="font-bold text-indigo-300 hover:underline">CSV</button>
                         <button id="importLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">読み込み</button>
                         <input id="importLogsInput" type="file" accept="application/json,.json" class="hidden">
                         <button id="clearLogsBtn" type="button" class="text-slate-500 hover:text-rose-300 transition">すべて削除</button>
                     </div>
                 </div>
                 <div id="logList" class="space-y-1.5"></div>
-                <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">記録はこの端末のブラウザ内にだけ保存され、サーバーには送信されません。各記録の右側には、記録した時点の気圧と、1・3・6・24時間前との差（hPa）を表示します。ブラウザのデータ削除やプライベートモードでは消えることがあるため、ときどき「書き出し」でバックアップしてください（別の端末へは「読み込み」で移せます）。</p>
+                <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">記録はこの端末のブラウザ内にだけ保存され、サーバーには送信されません。各記録の右側には、記録した時点の気圧と、1・3・6・24時間前との差（hPa）を表示します。ブラウザのデータ削除やプライベートモードでは消えることがあるため、ときどき「バックアップ」（復元用のファイル）を保存してください。「CSV」はExcelなどで開ける形式です（別の端末へは「読み込み」で移せます）。</p>
             </div>
         </section>
 
@@ -751,6 +770,9 @@
             sensitivity: 'normal',
             isDemoMode: false,
             hourlyData: [],
+            lastFetchedAt: 0,
+            fromCache: false,
+            demoFromError: false,
             alertEvents: [],
             chartInstance: null,
             historyChartInstance: null,
@@ -922,6 +944,47 @@
             els.footerCoordText.textContent = `${displayName} (${state.location.lat.toFixed(3)}, ${state.location.lon.toFixed(3)})`;
         }
 
+        // ---------- お気に入り地点 ----------
+        const FAV_KEY = 'kiaz_favorites_v1';
+        const FAV_MAX = 8;
+        function readFavorites() {
+            try { const a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+        }
+        function writeFavorites(a) {
+            try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) { showToast('お気に入りを保存できませんでした。', 'error'); }
+        }
+        const sameLoc = (a, b) => Math.abs(Number(a.lat) - Number(b.lat)) < 0.0005 && Math.abs(Number(a.lon) - Number(b.lon)) < 0.0005;
+        function favLabel(loc) { return loc.isGps ? '現在地' : (loc.name || '地点'); }
+        function renderFavorites() {
+            const chips = document.getElementById('favChips');
+            const toggle = document.getElementById('favToggleBtn');
+            if (!chips || !toggle) return;
+            const favs = readFavorites();
+            chips.innerHTML = favs.length ? favs.map((f, i) => {
+                const on = sameLoc(f, state.location);
+                return `<button type="button" data-fav-idx="${i}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition ${on ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">${escapeHtml(favLabel(f))}</button>`;
+            }).join('') : '<span class="text-[11px] text-slate-500 whitespace-nowrap">よく見る地点を登録すると、ワンタップで切り替えられます</span>';
+            chips.querySelectorAll('[data-fav-idx]').forEach(b => b.addEventListener('click', () => {
+                const f = readFavorites()[Number(b.dataset.favIdx)];
+                if (f && !sameLoc(f, state.location)) setLocation(f);
+            }));
+            const isFav = favs.some(f => sameLoc(f, state.location));
+            toggle.textContent = isFav ? '★ 登録を解除' : '☆ この地点を登録';
+        }
+        function toggleFavorite() {
+            const favs = readFavorites();
+            const idx = favs.findIndex(f => sameLoc(f, state.location));
+            if (idx >= 0) { favs.splice(idx, 1); writeFavorites(favs); showToast('お気に入りから解除しました。', 'info'); }
+            else {
+                if (favs.length >= FAV_MAX) { showToast(`お気に入りは${FAV_MAX}件までです。不要な地点の登録を解除してください。`, 'error'); return; }
+                const l = state.location;
+                favs.push({ name: l.name, admin1: l.admin1, admin2: l.admin2, admin3: l.admin3, lat: l.lat, lon: l.lon, isGps: l.isGps });
+                writeFavorites(favs);
+                showToast(`「${favLabel(l)}」をお気に入りに登録しました。`, 'info');
+            }
+            renderFavorites();
+        }
+
         function setLocation(loc, save = true) {
             state.location = {
                 name: loc.name,
@@ -934,6 +997,7 @@
             };
 
             updateLocationLabels();
+            renderFavorites();
 
             if (save) { persistLocation(state.location); schedulePushSync(); }
 
@@ -1259,6 +1323,64 @@
             els.guideText4.innerHTML = `1時間 <span class="text-rose-400 font-bold">${cfg.lv4.hourly}hPa</span> 以下<br>または 6hで <span class="text-rose-400 font-bold">${cfg.lv4.drop6h}hPa</span>`;
         }
 
+        // ---------- 気象データ取得（自動再試行・端末内キャッシュ・取得時刻） ----------
+        const DATA_CACHE_PREFIX = 'kiaz_cache_v1_';
+        const DATA_CACHE_MAX_AGE = 24 * 3600 * 1000;
+        function cacheKeyFor(kind, lat, lon) { return `${DATA_CACHE_PREFIX}${kind}_${Number(lat).toFixed(2)}_${Number(lon).toFixed(2)}`; }
+        function readDataCache(key) {
+            try {
+                const o = JSON.parse(localStorage.getItem(key) || 'null');
+                if (o && o.data && Date.now() - o.savedAt <= DATA_CACHE_MAX_AGE) return o;
+            } catch (e) { /* 無視 */ }
+            return null;
+        }
+        function writeDataCache(key, data) {
+            try {
+                // 古いキャッシュを整理（最大6件）
+                const keys = Object.keys(localStorage).filter(k => k.startsWith(DATA_CACHE_PREFIX));
+                if (keys.length >= 6) {
+                    keys.map(k => { try { return [k, JSON.parse(localStorage.getItem(k)).savedAt || 0]; } catch (e) { return [k, 0]; } })
+                        .sort((a, b) => a[1] - b[1]).slice(0, keys.length - 5).forEach(([k]) => localStorage.removeItem(k));
+                }
+                localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
+            } catch (e) { /* 容量不足などは無視 */ }
+        }
+        async function fetchJsonWithRetry(url, attempts = 3) {
+            let lastErr;
+            for (let i = 0; i < attempts; i++) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 10000);
+                try {
+                    const res = await fetch(url, { signal: ctrl.signal });
+                    if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+                    const data = await res.json();
+                    if (!data.hourly || !data.hourly.time) throw new Error('不正なレスポンスデータです');
+                    return data;
+                } catch (e) {
+                    lastErr = e;
+                    if (i < attempts - 1) await new Promise(r => setTimeout(r, 800 * (i + 1)));
+                } finally { clearTimeout(timer); }
+            }
+            throw lastErr;
+        }
+        // キャッシュ付き取得。戻り値: { data, fetchedAt, fromCache }
+        async function fetchWithCache(kind, lat, lon, url) {
+            const key = cacheKeyFor(kind, lat, lon);
+            try {
+                const data = await fetchJsonWithRetry(url);
+                writeDataCache(key, data);
+                return { data, fetchedAt: Date.now(), fromCache: false };
+            } catch (err) {
+                const c = readDataCache(key);
+                if (c) return { data: c.data, fetchedAt: c.savedAt, fromCache: true };
+                throw err;
+            }
+        }
+        function formatClock(ms) {
+            const d = new Date(ms);
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
         async function fetchPressureData() {
             updateCriteriaGuide();
 
@@ -1271,16 +1393,18 @@
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m,precipitation&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
 
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-                const data = await response.json();
-                if (!data.hourly || !data.hourly.time) throw new Error('不正なレスポンスデータです');
-
-                processAndRender(parseOpenMeteoResponse(data));
+                const r = await fetchWithCache('fc', lat, lon, url);
+                state.lastFetchedAt = r.fetchedAt;
+                state.fromCache = r.fromCache;
+                processAndRender(parseOpenMeteoResponse(r.data));
+                if (r.fromCache) showToast(`通信できなかったため、${formatClock(r.fetchedAt)}に取得した保存データを表示しています。`, 'info');
             } catch (err) {
                 console.warn('API取得に失敗したためフォールバックデータを表示します:', err);
-                showToast('気象データへの接続が不安定なため、低気圧接近シミュレーションを表示しています。', 'error');
+                showToast(navigator.onLine === false
+                    ? 'オフラインのため、気象データを取得できません。低気圧接近のシミュレーションを表示しています。'
+                    : '気象データを取得できませんでした（自動で3回再試行しました）。低気圧接近のシミュレーションを表示しています。', 'error');
                 state.isDemoMode = true;
+                state.demoFromError = true;
                 els.toggleDemoBtn.textContent = '📡 リアルタイム気象データに戻す';
                 processAndRender(generateRealisticDemoData());
             }
@@ -1549,7 +1673,9 @@
             );
 
             const now = new Date();
-            els.updateTime.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 更新`;
+            els.updateTime.textContent = state.isDemoMode
+                ? 'シミュレーション表示中'
+                : `${formatClock(state.lastFetchedAt || now.getTime())} 取得${state.fromCache ? '（保存データ）' : ''}`;
 
             let highestLevel = 1;
             let primaryEvent = null;
@@ -2222,7 +2348,7 @@
                 if (document.cookie.indexOf(LOG_COOKIE_KEY + '=') !== -1) ok = true;
             } catch (e) { /* 無視 */ }
             idbSaveLogs(state.logs).catch(() => { /* 無視 */ });
-            if (!ok && !silent) showToast('この環境では記録を保存できませんでした（プライベートモードやアプリ内ブラウザの可能性があります）。「書き出し」でバックアップしてください。', 'error');
+            if (!ok && !silent) showToast('この環境では記録を保存できませんでした（プライベートモードやアプリ内ブラウザの可能性があります）。「バックアップ」でファイルを保存してください。', 'error');
             return ok;
         }
 
@@ -2253,6 +2379,23 @@
             const d = new Date();
             a.href = URL.createObjectURL(blob);
             a.download = `kiaz-health-log-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+        function exportLogsCsv() {
+            const q = v => (v === null || v === undefined) ? '' : String(v);
+            const head = ['日時', '症状', '気圧(hPa)', '1時間変化', '3時間変化', '6時間変化', '24時間変化', '気温(℃)', '3時間気温変化', '24時間気温変化'];
+            const rows = state.logs.slice().sort((a, b) => a.ts - b.ts).map(l => {
+                const d = new Date(l.ts), m = l.m || {};
+                const dt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                return [dt, LOG_TYPES[l.type].label, q(m.p), q(m.d1), q(m.d3), q(m.d6), q(m.d24), q(m.t), q(m.td3), q(m.td24)];
+            });
+            const csv = '﻿' + [head].concat(rows).map(r => r.map(c => /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            const t = new Date();
+            a.href = URL.createObjectURL(blob);
+            a.download = `kiaz-health-log-${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}.csv`;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         }
@@ -2334,6 +2477,7 @@
         // ---------- あなたの気象変化と体調の傾向 ----------
         let insightDays = 30;
         const INSIGHT_MIN_BAD = 5;
+        const INSIGHT_MIN_GOOD = 5;
         const INSIGHT_CONDITIONS = [
             { key: 'down', label: '気圧の急な低下', desc: '注意度Lv.2以上の低下幅（1・3・6時間）', ref: false,
               test: (m, cfg) => (m.d1 == null || m.d3 == null) ? null : evaluatePointLevel(m.d1, m.d3, m.d6 == null ? 0 : m.d6, cfg) >= 2 },
@@ -2348,7 +2492,13 @@
         function analyzeLogs(days, symptom) {
             const cfg = SENSITIVITY_CONFIG[state.sensitivity];
             const cutoff = Date.now() - days * 24 * 3600 * 1000;
-            const usable = state.logs.filter(l => l.ts >= cutoff && l.m);
+            // 同じ症状を3時間以内に続けて記録した分は1件として数える（集計の偏りを防ぐ）
+            const lastKept = {};
+            const usable = state.logs.filter(l => l.ts >= cutoff && l.m).sort((a, b) => a.ts - b.ts).filter(l => {
+                if (lastKept[l.type] !== undefined && l.ts - lastKept[l.type] < 3 * 3600 * 1000) return false;
+                lastKept[l.type] = l.ts;
+                return true;
+            });
             const bad = usable.filter(l => l.type !== 'good' && (symptom === 'all' || l.type === symptom));
             const good = usable.filter(l => l.type === 'good');
             const rows = INSIGHT_CONDITIONS.map(c => {
@@ -2384,7 +2534,7 @@
                 </div>`;
                 body.innerHTML = html; bindInsightButtons(); return;
             }
-            html += `<div class="text-[11px] text-slate-400 mb-2">対象：不調 ${r.badCount}件 ／ 調子良い ${r.goodCount}件（過去${insightDays}日）</div>
+            html += `<div class="text-[11px] text-slate-400 mb-2">集計件数：不調 ${r.badCount}件 ／ 調子良い ${r.goodCount}件（過去${insightDays}日）</div>
                 <div class="flex items-center gap-3 text-[10px] text-slate-400 mb-2"><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-2 rounded" style="background:#e0408f"></i>不調のとき</span><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-2 rounded" style="background:#10b981"></i>調子良いとき</span></div>
                 <div class="space-y-3">`;
             html += r.rows.map(row => {
@@ -2392,7 +2542,10 @@
                 const bp = pct(row.bad), gp = pct(row.good);
                 const bar = (v, color, x) => v === null ? `<div class="text-[10px] text-slate-500">データなし</div>` :
                     `<div class="flex items-center gap-2"><div class="h-2.5 flex-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${v}%;background:${color}"></div></div><span class="text-xs font-black text-slate-100 w-16 text-right">${v}% <span class="text-[10px] font-medium text-slate-500">(${x.hit}/${x.n})</span></span></div>`;
-                const note = (bp !== null && gp !== null && r.goodCount >= 3) ? (bp - gp >= 20 ? '<span class="text-[10px] font-bold text-rose-400">不調のときに多い傾向</span>' : (gp - bp >= 20 ? '<span class="text-[10px] font-bold text-emerald-500">調子良いときのほうが多い</span>' : '')) : '';
+                const enough = r.goodCount >= INSIGHT_MIN_GOOD;
+                const strong = row.bad.n >= 10 && row.good.n >= 10;
+                const tag = (txt, cls) => `<span class="text-[10px] font-bold ${strong ? cls : 'text-slate-500'}">${strong ? '' : '参考：'}${txt}${strong ? '' : '（件数が少なめ）'}</span>`;
+                const note = (bp !== null && gp !== null && enough) ? (bp - gp >= 20 ? tag('不調のときに多い傾向', 'text-rose-400') : (gp - bp >= 20 ? tag('調子良いときのほうが多い', 'text-emerald-500') : '')) : '';
                 return `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <div><span class="text-xs font-black text-slate-100">${row.label}</span>${row.ref ? '<span class="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">参考</span>' : ''}<div class="text-[10px] text-slate-500">${row.desc}</div></div>
@@ -2403,6 +2556,12 @@
             }).join('');
             html += '</div>';
             if (!r.goodCount) html += '<p class="text-[11px] text-slate-400 mt-2">「調子良い」の記録がまだないため、比較は表示していません。</p>';
+            else if (r.goodCount < INSIGHT_MIN_GOOD) html += `<p class="text-[11px] text-slate-400 mt-2">「調子良い」の記録が${r.goodCount}件と少ないため、比較は参考としてご覧ください（${INSIGHT_MIN_GOOD}件以上で傾向を表示します）。</p>`;
+            else {
+                const hits = r.rows.filter(x => !x.ref && x.bad.n >= 10 && x.good.n >= 10 && x.bad.hit / x.bad.n - x.good.hit / x.good.n >= 0.2).map(x => x.label);
+                html += `<p class="text-[11px] mt-2 ${hits.length ? 'font-bold text-slate-200' : 'text-slate-400'}">${hits.length ? `「${hits.join('」「')}」のときに、不調の記録が重なることが多い傾向が見られます。` : '現時点では、はっきりした偏りは見られません。'}</p>`;
+            }
+            html += `<p class="text-[10px] text-slate-500 mt-1">集計対象：${r.usable}件（同じ症状の3時間以内の連続記録は1件として集計）。統計的な有意性や医学的な因果関係を示すものではありません。</p>`;
             body.innerHTML = html;
             bindInsightButtons();
         }
@@ -2464,10 +2623,8 @@
             els.historyStatus.textContent = '読み込み中...';
 
             try {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
-                const data = await res.json();
-                if (!data.hourly || !data.hourly.time) throw new Error('不正なレスポンスデータです');
+                const hr = await fetchWithCache('hist', lat, lon, url);
+                const data = hr.data;
 
                 const now = new Date();
                 const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
@@ -2810,6 +2967,7 @@
         });
 
         document.getElementById('exportLogsBtn').addEventListener('click', exportLogs);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportLogsCsv);
         document.getElementById('importLogsBtn').addEventListener('click', () => document.getElementById('importLogsInput').click());
         document.getElementById('importLogsInput').addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) importLogsFromFile(e.target.files[0]);
@@ -2878,6 +3036,8 @@
                     lat: Number(loc.lat), lon: Number(loc.lon),
                     name: `${loc.admin1 || ''}${loc.name || ''}`,
                     minLevel: Number(pref.level) || 3,
+                    kinds: pref.kinds === 'down' ? 'down' : 'both',
+                    quiet: pref.quiet !== false,
                     sens: state.sensitivity
                 });
                 pref.syncedAt = Date.now();
@@ -2901,6 +3061,8 @@
             const sel = document.getElementById('pushLevel');
             const pref = readPushPref();
             sel.value = String(pref.level || 3);
+            document.getElementById('pushKinds').value = pref.kinds === 'down' ? 'down' : 'both';
+            document.getElementById('pushQuiet').checked = pref.quiet !== false;
 
             if (isIosNotStandalone()) {
                 controls.classList.add('hidden');
@@ -2947,7 +3109,7 @@
                         try { await pushApi('/unsubscribe', { endpoint: sub.endpoint }); } catch (e) { /* サーバー側は60日で自動削除 */ }
                         await sub.unsubscribe();
                     }
-                    writePushPref({ enabled: false, level: pref.level || 3 });
+                    writePushPref({ enabled: false, level: pref.level || 3, kinds: pref.kinds, quiet: pref.quiet });
                     showToast('通知をオフにしました。', 'info');
                 } else {
                     const perm = await Notification.requestPermission();
@@ -2955,7 +3117,7 @@
                     const reg = await navigator.serviceWorker.ready;
                     let sub = await reg.pushManager.getSubscription();
                     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUSH_VAPID_PUBLIC_KEY) });
-                    writePushPref({ enabled: true, level: Number(document.getElementById('pushLevel').value) || 3 });
+                    writePushPref({ enabled: true, level: Number(document.getElementById('pushLevel').value) || 3, kinds: document.getElementById('pushKinds').value, quiet: document.getElementById('pushQuiet').checked });
                     await syncPushSubscription();
                     showToast('通知をオンにしました。「テスト通知を送る」で確認できます。', 'info');
                 }
@@ -2989,6 +3151,13 @@
             if (!PUSH_API_URL) return;
             document.getElementById('pushToggleBtn').addEventListener('click', togglePush);
             document.getElementById('pushTestBtn').addEventListener('click', sendPushTest);
+            ['pushKinds', 'pushQuiet'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+                const pr = readPushPref();
+                pr.kinds = document.getElementById('pushKinds').value;
+                pr.quiet = document.getElementById('pushQuiet').checked;
+                writePushPref(pr);
+                if (pr.enabled) syncPushSubscription();
+            }));
             document.getElementById('pushLevel').addEventListener('change', (e) => {
                 const pref = readPushPref();
                 pref.level = Number(e.target.value) || 3;
@@ -3015,6 +3184,21 @@
             fetchHistory();
             loadWeatherChart();
             initPush();
+            const syncOffline = () => document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine !== false);
+            window.addEventListener('online', syncOffline); window.addEventListener('offline', syncOffline); syncOffline();
+            document.getElementById('favToggleBtn').addEventListener('click', toggleFavorite);
+            renderFavorites();
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                showToast('最新のデータを取得しています…', 'info');
+                fetchPressureData(); fetchHistory();
+            });
+            // 画面に戻ってきたとき、30分以上たっていれば自動で更新
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && !state.isDemoMode && state.lastFetchedAt && Date.now() - state.lastFetchedAt > 30 * 60 * 1000) {
+                    fetchPressureData(); fetchHistory();
+                }
+            });
+            window.addEventListener('online', () => { if (state.demoFromError || state.fromCache) { state.isDemoMode = false; state.demoFromError = false; els.toggleDemoBtn.textContent = '🌀 低気圧接近シミュレーションを試す'; fetchPressureData(); fetchHistory(); } });
         });
     </script>
 </body>
