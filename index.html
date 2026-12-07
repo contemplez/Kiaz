@@ -271,20 +271,19 @@
                     </div>
                 </div>
             </div>
-        </section>
 
-        <!-- 4. アラートタイムライン -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日先の注意タイムライン</h3>
-                    <p class="text-[11px] text-slate-400">72時間以内に見込まれる Lv.2（注意）以上の気圧低下区間</p>
+            <!-- 3日間で気圧が大きく動く時間帯（ヒーローカードと一体） -->
+            <div class="mt-5 pt-4 border-t border-slate-700">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日間で、気圧が大きく動く時間帯</h3>
+                        <p class="text-[11px] text-slate-400">72時間以内の Lv.2（注意）以上の気圧低下を、変化が大きい順に表示</p>
+                    </div>
+                    <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
                 </div>
-                <span id="alertCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
-            </div>
-
-            <div id="timelineContainer" class="space-y-3">
-                <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
+                <div id="timelineContainer" class="space-y-3">
+                    <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
+                </div>
             </div>
         </section>
 
@@ -1614,7 +1613,8 @@
                 return;
             }
 
-            els.timelineContainer.innerHTML = events.map(ev => {
+            const ranked = events.slice().sort((x, y) => (y.maxLevel - x.maxLevel) || (x.totalDrop - y.totalDrop));
+            els.timelineContainer.innerHTML = ranked.map((ev, idx) => {
                 const meta = LEVEL_META[ev.maxLevel];
                 return `
                     <div class="rounded-xl border ${meta.cardClass} p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1627,6 +1627,7 @@
                                 <span class="font-display text-lg sm:text-xl text-[#7d49ad]">
                                     ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
                                 </span>
+                                ${idx === 0 && ranked.length > 1 ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#9560c0] text-white">いちばん大きな変化</span>' : ''}
                             </div>
                             <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong> → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
