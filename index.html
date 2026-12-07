@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KIAZ｜3日先までの気圧・気温グラフと体調注意度の目安</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-home-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="KIAZ">
     <meta name="description" content="気圧の変化が気になる方へ。72時間先までの気圧・気温・天気をグラフで確認でき、体調注意度の目安と体調ログで自分の傾向も振り返れます。無料のβ版・登録不要。">
     <meta name="theme-color" content="#f7f3fd">
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -54,7 +58,7 @@
                             200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
                             600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
-                        emerald: { 300: '#0c5a7d', 400: '#0a76a3', 500: '#38a3d1', 950: '#bfe3f5', 100: '#e6f4fb', 900: '#0c4a68' },
+                        emerald: { 300: '#065f46', 400: '#047857', 500: '#10b981', 950: '#6ee7b7', 100: '#dcf5e6', 900: '#064e3b' },
                         amber: { 300: '#5b3d9c', 400: '#8b7cf0', 500: '#8b7cf0', 950: '#d9cffb', 100: '#efe9fd', 900: '#3f2a7a' },
                         orange: { 300: '#6b21a8', 400: '#8e3fc8', 500: '#a24fd8', 950: '#c79af0', 100: '#f3e6fb', 900: '#4a1670' },
                         rose: { 200: '#9d174d', 300: '#be185d', 400: '#d6338a', 500: '#e0408f', 950: '#f9b8d8', 100: '#fde4f1', 900: '#6b1042' }
@@ -91,7 +95,7 @@
                 <img src="assets/icon-192.png" alt="KIAZ" width="48" height="48" class="w-12 h-12 shrink-0 rounded-full">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <span class="font-logo text-[26px] sm:text-[34px]">KIAZ</span> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#9560c0] text-white font-sans">72h</span>
+                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-10 sm:h-12 w-auto shrink-0"> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#9560c0] text-white font-sans">72h</span>
                         <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">β版</span>
                     </h1>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・72時間の気圧と体調の目安</p>
@@ -384,7 +388,7 @@
                 <div id="guideCard1" class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-emerald-400">Lv.1 安定</span>
-                        <span class="text-sm">🔵</span>
+                        <span class="text-sm">🟢</span>
                     </div>
                     <div id="guideText1" class="text-[11px] text-slate-300 leading-relaxed font-medium">
                         低下幅が基準未満<br><span class="text-slate-400">気圧変化は穏やか</span>
@@ -405,6 +409,23 @@
             </div>
         </a>
 
+        <!-- 2.6 月の満ち欠け -->
+        <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌙 月の満ち欠け</h3>
+                <span id="moonNext" class="text-[11px] text-slate-400 text-right"></span>
+            </div>
+            <div class="flex items-center gap-3 mb-3">
+                <div id="moonTodayIcon" class="text-5xl leading-none">🌙</div>
+                <div>
+                    <div id="moonTodayName" class="font-display text-base text-slate-100">--</div>
+                    <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
+                </div>
+            </div>
+            <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
+            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+        </section>
+
         <!-- 1.5 3日間の体調注意度マップ -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
@@ -418,7 +439,7 @@
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f58fc0"></i>Lv.4 要警戒</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#c79af0"></i>Lv.3 警戒</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#bfe3f5"></i>Lv.1 安定</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>データなし</span>
             </div>
         </section>
@@ -590,13 +611,13 @@
                 level: 1,
                 shortName: 'Lv.1 安定',
                 fullName: 'Lv.1 安定',
-                icon: '🔵',
+                icon: '🟢',
                 title: '72時間先まで大きな気圧低下は見込まれていません',
                 action: '気圧変化は穏やかです。普段通りにお過ごしください。',
-                heroBorder: 'border-emerald-500/40 bg-[#e6f4fb]',
+                heroBorder: 'border-emerald-500/40 bg-[#eaf7ef]',
                 badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
                 dropColor: 'text-emerald-400',
-                lineColor: '#38a3d1',
+                lineColor: '#10b981',
                 fillColor: 'rgba(16, 185, 129, 0.0)',
                 cardClass: 'border-emerald-500/30 bg-emerald-950/20'
             },
@@ -1471,7 +1492,45 @@
         }
 
         // 1時間ごとの注意度をカラーストリップで見せる「3日間マップ」
-        const CELL_COLORS = { 1: '#bfe3f5', 2: '#d9cffb', 3: '#c79af0', 4: '#f58fc0' };
+
+        // 月の満ち欠け（朔望月による計算。2000-01-06 18:14 UTC の新月を基準）
+        const MOON_ICONS = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+        const MOON_NAMES = ['新月','三日月','上弦の月','満ちていく月','満月','欠けていく月','下弦の月','細い月'];
+        const SYNODIC = 29.530588853;
+        function moonAge(date) {
+            const d = (date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+            return ((d % SYNODIC) + SYNODIC) % SYNODIC;
+        }
+        function moonPhaseIndex(age) { return Math.floor(age / SYNODIC * 8 + 0.5) % 8; }
+        function renderMoon() {
+            const box = document.getElementById('moonWeek');
+            if (!box) return;
+            const base = new Date(); base.setHours(12, 0, 0, 0);
+            const a0 = moonAge(base), i0 = moonPhaseIndex(a0);
+            document.getElementById('moonTodayIcon').textContent = MOON_ICONS[i0];
+            document.getElementById('moonTodayName').textContent = '今日は ' + MOON_NAMES[i0];
+            document.getElementById('moonTodayAge').textContent = '月齢 ' + a0.toFixed(1);
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(base.getTime() + i * 86400000);
+                const idx = moonPhaseIndex(moonAge(d));
+                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${MOON_ICONS[idx]}</div></div>`;
+            }
+            box.innerHTML = html;
+            // 次の新月・満月
+            const found = {};
+            for (let i = 1; i <= 31 && Object.keys(found).length < 2; i++) {
+                const d = new Date(base.getTime() + i * 86400000);
+                const prev = moonAge(new Date(d.getTime() - 86400000)), cur = moonAge(d);
+                if (cur < prev && !found.new) found.new = d;
+                if (prev < SYNODIC / 2 && cur >= SYNODIC / 2 && !found.full) found.full = d;
+            }
+            const f = d => d ? (d.getMonth() + 1) + '/' + d.getDate() : '--';
+            document.getElementById('moonNext').innerHTML = `次の満月 <b class="text-slate-200">${f(found.full)}</b><br>次の新月 <b class="text-slate-200">${f(found.new)}</b>`;
+        }
+        renderMoon();
+
+        const CELL_COLORS = { 1: '#b8ecd0', 2: '#d9cffb', 3: '#c79af0', 4: '#f58fc0' };
         const EMPTY_CELL_BG = '#e9e0f3';
 
         function renderDayMap(data) {
@@ -1543,7 +1602,7 @@
             if (events.length === 0) {
                 els.timelineContainer.innerHTML = `
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 text-center text-xs sm:text-sm text-slate-400">
-                        🔵 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
+                        🟢 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
                     </div>
                 `;
                 return;

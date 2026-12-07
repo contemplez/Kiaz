@@ -1,0 +1,15 @@
+{
+  "name": "KIAZ 気圧チェッカー 72h",
+  "short_name": "KIAZ",
+  "description": "72時間の気圧・気温・天気と体調の目安をチェック",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "ja",
+  "background_color": "#f7f3fd",
+  "theme_color": "#f7f3fd",
+  "icons": [
+    { "src": "/assets/icon-home-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
