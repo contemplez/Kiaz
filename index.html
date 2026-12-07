@@ -506,9 +506,15 @@
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <h4 class="text-xs font-bold text-slate-300">最近の記録</h4>
-                    <button id="clearLogsBtn" type="button" class="text-[11px] text-slate-500 hover:text-rose-300 transition">すべて削除</button>
+                    <div class="flex items-center gap-2.5 text-[11px]">
+                        <button id="exportLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">書き出し</button>
+                        <button id="importLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">読み込み</button>
+                        <input id="importLogsInput" type="file" accept="application/json,.json" class="hidden">
+                        <button id="clearLogsBtn" type="button" class="text-slate-500 hover:text-rose-300 transition">すべて削除</button>
+                    </div>
                 </div>
                 <div id="logList" class="space-y-1.5"></div>
+                <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">記録はこの端末のブラウザ内にだけ保存され、サーバーには送信されません。各記録の右側には、記録した時点の気圧と、1・3・6・24時間前との差（hPa）を表示します。ブラウザのデータ削除やプライベートモードでは消えることがあるため、ときどき「書き出し」でバックアップしてください（別の端末へは「読み込み」で移せます）。</p>
             </div>
         </section>
 
@@ -1929,32 +1935,144 @@
         // 体調ログ
         // ============================================================
 
-        function loadLogs() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_LOGS);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        state.logs = parsed
-                            .filter(l => l && typeof l.ts === 'number' && LOG_TYPES[l.type])
-                            .sort((a, b) => a.ts - b.ts);
-                    }
-                }
-            } catch (e) {
-                console.warn('体調ログの読み込みに失敗しました:', e);
-                state.logs = [];
-            }
+        // 体調ログの保存は「localStorage」「Cookie（直近分・簡易版）」「IndexedDB」の3か所に二重化して、
+        // どれか1つが消えても残るようにする。読み込み時は3か所を合算する。
+        const LOG_COOKIE_KEY = 'baro_logs';
+        const LOG_IDB_NAME = 'kiaz_logs';
+        const LOG_TYPE_KEYS = () => Object.keys(LOG_TYPES);
+
+        function normalizeLogs(arr) {
+            const map = new Map();
+            (Array.isArray(arr) ? arr : []).forEach(l => {
+                if (!l || typeof l.ts !== 'number' || !LOG_TYPES[l.type]) return;
+                const k = l.ts + '|' + l.type;
+                const prev = map.get(k);
+                if (!prev || (!prev.m && l.m)) map.set(k, l);
+            });
+            return Array.from(map.values()).sort((x, y) => x.ts - y.ts);
         }
 
-        function saveLogs() {
+        function logsToCookie(logs) {
+            const keys = LOG_TYPE_KEYS();
+            return logs.slice(-50).map(l => Math.floor(l.ts / 60000).toString(36) + '_' + keys.indexOf(l.type)).join('.');
+        }
+        function logsFromCookie() {
             try {
-                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
-                return true;
-            } catch (e) {
-                console.warn('体調ログの保存に失敗しました:', e);
-                showToast('この環境では記録を保存できませんでした（ブラウザのプライベートモード等）。', 'error');
-                return false;
-            }
+                const m = document.cookie.split('; ').find(c => c.startsWith(LOG_COOKIE_KEY + '='));
+                if (!m) return [];
+                const keys = LOG_TYPE_KEYS();
+                return decodeURIComponent(m.slice(LOG_COOKIE_KEY.length + 1)).split('.').map(x => {
+                    const [t, k] = x.split('_');
+                    return { ts: parseInt(t, 36) * 60000, type: keys[Number(k)] };
+                }).filter(l => l.type && !isNaN(l.ts));
+            } catch (e) { return []; }
+        }
+
+        function idbOpen() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('no idb'));
+                const req = indexedDB.open(LOG_IDB_NAME, 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('kv');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        function idbSaveLogs(logs) {
+            return idbOpen().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(JSON.stringify(logs), 'logs');
+                tx.oncomplete = () => { db.close(); resolve(true); };
+                tx.onerror = () => { db.close(); reject(tx.error); };
+            }));
+        }
+        function idbLoadLogs() {
+            return idbOpen().then(db => new Promise((resolve, reject) => {
+                const r = db.transaction('kv').objectStore('kv').get('logs');
+                r.onsuccess = () => { db.close(); try { resolve(JSON.parse(r.result || '[]')); } catch (e) { resolve([]); } };
+                r.onerror = () => { db.close(); reject(r.error); };
+            }));
+        }
+
+        function loadLogs() {
+            let fromLs = [];
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LOGS);
+                if (raw) fromLs = JSON.parse(raw);
+            } catch (e) { console.warn('体調ログの読み込みに失敗しました:', e); }
+            state.logs = normalizeLogs([].concat(fromLs, logsFromCookie()));
+            // 端末にデータを消されにくくするお願い（対応ブラウザのみ）
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* 無視 */ }
+            // IndexedDB 側の分を後から合算
+            idbLoadLogs().then(arr => {
+                const before = state.logs.length;
+                state.logs = normalizeLogs(state.logs.concat(arr));
+                if (state.logs.length !== before) {
+                    saveLogs(true);
+                    fillLogMetrics();
+                    renderLogList();
+                    renderHistoryChart();
+                }
+            }).catch(() => { /* IndexedDBが使えない環境 */ });
+        }
+
+        function saveLogs(silent) {
+            let ok = false;
+            try { localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs)); ok = true; } catch (e) { console.warn('localStorageに保存できません:', e); }
+            try {
+                document.cookie = `${LOG_COOKIE_KEY}=${encodeURIComponent(logsToCookie(state.logs))}; max-age=31536000; path=/; SameSite=Lax`;
+                if (document.cookie.indexOf(LOG_COOKIE_KEY + '=') !== -1) ok = true;
+            } catch (e) { /* 無視 */ }
+            idbSaveLogs(state.logs).catch(() => { /* 無視 */ });
+            if (!ok && !silent) showToast('この環境では記録を保存できませんでした（プライベートモードやアプリ内ブラウザの可能性があります）。「書き出し」でバックアップしてください。', 'error');
+            return ok;
+        }
+
+        // 記録した時点の気圧変化（1・3・6・24時間前との差）を履歴データから計算
+        function pressureChangesAt(ts) {
+            const h = state.history;
+            const idx = logIndexInHistory(ts);
+            if (idx < 0 || !h[idx]) return null;
+            const p0 = h[idx].pressure;
+            const d = n => (idx - n >= 0 && h[idx - n]) ? Number((p0 - h[idx - n].pressure).toFixed(1)) : null;
+            return { p: p0, d1: d(1), d3: d(3), d6: d(6), d24: d(24) };
+        }
+        function fillLogMetrics() {
+            let changed = false;
+            state.logs.forEach(l => {
+                if (!l.m || l.m.d24 === null) {
+                    const m = pressureChangesAt(l.ts);
+                    if (m) { l.m = m; changed = true; }
+                }
+            });
+            if (changed) saveLogs(true);
+        }
+
+        function exportLogs() {
+            const blob = new Blob([JSON.stringify({ app: 'KIAZ', version: 1, exportedAt: new Date().toISOString(), logs: state.logs }, null, 1)], { type: 'application/json' });
+            const a = document.createElement('a');
+            const d = new Date();
+            a.href = URL.createObjectURL(blob);
+            a.download = `kiaz-health-log-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+        function importLogsFromFile(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const obj = JSON.parse(String(reader.result));
+                    const arr = Array.isArray(obj) ? obj : obj.logs;
+                    const before = state.logs.length;
+                    state.logs = normalizeLogs(state.logs.concat(arr));
+                    const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
+                    state.logs = state.logs.filter(l => l.ts >= cutoff);
+                    saveLogs(); fillLogMetrics(); renderLogList(); renderHistoryChart();
+                    showToast(`記録を読み込みました（${state.logs.length - before}件を追加）。`, 'info');
+                } catch (e) {
+                    showToast('ファイルを読み込めませんでした。KIAZで書き出したファイルを選んでください。', 'error');
+                }
+            };
+            reader.readAsText(file);
         }
 
         function renderLogButtons() {
@@ -1975,7 +2093,10 @@
             const offsetH = Number(els.logWhenSelect.value) || 0;
             const ts = Math.floor((Date.now() - offsetH * 3600 * 1000) / 60000) * 60000;
 
-            state.logs.push({ ts, type });
+            const entry = { ts, type };
+            const m0 = pressureChangesAt(ts);
+            if (m0) entry.m = m0;
+            state.logs.push(entry);
             state.logs.sort((a, b) => a.ts - b.ts);
             // 保存容量を抑えるため、直近90日分のみ保持
             const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
@@ -2008,16 +2129,32 @@
             }
             els.clearLogsBtn.classList.remove('hidden');
 
+            const chip = (label, v) => {
+                if (v === null || v === undefined) return '';
+                const sign = v > 0 ? '+' : (v < 0 ? '−' : '±');
+                const abs = Math.abs(v).toFixed(1);
+                const cls = v <= -3 ? 'bg-rose-500/20 text-rose-400' : (v <= -1 ? 'bg-indigo-950/70 text-indigo-300' : 'bg-slate-800 text-slate-400');
+                return `<span class="inline-flex items-baseline gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${cls}"><span class="font-medium opacity-80">${label}</span>${sign}${abs}</span>`;
+            };
             els.logList.innerHTML = recent.map(l => {
                 const t = LOG_TYPES[l.type];
+                const m = l.m;
+                const metrics = m
+                    ? `<div class="flex flex-wrap items-center gap-1 sm:ml-auto sm:justify-end" title="記録した時点の気圧（${m.p} hPa）と、その◯時間前との差">
+                           <span class="text-[10px] text-slate-500 mr-0.5">${m.p}hPa</span>${chip('1h', m.d1)}${chip('3h', m.d3)}${chip('6h', m.d6)}${chip('24h', m.d24)}
+                       </div>`
+                    : `<div class="text-[10px] text-slate-500 sm:ml-auto">${state.history.length ? '気圧変化: 7日より前の記録は表示できません' : '気圧変化: 読み込み中…'}</div>`;
                 return `
-                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-2">
-                        <div class="flex items-center gap-2 text-xs">
-                            <span class="text-base leading-none">${t.icon}</span>
-                            <span class="font-bold text-slate-100">${t.label}</span>
-                            <span class="text-slate-400">${formatLogDateTime(new Date(l.ts))}</span>
+                    <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-base leading-none">${t.icon}</span>
+                                <span class="font-bold text-slate-100">${t.label}</span>
+                                <span class="text-slate-400">${formatLogDateTime(new Date(l.ts))}</span>
+                            </div>
+                            <button type="button" data-del-ts="${l.ts}" data-del-type="${l.type}" class="del-log-btn text-[11px] text-slate-500 hover:text-rose-300 px-1.5 py-0.5 transition">削除</button>
                         </div>
-                        <button type="button" data-del-ts="${l.ts}" data-del-type="${l.type}" class="del-log-btn text-[11px] text-slate-500 hover:text-rose-300 px-1.5 py-0.5 transition">削除</button>
+                        <div class="mt-1 sm:mt-0 sm:flex sm:items-center">${metrics}</div>
                     </div>
                 `;
             }).join('');
@@ -2053,6 +2190,8 @@
                 }
                 state.history = items;
                 state.historyError = '';
+                fillLogMetrics();
+                renderLogList();
                 els.historyStatus.textContent = `${formatDateWithWeekday(items[0].time)} 〜 現在`;
             } catch (err) {
                 console.warn('気圧履歴の取得に失敗しました:', err);
@@ -2374,6 +2513,13 @@
 
         els.closeToastBtn.addEventListener('click', () => {
             els.statusToast.classList.add('hidden');
+        });
+
+        document.getElementById('exportLogsBtn').addEventListener('click', exportLogs);
+        document.getElementById('importLogsBtn').addEventListener('click', () => document.getElementById('importLogsInput').click());
+        document.getElementById('importLogsInput').addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) importLogsFromFile(e.target.files[0]);
+            e.target.value = '';
         });
 
         els.clearLogsBtn.addEventListener('click', () => {
