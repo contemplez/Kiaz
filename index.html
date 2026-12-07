@@ -31,7 +31,7 @@
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -54,10 +54,10 @@
                             200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
                             600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
-                        emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
-                        amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
-                        orange: { 300: '#9a3412', 400: '#c2410c', 950: '#fdba74' },
-                        rose: { 200: '#9f1239', 300: '#be123c', 400: '#e11d48', 950: '#fda4af' }
+                        emerald: { 300: '#0c5a7d', 400: '#0a76a3', 500: '#38a3d1', 950: '#bfe3f5', 100: '#e6f4fb', 900: '#0c4a68' },
+                        amber: { 300: '#5b3d9c', 400: '#8b7cf0', 500: '#8b7cf0', 950: '#d9cffb', 100: '#efe9fd', 900: '#3f2a7a' },
+                        orange: { 300: '#6b21a8', 400: '#8e3fc8', 500: '#a24fd8', 950: '#c79af0', 100: '#f3e6fb', 900: '#4a1670' },
+                        rose: { 200: '#9d174d', 300: '#be185d', 400: '#d6338a', 500: '#e0408f', 950: '#f9b8d8', 100: '#fde4f1', 900: '#6b1042' }
                     }
                 }
             }
@@ -70,12 +70,12 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
-        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #c9a0e2; -webkit-text-stroke: 4px #4a2a52; paint-order: stroke fill; text-shadow: 2px 2px 0 #4a2a52, 3px 3px 0 #4a2a52; letter-spacing: .04em; }
+        .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
         @keyframes dangerPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
-            50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(224, 64, 143, 0.35); }
+            50% { box-shadow: 0 0 24px 4px rgba(224, 64, 143, 0.55); }
         }
         .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
         @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -127,7 +127,7 @@
         <div class="w-full sm:max-w-lg bg-slate-900 border border-slate-700/90 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
             <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-extrabold text-slate-100">地点を選択・検索</h2>
+                    <h2 class="font-display text-lg text-[#7d49ad]">地点を選択・検索</h2>
                     <p class="text-[11px] text-slate-400 mt-0.5">番地・町丁目・駅名・市区町村名で検索できます</p>
                 </div>
                 <button id="closeLocationModalBtn" type="button" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" aria-label="閉じる">
@@ -215,7 +215,7 @@
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-0.5">
                                 72時間先までの気圧推移をスキャン中
                             </div>
-                            <h2 id="heroTitle" class="text-lg sm:text-2xl font-black text-slate-100 leading-tight tracking-tight">
+                            <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
                                 しばらくお待ちください
                             </h2>
                         </div>
@@ -273,7 +273,7 @@
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-100">72時間（3日間）の気圧変化グラフ</h3>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間（3日間）の気圧変化グラフ</h3>
                     <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
                 </div>
 
@@ -310,7 +310,7 @@
             <div class="flex items-start gap-3">
                 <span class="text-2xl leading-none mt-0.5">🗺️</span>
                 <div class="min-w-0">
-                    <h2 class="text-sm sm:text-base font-black text-slate-100">天気図と警報を確認</h2>
+                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
                     <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
                 </div>
             </div>
@@ -342,7 +342,7 @@
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2">
                         <span>体調注意度レベルの判定基準</span>
                         <span id="activeSensitivityLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">標準モード</span>
                     </h3>
@@ -360,7 +360,7 @@
                 <div id="guideCard4" class="rounded-xl border border-rose-500/45 bg-rose-950/30 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-rose-400">Lv.4 要警戒</span>
-                        <span class="text-sm">🔴</span>
+                        <span class="text-sm">💗</span>
                     </div>
                     <div id="guideText4" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
                 </div>
@@ -368,7 +368,7 @@
                 <div id="guideCard3" class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-orange-400">Lv.3 警戒</span>
-                        <span class="text-sm">🟠</span>
+                        <span class="text-sm">🟪</span>
                     </div>
                     <div id="guideText3" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
                 </div>
@@ -376,7 +376,7 @@
                 <div id="guideCard2" class="rounded-xl border border-amber-400/35 bg-amber-950/20 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-amber-300">Lv.2 注意</span>
-                        <span class="text-sm">🟡</span>
+                        <span class="text-sm">🟣</span>
                     </div>
                     <div id="guideText2" class="text-[11px] text-slate-300 leading-relaxed font-medium">--</div>
                 </div>
@@ -384,7 +384,7 @@
                 <div id="guideCard1" class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 transition-all">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-black text-emerald-400">Lv.1 安定</span>
-                        <span class="text-sm">🟢</span>
+                        <span class="text-sm">🔵</span>
                     </div>
                     <div id="guideText1" class="text-[11px] text-slate-300 leading-relaxed font-medium">
                         低下幅が基準未満<br><span class="text-slate-400">気圧変化は穏やか</span>
@@ -398,7 +398,7 @@
             <div class="flex items-center gap-3">
                 <span class="text-3xl leading-none">🛁</span>
                 <div class="min-w-0 flex-1">
-                    <div class="text-sm sm:text-base font-black text-slate-100">気圧が下がる日の、自律神経ケア</div>
+                    <div class="font-display text-lg sm:text-xl text-[#7d49ad]">気圧が下がる日の、自律神経ケア</div>
                     <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5">ストレッチ・入浴・睡眠など、今日からできるセルフケアのヒント</div>
                 </div>
                 <span class="text-indigo-300 font-black">›</span>
@@ -408,17 +408,17 @@
         <!-- 1.5 3日間の体調注意度マップ -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
-                <h3 class="text-sm sm:text-base font-bold text-slate-100">🗓️ 3日間の体調注意度マップ</h3>
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 3日間の体調注意度マップ</h3>
                 <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
             </div>
             <div id="dayMapContainer" class="space-y-3">
                 <div class="text-center py-4 text-sm text-slate-500">データを読み込み中...</div>
             </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[10px] text-slate-500">
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fb7185"></i>Lv.4 要警戒</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fdba74"></i>Lv.3 警戒</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#fde68a"></i>Lv.2 注意</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f58fc0"></i>Lv.4 要警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#c79af0"></i>Lv.3 警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#bfe3f5"></i>Lv.1 安定</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>データなし</span>
             </div>
         </section>
@@ -427,7 +427,7 @@
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex items-center justify-between mb-3">
                 <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-100">3日先の注意タイムライン</h3>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">3日先の注意タイムライン</h3>
                     <p class="text-[11px] text-slate-400">72時間以内に見込まれる Lv.2（注意）以上の気圧低下区間</p>
                 </div>
                 <span id="alertCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
@@ -441,7 +441,7 @@
         <!-- 5. 体調ログ -->
         <section id="logSection" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
             <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-100">体調ログ</h3>
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">体調ログ</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">ワンタップで記録すると、過去7日間の気圧グラフに重ねて振り返れます。記録はこの端末のブラウザ内にのみ保存されます。</p>
             </div>
 
@@ -493,26 +493,26 @@
 
         <!-- このサイトについて（検索エンジンにも伝わる説明文） -->
         <section id="about" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-bold text-slate-100">KIAZ（気圧チェッカー）について</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">KIAZ（気圧チェッカー）について</h2>
             <p class="text-xs text-slate-300 leading-relaxed">
                 気圧の変化で、頭が重い、だるい、肩や首がこる、と感じる方は少なくありません。
                 このサイトは、これから72時間（3日間）の気圧・気温・天気をグラフで確認し、「いつ気をつけたいか」の目安をひと目で分かるようにするためのツールです。
             </p>
             <div class="space-y-2.5">
                 <div>
-                    <h3 class="text-xs font-bold text-slate-100">体調注意度（Lv.1〜Lv.4）とは？</h3>
+                    <h3 class="font-display text-sm text-[#7d49ad]">体調注意度（Lv.1〜Lv.4）とは？</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">気圧が1時間・3時間・6時間のあいだにどれだけ下がるかを基準に、4段階で表示します。感度（敏感・標準・鈍感）を切り替えて、ご自身の感じ方に合わせられます。</p>
                 </div>
                 <div>
-                    <h3 class="text-xs font-bold text-slate-100">体調ログでできること</h3>
+                    <h3 class="font-display text-sm text-[#7d49ad]">体調ログでできること</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">頭痛・だるさ・めまいなどをワンタップで記録し、過去7日間の気圧グラフに重ねて振り返れます。記録はお使いの端末の中にだけ保存され、サーバーには送りません。</p>
                 </div>
                 <div>
-                    <h3 class="text-xs font-bold text-slate-100">地点の選び方</h3>
+                    <h3 class="font-display text-sm text-[#7d49ad]">地点の選び方</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">47都道府県の一覧、住所・駅名の検索、現在地（GPS）から選べます。気象データは数km四方の単位で提供されるため、同じ市区町村内での違いは小さくなります。</p>
                 </div>
                 <div>
-                    <h3 class="text-xs font-bold text-slate-100">ご利用にあたって</h3>
+                    <h3 class="font-display text-sm text-[#7d49ad]">ご利用にあたって</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">表示はOpen-Meteoの気象データをもとにした体調管理の目安で、医療行為や診断を目的としたものではありません。体調がすぐれないときは、かかりつけ医にご相談ください。</p>
                 </div>
             </div>
@@ -590,13 +590,13 @@
                 level: 1,
                 shortName: 'Lv.1 安定',
                 fullName: 'Lv.1 安定',
-                icon: '🟢',
+                icon: '🔵',
                 title: '72時間先まで大きな気圧低下は見込まれていません',
                 action: '気圧変化は穏やかです。普段通りにお過ごしください。',
-                heroBorder: 'border-emerald-500/40 bg-[#eaf7ef]',
+                heroBorder: 'border-emerald-500/40 bg-[#e6f4fb]',
                 badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
                 dropColor: 'text-emerald-400',
-                lineColor: '#10b981',
+                lineColor: '#38a3d1',
                 fillColor: 'rgba(16, 185, 129, 0.0)',
                 cardClass: 'border-emerald-500/30 bg-emerald-950/20'
             },
@@ -604,42 +604,42 @@
                 level: 2,
                 shortName: 'Lv.2 注意',
                 fullName: 'Lv.2 注意・やや低下',
-                icon: '🟡',
+                icon: '🟣',
                 title: 'やや気圧が下がる時間帯があります',
                 action: 'こまめな水分補給や軽いストレッチで、体調を整えておきましょう。',
-                heroBorder: 'border-amber-400/50 bg-[#fff6dc]',
+                heroBorder: 'border-amber-400/50 bg-[#efe9fd]',
                 badgeClass: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
                 dropColor: 'text-amber-300',
-                lineColor: '#f59e0b',
-                fillColor: 'rgba(245, 158, 11, 0.16)',
+                lineColor: '#8b7cf0',
+                fillColor: 'rgba(139, 124, 240, 0.16)',
                 cardClass: 'border-amber-400/35 bg-amber-950/20'
             },
             3: {
                 level: 3,
                 shortName: 'Lv.3 警戒',
                 fullName: 'Lv.3 警戒・大きめの低下',
-                icon: '🟠',
+                icon: '🟪',
                 title: '気圧が大きく下がる見込みの時間帯があります',
                 action: '早めの休息と、無理をしないスケジュール調整を心がけましょう。',
-                heroBorder: 'border-orange-500/60 bg-[#ffeedd]',
+                heroBorder: 'border-orange-500/60 bg-[#f3e6fb]',
                 badgeClass: 'bg-orange-500/25 text-orange-300 border-orange-500/50',
                 dropColor: 'text-orange-400',
-                lineColor: '#f97316',
-                fillColor: 'rgba(249, 115, 22, 0.24)',
+                lineColor: '#a24fd8',
+                fillColor: 'rgba(162, 79, 216, 0.24)',
                 cardClass: 'border-orange-500/40 bg-orange-950/25'
             },
             4: {
                 level: 4,
                 shortName: 'Lv.4 要警戒',
                 fullName: 'Lv.4 要警戒・急な大幅低下',
-                icon: '🔴',
+                icon: '💗',
                 title: '非常に大きな気圧低下の見込みがあります',
                 action: '体調に変化を感じやすい時期です。十分な睡眠とセルフケアを心がけ、予定に余裕を持たせましょう。つらい時はかかりつけ医にご相談ください。',
-                heroBorder: 'border-rose-500/80 bg-[#ffe4e8] animate-danger-glow',
+                heroBorder: 'border-rose-500/80 bg-[#fde4f1] animate-danger-glow',
                 badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-500/60',
                 dropColor: 'text-rose-400',
-                lineColor: '#e11d48',
-                fillColor: 'rgba(244, 63, 94, 0.30)',
+                lineColor: '#e0408f',
+                fillColor: 'rgba(224, 64, 143, 0.30)',
                 cardClass: 'border-rose-500/45 bg-rose-950/30'
             }
         };
@@ -1150,7 +1150,7 @@
             if (type === 'error') {
                 els.statusToast.className += 'bg-rose-100 border-[#fda4af] text-rose-900';
             } else if (type === 'demo') {
-                els.statusToast.className += 'bg-amber-100 border-[#fcd34d] text-amber-900';
+                els.statusToast.className += 'bg-[#efe9fd] border-[#8b7cf0] text-[#3f2a7a]';
             } else {
                 els.statusToast.className += 'bg-slate-900 border-slate-700 text-slate-200';
             }
@@ -1471,7 +1471,7 @@
         }
 
         // 1時間ごとの注意度をカラーストリップで見せる「3日間マップ」
-        const CELL_COLORS = { 1: '#b8ecd0', 2: '#fde68a', 3: '#fdba74', 4: '#fb7185' };
+        const CELL_COLORS = { 1: '#bfe3f5', 2: '#d9cffb', 3: '#c79af0', 4: '#f58fc0' };
         const EMPTY_CELL_BG = '#e9e0f3';
 
         function renderDayMap(data) {
@@ -1543,7 +1543,7 @@
             if (events.length === 0) {
                 els.timelineContainer.innerHTML = `
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 text-center text-xs sm:text-sm text-slate-400">
-                        🟢 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
+                        🔵 今後72時間以内に Lv.2（注意）以上の気圧低下は見込まれていません。
                     </div>
                 `;
                 return;
@@ -1559,7 +1559,7 @@
                                     <span>${meta.icon}</span>
                                     <span>${meta.shortName}</span>
                                 </span>
-                                <span class="text-sm sm:text-base font-extrabold text-slate-100">
+                                <span class="font-display text-lg sm:text-xl text-[#7d49ad]">
                                     ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
                                 </span>
                             </div>
@@ -1795,10 +1795,10 @@
                         legend: { display: false },
                         tooltip: {
                             enabled: true,
-                            backgroundColor: 'rgba(63, 37, 84, 0.95)',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(155, 127, 184, 0.6)',
+                            backgroundColor: 'rgba(255, 255, 255, 0.55)',
+                            titleColor: '#3f2554',
+                            bodyColor: '#3f2554',
+                            borderColor: 'rgba(149, 96, 192, 0.7)',
                             borderWidth: 1,
                             padding: 11,
                             displayColors: false,
@@ -2163,10 +2163,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(63, 37, 84, 0.95)',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(155, 127, 184, 0.6)',
+                            backgroundColor: 'rgba(255, 255, 255, 0.55)',
+                            titleColor: '#3f2554',
+                            bodyColor: '#3f2554',
+                            borderColor: 'rgba(149, 96, 192, 0.7)',
                             borderWidth: 1,
                             padding: 10,
                             displayColors: false,

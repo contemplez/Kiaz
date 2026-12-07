@@ -28,7 +28,7 @@
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -51,10 +51,10 @@
                             200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
                             600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
-                        emerald: { 300: '#065f46', 400: '#047857', 950: '#6ee7b7' },
-                        amber: { 300: '#b45309', 400: '#f59e0b', 950: '#fcd34d' },
-                        orange: { 300: '#9a3412', 400: '#c2410c', 950: '#fdba74' },
-                        rose: { 200: '#9f1239', 300: '#be123c', 400: '#e11d48', 950: '#fda4af' }
+                        emerald: { 300: '#0c5a7d', 400: '#0a76a3', 500: '#38a3d1', 950: '#bfe3f5', 100: '#e6f4fb', 900: '#0c4a68' },
+                        amber: { 300: '#5b3d9c', 400: '#8b7cf0', 500: '#8b7cf0', 950: '#d9cffb', 100: '#efe9fd', 900: '#3f2a7a' },
+                        orange: { 300: '#6b21a8', 400: '#8e3fc8', 500: '#a24fd8', 950: '#c79af0', 100: '#f3e6fb', 900: '#4a1670' },
+                        rose: { 200: '#9d174d', 300: '#be185d', 400: '#d6338a', 500: '#e0408f', 950: '#f9b8d8', 100: '#fde4f1', 900: '#6b1042' }
                     }
                 }
             }
@@ -67,12 +67,12 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(149, 96, 192, 0.8); }
         * { -webkit-tap-highlight-color: transparent; }
         /* スローアップ風ロゴ: ぷっくり太字＋太い縁取り＋ベタ影（グラデーションなし） */
-        .font-logo { font-family: 'Titan One', 'Mochiy Pop One', sans-serif; color: #c9a0e2; -webkit-text-stroke: 4px #4a2a52; paint-order: stroke fill; text-shadow: 2px 2px 0 #4a2a52, 3px 3px 0 #4a2a52; letter-spacing: .04em; }
+        .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
         @keyframes dangerPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
-            50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.55); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(224, 64, 143, 0.35); }
+            50% { box-shadow: 0 0 24px 4px rgba(224, 64, 143, 0.55); }
         }
         .animate-danger-glow { animation: dangerPulse 2.4s infinite ease-in-out; }
         @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -106,7 +106,7 @@
         </div>
 
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🌅</span>朝：からだのスイッチを入れる</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🌅</span>朝：からだのスイッチを入れる</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きる時間をできるだけ毎日そろえます（休日も±1時間くらいに）。</span></li>
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きたらカーテンを開けて、朝の光を浴びます。</span></li>
@@ -115,7 +115,7 @@
             </ul>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🧘</span>ストレッチ・深呼吸（合計5分）</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🧘</span>ストレッチ・深呼吸（合計5分）</h2>
             <ol class="space-y-2 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">1</span><span><b>深呼吸</b>：4秒かけて鼻から吸い、6〜8秒かけて口からゆっくり吐きます。5回くり返します。</span></li>
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">2</span><span><b>肩まわし</b>：両肩を前から後ろへ、大きく10回まわします。</span></li>
@@ -130,7 +130,7 @@
             </div>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>38〜40℃くらいのぬるめのお湯に、10〜15分ほどつかります。</span></li>
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>熱すぎるお湯や長風呂は、かえって疲れるので避けます。</span></li>
@@ -140,7 +140,7 @@
             </ul>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">😴</span>睡眠：就寝前は、静かに</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">😴</span>睡眠：就寝前は、静かに</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>寝る前の1時間は、スマホやパソコンの画面を控えめにします。</span></li>
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>午後のカフェインと、寝る前のお酒は控えめにします。</span></li>
@@ -149,7 +149,7 @@
             </ul>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">🥗</span>食事・水分：こまめに、バランスよく</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🥗</span>食事・水分：こまめに、バランスよく</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>水分をこまめにとります。のどが渇く前に少しずつ飲みます。</span></li>
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>食事を抜かず、主食・主菜・副菜をそろえます。</span></li>
@@ -157,7 +157,7 @@
             </ul>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-2"><span class="text-xl leading-none">📅</span>予定の立て方：余裕をもたせる</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">📅</span>予定の立て方：余裕をもたせる</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>気圧の変化が大きい日は、予定を詰めこみすぎず、休める時間を入れておきます。</span></li>
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>大事な用事は、体調注意度が低い日にずらせるか、前日までに考えます。</span></li>
@@ -165,28 +165,28 @@
             </ul>
         </section>
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-            <h2 class="text-sm sm:text-base font-black text-slate-100">🎯 レベル別・過ごし方の目安</h2>
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">🎯 レベル別・過ごし方の目安</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="rounded-xl border border-rose-500/40 bg-rose-950/25 p-3">
-                    <div class="text-xs font-black text-rose-400 mb-0.5">🔴 Lv.4 要警戒</div>
+                    <div class="text-xs font-black text-rose-400 mb-0.5">💗 Lv.4 要警戒</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">予定に余裕を。睡眠を最優先に、ぬるめの入浴と深呼吸で早めに休みます。</div>
                 </div>
                 <div class="rounded-xl border border-orange-500/40 bg-orange-950/25 p-3">
-                    <div class="text-xs font-black text-orange-400 mb-0.5">🟠 Lv.3 警戒</div>
+                    <div class="text-xs font-black text-orange-400 mb-0.5">🟪 Lv.3 警戒</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">早めの休息と、無理をしないスケジュールを。軽いストレッチをはさみます。</div>
                 </div>
                 <div class="rounded-xl border border-amber-500/40 bg-amber-950/25 p-3">
-                    <div class="text-xs font-black text-amber-400 mb-0.5">🟡 Lv.2 注意</div>
+                    <div class="text-xs font-black text-amber-400 mb-0.5">🟣 Lv.2 注意</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">こまめな水分補給と、肩・首のストレッチで体調を整えておきます。</div>
                 </div>
                 <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-3">
-                    <div class="text-xs font-black text-emerald-400 mb-0.5">🟢 Lv.1 安定</div>
+                    <div class="text-xs font-black text-emerald-400 mb-0.5">🔵 Lv.1 安定</div>
                     <div class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">普段どおりにお過ごしください。生活リズムを保つ日にします。</div>
                 </div>
             </div>
         </section>
         <section class="rounded-2xl border-2 border-rose-500/50 bg-rose-950/25 p-4 sm:p-5 shadow-lg space-y-2">
-            <h2 class="text-sm sm:text-base font-black text-rose-300">⚠️ こんなときは、すぐ医療機関へ</h2>
+            <h2 class="font-display text-lg sm:text-xl text-rose-300">⚠️ こんなときは、すぐ医療機関へ</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>これまでにない、突然の激しい頭痛がある</span></li>
                 <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>ろれつが回らない、顔や手足にしびれ・力が入らない感じがある</span></li>
