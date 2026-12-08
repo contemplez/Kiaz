@@ -118,13 +118,12 @@
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                <img src="assets/icon-192.png" alt="KIAZ" width="48" height="48" class="w-12 h-12 shrink-0 rounded-full">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-11 sm:h-14 w-auto shrink-0"> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#b9a0d6] text-white font-sans">72h</span>
+                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-11 sm:h-14 w-auto shrink-0">
                         <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#efe6fa] text-[#6b3fa0] border border-[#cdb6e6]">β版</span>
                     </h1>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・72時間の気圧と体調の目安</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・気圧と体調の目安</p>
                 </div>
             </div>
 
@@ -760,7 +759,7 @@
                 icon: '🟢',
                 title: '72時間先まで大きな気圧低下は見込まれていません',
                 action: '気圧変化は穏やかです。普段通りにお過ごしください。',
-                heroBorder: 'border-emerald-500/40 bg-[#eaf7ef]',
+                heroBorder: 'border-[#2fb36d] bg-[#f1fbf5]',
                 badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
                 dropColor: 'text-emerald-400',
                 lineColor: '#10b981',
@@ -774,7 +773,7 @@
                 icon: '🔵',
                 title: 'やや気圧が下がる時間帯があります',
                 action: 'こまめな水分補給や軽いストレッチで、体調を整えておきましょう。',
-                heroBorder: 'border-amber-400/50 bg-[#efe9fd]',
+                heroBorder: 'border-[#3f8fe0] bg-[#eff7ff]',
                 badgeClass: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
                 dropColor: 'text-amber-300',
                 lineColor: '#8b7cf0',
@@ -788,7 +787,7 @@
                 icon: '🟣',
                 title: '気圧が大きく下がる見込みの時間帯があります',
                 action: '早めの休息と、無理をしないスケジュール調整を心がけましょう。',
-                heroBorder: 'border-orange-500/60 bg-[#f3e6fb]',
+                heroBorder: 'border-[#8a4fd0] bg-[#ffffff]',
                 badgeClass: 'bg-orange-500/25 text-orange-300 border-orange-500/50',
                 dropColor: 'text-orange-400',
                 lineColor: '#a24fd8',
@@ -802,7 +801,7 @@
                 icon: '💗',
                 title: '非常に大きな気圧低下の見込みがあります',
                 action: '体調に変化を感じやすい時期です。十分な睡眠とセルフケアを心がけ、予定に余裕を持たせましょう。つらい時はかかりつけ医にご相談ください。',
-                heroBorder: 'border-rose-500/80 bg-[#fde4f1] animate-danger-glow',
+                heroBorder: 'border-[#e0408f] bg-[#fff1f7] animate-danger-glow',
                 badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-500/60',
                 dropColor: 'text-rose-400',
                 lineColor: '#e0408f',
@@ -1748,15 +1747,19 @@
             let highestLevel = 1;
             let primaryEvent = null;
 
-            if (events.length > 0) {
-                primaryEvent = events.reduce((worst, curr) => compareEvents(curr, worst) < 0 ? curr : worst);
+            // トップは「これから24時間」に注目（それより先の変化は下の一覧・グラフで確認）
+            const t24 = Date.now() + 24 * 3600 * 1000;
+            const ev24 = events.filter(e => e.startTime.getTime() <= t24);
+            const laterEvents = events.filter(e => e.startTime.getTime() > t24);
+            if (ev24.length > 0) {
+                primaryEvent = ev24.reduce((worst, curr) => compareEvents(curr, worst) < 0 ? curr : worst);
                 highestLevel = primaryEvent.maxLevel;
             }
 
             const meta = LEVEL_META[highestLevel];
             els.heroMascot.innerHTML = renderMascot(highestLevel);
 
-            els.heroCard.className = `rounded-2xl border-2 p-5 sm:p-6 shadow-xl transition-all duration-300 ${meta.heroBorder}`;
+            els.heroCard.className = `rounded-2xl border-4 p-4 sm:p-6 shadow-xl transition-all duration-300 ${meta.heroBorder}`;
             els.heroLevelBadge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide border ${meta.badgeClass}`;
             els.heroLevelIcon.textContent = meta.icon;
             const isRise = !!(primaryEvent && primaryEvent.kind === 'up');
@@ -1774,18 +1777,20 @@
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
                 els.heroMaxHourly.textContent = `最大1時間変化: ${primaryEvent.maxDrop1h > 0 ? '+' : ''}${primaryEvent.maxDrop1h.toFixed(1)} hPa/h`;
             } else {
-                const minP = Math.min(...data.map(d => d.pressure));
-                const maxP = Math.max(...data.map(d => d.pressure));
-                const min1h = data.reduce((m, d) => Math.abs(d.diff1h) > Math.abs(m) ? d.diff1h : m, 0);
+                const d24 = data.filter(d => d.time.getTime() <= t24);
+                const minP = Math.min(...d24.map(d => d.pressure));
+                const maxP = Math.max(...d24.map(d => d.pressure));
+                const min1h = d24.reduce((m, d) => Math.abs(d.diff1h) > Math.abs(m) ? d.diff1h : m, 0);
 
-                els.heroTimeWindow.textContent = '対象期間: これから72時間（今から3日後の同じ時刻まで）';
-                els.heroTitle.textContent = meta.title;
+                const lat = laterEvents.length ? laterEvents.reduce((w, c) => compareEvents(c, w) < 0 ? c : w) : null;
+                els.heroTimeWindow.innerHTML = '対象期間: これから24時間' + (lat ? `<span class="block mt-1 text-[11px] font-bold text-slate-400">この先の72時間では、${formatShortDateTime(lat.startTime)}ごろから Lv.${lat.maxLevel} の変化があります（下のグラフ・一覧で確認）</span>` : '');
+                els.heroTitle.textContent = 'この24時間は、大きな気圧変化は見込まれていません';
                 els.heroActionText.textContent = meta.action;
 
-                document.getElementById('heroMaxDropLabel').textContent = '72h 最大の1時間変化';
+                document.getElementById('heroMaxDropLabel').textContent = '24h 最大の1時間変化';
                 els.heroMaxDrop.textContent = min1h === 0 ? '0.0' : ((min1h > 0 ? '+' : '') + min1h.toFixed(1));
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
-                els.heroMaxHourly.textContent = `72時間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
+                els.heroMaxHourly.textContent = `24時間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
             }
         }
 
