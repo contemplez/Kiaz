@@ -1823,7 +1823,8 @@
                 const d = new Date(base.getTime() + i * 86400000);
                 const m = moonAgeAt(d.getTime());
                 const idx = moonPhaseIndex(m.frac);
-                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${MOON_ICONS[idx]}</div><div class="text-[9px] text-slate-500">月齢${m.age.toFixed(0)}</div></div>`;
+                const ic = (idx === 1 && m.age >= 3.5) ? '🌙' : MOON_ICONS[idx];
+                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${ic}</div><div class="text-[9px] text-slate-500">月齢${m.age.toFixed(0)}</div></div>`;
             }
             box.innerHTML = html;
             const f = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate(); };
@@ -1863,6 +1864,10 @@
             if (pts.length <= 3 ? rainHrs >= 1 : (rainHrs >= 2 || sum >= 1)) return 'rain';
             const cnt = {};
             pts.forEach(p => { const c = wxCat(p); if (c !== 'rain') cnt[c] = (cnt[c] || 0) + 1; });
+            const n = pts.length, dull = (cnt.cloud || 0), mix = dull + (cnt.partly || 0);
+            // 晴れが多くても、曇りが半分以上なら「曇り」、3分の1以上なら「晴れ時々曇り」にする
+            if (dull * 2 >= n) return 'cloud';
+            if (mix * 3 >= n && (cnt.clear || 0) > 0) return 'partly';
             const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
             return top || 'cloud';
         }
@@ -2732,10 +2737,10 @@
             const recent = state.logs.slice(-10).reverse();
             if (recent.length === 0) {
                 els.logList.innerHTML = `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-3 text-xs text-slate-500 text-center">まだ記録がありません。上のボタンをタップして記録してみましょう。</div>`;
-                els.clearLogsBtn.classList.add('hidden');
+                els.clearLogsBtn.disabled = true; els.clearLogsBtn.classList.add('opacity-40');
                 return;
             }
-            els.clearLogsBtn.classList.remove('hidden');
+            els.clearLogsBtn.disabled = false; els.clearLogsBtn.classList.remove('opacity-40');
 
             const chip = (label, v) => {
                 if (v === null || v === undefined) return '';
