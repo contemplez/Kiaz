@@ -49,8 +49,8 @@
                         },
                         // アクセント: ラベンダーパープル
                         indigo: {
-                            200: '#1f6b45', 300: '#2f8f5b', 400: '#3aa56a', 500: '#4dba7e',
-                            600: '#3aa56a', 700: '#2f8f5b', 950: '#b7e5c8'
+                            200: '#5f3a94', 300: '#7a4fb5', 400: '#9560c0', 500: '#a578d3',
+                            600: '#9560c0', 700: '#7d49ad', 950: '#cdb0ea'
                         },
                         emerald: { 300: '#065f46', 400: '#047857', 500: '#10b981', 950: '#6ee7b7', 100: '#dcf5e6', 900: '#064e3b' },
                         amber: { 300: '#5b3d9c', 400: '#8b7cf0', 500: '#8b7cf0', 950: '#d9cffb', 100: '#efe9fd', 900: '#3f2a7a' },
@@ -73,6 +73,12 @@
         details .close-label { display: none; }
         details[open] .close-label { display: inline; }
         details[open] .open-label { display: none; }
+        /* ---- 見た目の統一・仕上げ ---- */
+        body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23d9c6f0' fill-opacity='.55'%3E%3Cpath d='M30 22l2.2 5.8 5.8 2.2-5.8 2.2L30 38l-2.2-5.8L22 30l5.8-2.2z'/%3E%3Cpath d='M118 96l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z'/%3E%3Ccircle cx='96' cy='30' r='2'/%3E%3Ccircle cx='40' cy='120' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); }
+        main > section[class], main > details[class] { border-radius: 1.5rem; border-color: #e0d0f2; box-shadow: 0 3px 0 rgba(125, 73, 173, .10), 0 12px 28px -12px rgba(125, 73, 173, .28); }
+        main h2.font-display::before, main h3.font-display::before { content: ''; display: inline-block; width: 5px; height: 1.05em; border-radius: 3px; background: #e0408f; margin-right: .5em; vertical-align: -.14em; }
+        main h3.font-display, main h2.font-display { letter-spacing: .02em; }
+        header { box-shadow: 0 2px 0 rgba(125, 73, 173, .10); }
         .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }

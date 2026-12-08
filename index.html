@@ -79,6 +79,12 @@
         details .close-label { display: none; }
         details[open] .close-label { display: inline; }
         details[open] .open-label { display: none; }
+        /* ---- 見た目の統一・仕上げ ---- */
+        body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23d9c6f0' fill-opacity='.55'%3E%3Cpath d='M30 22l2.2 5.8 5.8 2.2-5.8 2.2L30 38l-2.2-5.8L22 30l5.8-2.2z'/%3E%3Cpath d='M118 96l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z'/%3E%3Ccircle cx='96' cy='30' r='2'/%3E%3Ccircle cx='40' cy='120' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); }
+        main > section[class], main > details[class] { border-radius: 1.5rem; border-color: #e0d0f2; box-shadow: 0 3px 0 rgba(125, 73, 173, .10), 0 12px 28px -12px rgba(125, 73, 173, .28); }
+        main h2.font-display::before, main h3.font-display::before { content: ''; display: inline-block; width: 5px; height: 1.05em; border-radius: 3px; background: #e0408f; margin-right: .5em; vertical-align: -.14em; }
+        main h3.font-display, main h2.font-display { letter-spacing: .02em; }
+        header { box-shadow: 0 2px 0 rgba(125, 73, 173, .10); }
         .font-logo { font-family: 'Fredoka', 'Titan One', 'Mochiy Pop One', sans-serif; font-weight: 700; color: #b48be0; -webkit-text-stroke: 3.5px #5a3380; paint-order: stroke fill; text-shadow: 0 3px 0 #5a3380; letter-spacing: .05em; }
         .font-display { font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif; letter-spacing: .02em; }
         main section { box-shadow: 0 10px 28px -12px rgba(143, 95, 191, 0.20) !important; }
@@ -266,7 +272,7 @@
 
                 <div class="flex md:flex-col items-stretch justify-between gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-4 md:min-w-[200px] shrink-0">
                     <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">72h 最大変化幅</div>
+                        <div id="heroMaxDropLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">この時間帯の変化幅</div>
                         <div class="flex items-baseline gap-1 mt-0.5">
                             <span id="heroMaxDrop" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
                             <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
@@ -452,7 +458,7 @@
             <div class="overflow-x-auto -mx-1 px-1 pb-1">
                 <div id="wxStrip" class="flex gap-1.5 min-w-max"></div>
             </div>
-            <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
+            <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは未明(0〜6時)・朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
         </section>
 
         <!-- 3.5 天気図・警報（グラフの下） -->
@@ -1628,8 +1634,11 @@
             if (!data.length) { els.weatherNotice.innerHTML = ''; return; }
             const next = data.slice(0, 25);
             const maxP = Math.max(...next.map(d => d.precip || 0));
+            // 上の表と同じ「3時間ごとの枠（0・3・6…時始まり）」で、今後24時間に始まる枠の合計の最大値
             let max3 = 0;
-            for (let i = 0; i < next.length; i++) max3 = Math.max(max3, next.slice(i, i + 3).reduce((a, d) => a + (d.precip || 0), 0));
+            data.forEach((d, i) => {
+                if (i <= 24 && d.time.getHours() % 3 === 0) max3 = Math.max(max3, data.slice(i, i + 3).reduce((a, x) => a + (x.precip || 0), 0));
+            });
             const thunder = next.some(d => d.weatherCode >= 95);
             const rainNow = (data[0].precip || 0) >= 1;
             let icon = '🌤️', label = '大きな雨の見込みは小さめです', cls = 'border-slate-800 bg-slate-950/70 text-slate-300';
@@ -1643,7 +1652,7 @@
             els.weatherNotice.innerHTML = `
                 <div class="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}">
                     <span class="font-black">${icon} 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
-                    <div class="text-[11px] opacity-80 mt-0.5">${now}3時間の合計では最大 ${max3.toFixed(1)} mm です（上の表は3時間ごとの合計）。気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">${now}上の表と同じ3時間ごとの枠では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
                 </div>`;
         }
 
@@ -1724,12 +1733,13 @@
             els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
-                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>${isRise ? '<span class="block mt-1 text-[11px] font-medium text-slate-400">※ 気圧が急に上がる変化も、低下と同じ基準で注意度に含めています（目安）。</span>' : ''}`;
+                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>${isRise ? '<span class="block mt-1 text-[11px] font-medium text-slate-400">※ 気圧が急に上がる変化も、低下と同じ基準で注意度に含めています（目安）。</span>' : ''}<span class="block mt-1 text-[10px] font-medium text-slate-500">※ 開始時刻は、気圧が動き始めた時点（最大2時間前）から数えます。レベルはこの時間帯の最大で、下のマスは1時間ごとの判定です。</span>`;
                 const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
                 els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
                 els.heroActionText.textContent = meta.action;
 
                 els.heroMaxDrop.textContent = (primaryEvent.totalDrop > 0 ? '+' : '') + primaryEvent.totalDrop.toFixed(1);
+                document.getElementById('heroMaxDropLabel').textContent = `この時間帯の${isRise ? '上昇' : '低下'}幅`;
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
                 els.heroMaxHourly.textContent = `最大1時間変化: ${primaryEvent.maxDrop1h > 0 ? '+' : ''}${primaryEvent.maxDrop1h.toFixed(1)} hPa/h`;
             } else {
@@ -1741,6 +1751,7 @@
                 els.heroTitle.textContent = meta.title;
                 els.heroActionText.textContent = meta.action;
 
+                document.getElementById('heroMaxDropLabel').textContent = '72h 最大の1時間変化';
                 els.heroMaxDrop.textContent = min1h === 0 ? '0.0' : ((min1h > 0 ? '+' : '') + min1h.toFixed(1));
                 els.heroMaxDrop.className = `text-3xl sm:text-4xl font-black tracking-tight ${meta.dropColor}`;
                 els.heroMaxHourly.textContent = `72時間の気圧レンジ: ${minP.toFixed(0)}〜${maxP.toFixed(0)} hPa`;
@@ -1767,31 +1778,56 @@
             if (age < 23.1) return 6;                 // 下弦
             return 7;
         }
+        function truePhaseMs(k) {
+            const full = Math.abs(k % 1) > 0.25;
+            const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+            const jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4;
+            const E = 1 - 0.002516 * T - 0.0000074 * T2;
+            const r = d => d * Math.PI / 180, sin = Math.sin;
+            const M = r(2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3);
+            const Mp = r(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4);
+            const F = r(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4);
+            const Om = r(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3);
+            const c = full ? [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209] : [-0.40720, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208];
+            const corr = c[0] * sin(Mp) + c[1] * E * sin(M) + c[2] * sin(2 * Mp) + c[3] * sin(2 * F) + c[4] * E * sin(Mp - M) + c[5] * E * sin(Mp + M) + c[6] * E * E * sin(2 * M)
+                - 0.00111 * sin(Mp - 2 * F) - 0.00057 * sin(Mp + 2 * F) + 0.00056 * E * sin(2 * Mp + M) - 0.00042 * sin(3 * Mp) + 0.00042 * E * sin(M + 2 * F)
+                + 0.00038 * E * sin(M - 2 * F) - 0.00024 * E * sin(2 * Mp - M) - 0.00017 * sin(Om) - 0.00007 * sin(Mp + 2 * M);
+            return (jde + corr - 2440587.5) * 86400000 - 69000;
+        }
+
+        // 直近の新月・満月（実際の月の運行に近い計算）。ms の前後の新月を返す
+        function moonCycle(ms) {
+            const k0 = Math.floor((new Date(ms).getUTCFullYear() + new Date(ms).getUTCMonth() / 12 - 2000) * 12.3685);
+            const news = [];
+            for (let k = k0 - 2; k <= k0 + 3; k++) news.push({ k, t: truePhaseMs(k) });
+            let i = news.length - 2;
+            while (i > 0 && news[i].t > ms) i--;
+            return { last: news[i], next: news[i + 1] };
+        }
+        function moonAgeAt(ms) {
+            const c = moonCycle(ms);
+            const age = (ms - c.last.t) / 86400000;
+            const len = (c.next.t - c.last.t) / 86400000;
+            return { age, frac: age * SYNODIC / len, nextNewMs: c.next.t, nextFullMs: truePhaseMs(c.last.k + 0.5) > ms ? truePhaseMs(c.last.k + 0.5) : truePhaseMs(c.next.k + 0.5) };
+        }
         function renderMoon() {
             const box = document.getElementById('moonWeek');
             if (!box) return;
             const base = new Date(); base.setHours(12, 0, 0, 0);
-            const a0 = moonAge(base), i0 = moonPhaseIndex(a0);
+            const m0 = moonAgeAt(Date.now()), i0 = moonPhaseIndex(m0.frac);
             document.getElementById('moonTodayIcon').textContent = MOON_ICONS[i0];
             document.getElementById('moonTodayName').textContent = '今日は ' + MOON_NAMES[i0];
-            document.getElementById('moonTodayAge').textContent = '月齢 ' + a0.toFixed(1);
+            document.getElementById('moonTodayAge').textContent = '月齢 ' + m0.age.toFixed(1);
             let html = '';
             for (let i = 0; i < 7; i++) {
                 const d = new Date(base.getTime() + i * 86400000);
-                const idx = moonPhaseIndex(moonAge(d));
-                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${MOON_ICONS[idx]}</div></div>`;
+                const m = moonAgeAt(d.getTime());
+                const idx = moonPhaseIndex(m.frac);
+                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${MOON_ICONS[idx]}</div><div class="text-[9px] text-slate-500">月齢${m.age.toFixed(0)}</div></div>`;
             }
             box.innerHTML = html;
-            // 次の新月・満月
-            const found = {};
-            for (let i = 1; i <= 31 && Object.keys(found).length < 2; i++) {
-                const d = new Date(base.getTime() + i * 86400000);
-                const prev = moonAge(new Date(d.getTime() - 86400000)), cur = moonAge(d);
-                if (cur < prev && !found.new) found.new = d;
-                if (prev < SYNODIC / 2 && cur >= SYNODIC / 2 && !found.full) found.full = d;
-            }
-            const f = d => d ? (d.getMonth() + 1) + '/' + d.getDate() : '--';
-            document.getElementById('moonNext').innerHTML = `次の満月 <b class="text-slate-200">${f(found.full)}</b><br>次の新月 <b class="text-slate-200">${f(found.new)}</b>`;
+            const f = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate(); };
+            document.getElementById('moonNext').innerHTML = `次の満月 <b class="text-slate-200">${f(m0.nextFullMs)}</b><br>次の新月 <b class="text-slate-200">${f(m0.nextNewMs)}</b>`;
         }
         renderMoon();
 
@@ -1832,7 +1868,7 @@
         }
         // その日の「朝(6-12)・昼(12-18)・夜(18-24)」の天気と、「晴れのち雨」のような表記を作る
         function daySummary(pts) {
-            const ranges = [[6, 12], [12, 18], [18, 24]];
+            const ranges = [[0, 6], [6, 12], [12, 18], [18, 24]];
             const slots = ranges.map(([a, b]) => {
                 const sp = pts.filter(p => p.time.getHours() >= a && p.time.getHours() < b);
                 return { cat: slotCat(sp), n: sp.length, a };
@@ -1846,7 +1882,7 @@
                     const rainIdx = cats.map((c, i) => c === 'rain' ? i : -1).filter(i => i >= 0);
                     const others = cats.filter(c => c !== 'rain');
                     const sameOther = others.length && others.every(c => WX_SHORT[c] === WX_SHORT[others[0]]);
-                    if (rainIdx.length === 1 && cats.length === 3 && rainIdx[0] === 1 && sameOther) text = `${WX_SHORT[others[0]]}時々雨`;
+                    if (rainIdx.length === 1 && cats.length >= 3 && rainIdx[0] > 0 && rainIdx[0] < cats.length - 1 && sameOther) text = `${WX_SHORT[others[0]]}時々雨`;
                     else text = uniq.slice(0, 3).map(c => WX_SHORT[c]).join('のち');
                 }
             }
@@ -1896,7 +1932,7 @@
                     const p = d.hours[h];
                     const bg = p ? CELL_COLORS[p.level] : EMPTY_CELL_BG;
                     const tip = p ? `${h}時 ${p.pressure.toFixed(1)}hPa / ${p.temp.toFixed(1)}℃ / Lv.${p.level}` : '';
-                    const num = (p && p.level >= 2) ? `<span class="text-[8px] font-black leading-none" style="color:#3b2160">${p.level}</span>` : '';
+                    const num = p ? `<span class="text-[8px] font-black leading-none" style="color:#3b2160;opacity:${p.level >= 2 ? 1 : .55}">${p.level}</span>` : '';
                     cells += `<div class="h-5 flex items-center justify-center first:rounded-l-md last:rounded-r-md" style="background:${bg}" title="${tip}">${num}</div>`;
                 }
 
@@ -1953,8 +1989,8 @@
                 const sm = daySummary(g.pts);
                 const firstH = g.pts[0].time.getHours(), lastH = g.pts[g.pts.length - 1].time.getHours();
                 const note = (di === 0 && firstH > 0) ? `${firstH}時〜` : ((di === days.length - 1 && lastH < 23) ? `〜${lastH + 1}時` : '');
-                const slotNames = ['朝', '昼', '夜'];
-                const slotHtml = sm.slots.map((sl, k) => `<div class="text-center w-9"><div class="text-xl leading-none">${sl.cat ? wxIcon(sl.cat, sl.a + 3) : `<span class="text-[11px] text-slate-500">${di === 0 ? '済' : '–'}</span>`}</div><div class="text-[9px] text-slate-500 mt-0.5">${slotNames[k]}</div></div>`).join('');
+                const slotNames = ['未明', '朝', '昼', '夜'];
+                const slotHtml = sm.slots.map((sl, k) => `<div class="text-center w-8"><div class="text-lg leading-none">${sl.cat ? wxIcon(sl.cat, sl.a + 3) : `<span class="text-[11px] text-slate-500">${di === 0 ? '済' : '–'}</span>`}</div><div class="text-[9px] text-slate-500 mt-0.5">${slotNames[k]}</div></div>`).join('');
                 const rainTxt = rain >= 0.1 ? `<span class="text-sky-700 font-bold">☔ ${rain.toFixed(1)}mm</span>` : '<span class="text-slate-500">雨なし</span>';
                 return `
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2">
@@ -2036,7 +2072,7 @@
         }
 
         function renderTimeline(events) {
-            els.alertCountBadge.textContent = `${events.length}件`;
+            els.alertCountBadge.textContent = `${Math.max(events.length - 1, 0)}件`;
 
             if (events.length === 0) {
                 els.timelineContainer.innerHTML = `
