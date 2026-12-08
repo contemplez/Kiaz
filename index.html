@@ -276,6 +276,7 @@
                     <div class="flex items-center gap-3">
                         <div id="heroMascot" class="mascot-float shrink-0 w-[84px] sm:w-[136px]"></div>
                         <div class="min-w-0">
+                            <div class="inline-block text-xs sm:text-sm font-black text-[#6b3fa0] bg-[#efe6fa] border border-[#d9c6f0] rounded-full px-3 py-1 mb-2">⏱ これから24時間の気圧の変化</div>
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
                                 72時間先までの気圧推移をスキャン中
                             </div>
@@ -401,12 +402,12 @@
         <!-- 2. 判定基準ガイド＆感度切り替え（折りたたみ） -->
         <details id="guideDetails" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <summary class="cursor-pointer flex items-center justify-between gap-2">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span>体調注意度レベルの判定基準</span>
-                        <span id="activeSensitivityLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">標準モード</span>
+                        <span id="activeSensitivityLabel" class="whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">標準モード</span>
                     </h3>
-                <span class="open-label text-[11px] font-bold text-indigo-300 shrink-0">開く ▾</span>
-                <span class="close-label text-[11px] font-bold text-indigo-300 shrink-0">閉じる ▴</span>
+                <span class="open-label text-[11px] font-bold text-indigo-300 shrink-0 whitespace-nowrap">開く ▾</span>
+                <span class="close-label text-[11px] font-bold text-indigo-300 shrink-0 whitespace-nowrap">閉じる ▴</span>
             </summary>
             <div class="space-y-4 mt-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3162,8 +3163,8 @@
 
                 els.sensitivityBtns.forEach(b => {
                     b.className = b.dataset.sensitivity === newSens
-                        ? 'sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm'
-                        : 'sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200';
+                        ? 'sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm'
+                        : 'sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition text-slate-400 hover:text-slate-200';
                 });
 
                 fetchPressureData();
