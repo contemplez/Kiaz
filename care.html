@@ -45,7 +45,7 @@
                         // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
                             50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
-                            400: '#6e5190', 500: '#765a96', 600: '#cdb6e6', 700: '#e0d0f2',
+                            400: '#5a4280', 500: '#634b88', 600: '#cdb6e6', 700: '#e0d0f2',
                             800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
                         // アクセント: ラベンダーパープル
@@ -74,6 +74,20 @@
         details .close-label { display: none; }
         details[open] .close-label { display: inline; }
         details[open] .open-label { display: none; }
+        /* ---- 読みやすさ・ナビ ---- */
+        .nav-pill { padding: .35rem .8rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
+        .nav-pill:hover { background: #e2d1f5; }
+        section[id], details[id] { scroll-margin-top: 7.5rem; }
+        .text-\[10px\] { font-size: 11.5px !important; line-height: 1.55; }
+        .text-\[11px\] { font-size: 12.5px !important; }
+        .text-\[9px\] { font-size: 10.5px !important; }
+        footer { font-size: 13px; color: #4b3670; }
+        footer a { text-decoration: underline; }
+        main > section[class], main > details[class] { padding: 1.25rem; }
+        main h3.font-display { font-size: 1.35rem; line-height: 1.3; }
+        main details h3.font-display, #about h3.font-display { font-size: 1.1rem; }
+        main h2.font-display { font-size: 1.6rem; }
+        .sensitivity-btn { min-height: 40px; }
         /* ---- 見た目の統一・仕上げ ---- */
         body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23d9c6f0' fill-opacity='.55'%3E%3Cpath d='M30 22l2.2 5.8 5.8 2.2-5.8 2.2L30 38l-2.2-5.8L22 30l5.8-2.2z'/%3E%3Cpath d='M118 96l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z'/%3E%3Ccircle cx='96' cy='30' r='2'/%3E%3Ccircle cx='40' cy='120' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); }
         main > section[class], main > details[class] { border-radius: 1.5rem; border-color: #e0d0f2; box-shadow: 0 3px 0 rgba(125, 73, 173, .10), 0 12px 28px -12px rgba(125, 73, 173, .28); }
@@ -95,13 +109,23 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased pb-14">
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
-        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-            <a href="./" class="flex items-center gap-2 min-w-0">
-                <img src="assets/icon-192.png" alt="KIAZ" width="40" height="40" class="w-10 h-10 shrink-0 rounded-full">
-                <img src="assets/logo.png" alt="KIAZ" width="64" height="30" class="h-9 sm:h-10 w-auto">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <a href="./" class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <img src="assets/icon-192.png" alt="KIAZ" width="48" height="48" class="w-12 h-12 shrink-0 rounded-full">
+                <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-11 sm:h-14 w-auto shrink-0">
             </a>
-            <a href="./" class="shrink-0 text-xs font-bold text-indigo-300 hover:underline">← 気圧をチェック</a>
+            <a href="./" class="shrink-0 text-xs font-bold px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-indigo-300 hover:bg-slate-800">← 気圧をチェック</a>
         </div>
+        <nav class="border-t border-slate-800/60" aria-label="メニュー">
+            <div class="max-w-4xl mx-auto px-4 py-1.5 flex gap-1.5 overflow-x-auto text-xs font-bold whitespace-nowrap">
+                <a href="./#heroCard" class="nav-pill">いま</a>
+                <a href="./#sec-chart" class="nav-pill">グラフ</a>
+                <a href="./#sec-map" class="nav-pill">マップ</a>
+                <a href="./#logSection" class="nav-pill">体調ログ</a>
+                <a href="care.html" class="nav-pill">ケア</a>
+                <a href="privacy.html" class="nav-pill">プライバシー</a>
+            </div>
+        </nav>
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">

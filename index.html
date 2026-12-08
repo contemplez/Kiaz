@@ -50,7 +50,7 @@
                         // キャラクター配色: ラベンダーのスケール（slate名のまま差し替え）
                         slate: {
                             50: '#2c1a3a', 100: '#3f2554', 200: '#553470', 300: '#6b4688',
-                            400: '#6e5190', 500: '#765a96', 600: '#cdb6e6', 700: '#e0d0f2',
+                            400: '#5a4280', 500: '#634b88', 600: '#cdb6e6', 700: '#e0d0f2',
                             800: '#eee4f9', 850: '#f5eefb', 900: '#ffffff', 950: '#f7f3fd'
                         },
                         // アクセント: ラベンダーパープル
@@ -79,6 +79,20 @@
         details .close-label { display: none; }
         details[open] .close-label { display: inline; }
         details[open] .open-label { display: none; }
+        /* ---- 読みやすさ・ナビ ---- */
+        .nav-pill { padding: .35rem .8rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
+        .nav-pill:hover { background: #e2d1f5; }
+        section[id], details[id] { scroll-margin-top: 7.5rem; }
+        .text-\[10px\] { font-size: 11.5px !important; line-height: 1.55; }
+        .text-\[11px\] { font-size: 12.5px !important; }
+        .text-\[9px\] { font-size: 10.5px !important; }
+        footer { font-size: 13px; color: #4b3670; }
+        footer a { text-decoration: underline; }
+        main > section[class], main > details[class] { padding: 1.25rem; }
+        main h3.font-display { font-size: 1.35rem; line-height: 1.3; }
+        main details h3.font-display, #about h3.font-display { font-size: 1.1rem; }
+        main h2.font-display { font-size: 1.6rem; }
+        .sensitivity-btn { min-height: 40px; }
         /* ---- 見た目の統一・仕上げ ---- */
         body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23d9c6f0' fill-opacity='.55'%3E%3Cpath d='M30 22l2.2 5.8 5.8 2.2-5.8 2.2L30 38l-2.2-5.8L22 30l5.8-2.2z'/%3E%3Cpath d='M118 96l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z'/%3E%3Ccircle cx='96' cy='30' r='2'/%3E%3Ccircle cx='40' cy='120' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); }
         main > section[class], main > details[class] { border-radius: 1.5rem; border-color: #e0d0f2; box-shadow: 0 3px 0 rgba(125, 73, 173, .10), 0 12px 28px -12px rgba(125, 73, 173, .28); }
@@ -107,8 +121,8 @@
                 <img src="assets/icon-192.png" alt="KIAZ" width="48" height="48" class="w-12 h-12 shrink-0 rounded-full">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-10 sm:h-12 w-auto shrink-0"> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#9560c0] text-white font-sans">72h</span>
-                        <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">β版</span>
+                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-11 sm:h-14 w-auto shrink-0"> <span class="align-middle text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-full bg-[#b9a0d6] text-white font-sans">72h</span>
+                        <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#efe6fa] text-[#6b3fa0] border border-[#cdb6e6]">β版</span>
                     </h1>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・72時間の気圧と体調の目安</p>
                 </div>
@@ -128,14 +142,27 @@
                     </svg>
                 </button>
 
-                <button id="gpsBtn" type="button" title="現在地の気圧を取得" class="p-2 bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl text-slate-300 hover:text-indigo-400 transition flex items-center justify-center">
+                <button id="gpsBtn" type="button" title="現在地の気圧を取得" aria-label="現在地の気圧を取得" class="px-2.5 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl text-slate-300 hover:text-indigo-400 transition flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
+                    <span class="hidden sm:inline text-xs font-bold ml-1.5">現在地</span>
                 </button>
             </div>
         </div>
+        <nav id="sectionNav" class="border-t border-slate-800/60" aria-label="ページ内メニュー">
+            <div class="max-w-4xl mx-auto px-4 py-1.5 flex gap-1.5 overflow-x-auto text-xs font-bold whitespace-nowrap custom-scrollbar">
+                <a href="#heroCard" class="nav-pill">いま</a>
+                <a href="#sec-chart" class="nav-pill">グラフ</a>
+                <a href="#sec-map" class="nav-pill">マップ</a>
+                <a href="#sec-weather" class="nav-pill">天気</a>
+                <a href="#logSection" class="nav-pill">体調ログ</a>
+                <a href="#pushCard" class="nav-pill">通知</a>
+                <a href="#sec-extra" class="nav-pill">天気図・月</a>
+                <a href="care.html" class="nav-pill">ケア</a>
+            </div>
+        </nav>
     </header>
 
     <!-- 地点・市区町村検索モーダル -->
@@ -146,8 +173,8 @@
                     <h2 class="font-display text-lg text-[#7d49ad]">地点を選択・検索</h2>
                     <p class="text-[11px] text-slate-400 mt-0.5">番地・町丁目・駅名・市区町村名で検索できます</p>
                 </div>
-                <button id="closeLocationModalBtn" type="button" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" aria-label="閉じる">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button id="closeLocationModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition" aria-label="閉じる">
+                    <span>閉じる</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
@@ -157,7 +184,7 @@
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"></path></svg>
                         </div>
-                        <input id="locationSearchInput" type="text" placeholder="例: 東京都新宿区、渋谷駅、東京都新宿区西新宿2-8-1" class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
+                        <input id="locationSearchInput" type="text" placeholder="駅名・住所・市区町村（例: 渋谷駅）" class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/40 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition">
                         <button id="clearSearchBtn" type="button" class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 text-xs">✕</button>
                     </div>
                     <button id="modalGpsBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
@@ -199,7 +226,7 @@
     </div>
 
     <!-- メインコンテンツ -->
-    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+    <main class="max-w-4xl mx-auto px-4 pt-4 space-y-6">
 
         <div id="offlineBar" class="hidden rounded-xl border border-amber-400/40 bg-amber-950/20 px-4 py-2 text-[11px] sm:text-xs text-slate-300">📴 オフラインです。通信できるようになるまで、保存済みのデータを表示します。</div>
 
@@ -221,11 +248,6 @@
             <button id="favToggleBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-dashed border-indigo-500/60 text-indigo-300 hover:bg-indigo-500/10 transition whitespace-nowrap">☆ この地点を登録</button>
         </div>
 
-        <!-- β版のご案内 -->
-        <div class="rounded-xl border border-amber-400/30 bg-amber-950/20 px-4 py-2.5 text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-            現在βテスト版です。表示はOpen-Meteoの気象データをもとに算出した体調注意度の目安で、医療行為や診断を目的としたものではありません。
-        </div>
-
         <!-- 通知トースト -->
         <div id="statusToast" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between border transition-all">
             <span id="statusToastText"></span>
@@ -233,7 +255,7 @@
         </div>
 
         <!-- 1. ヒーローカード -->
-        <section id="heroCard" class="relative rounded-2xl bg-slate-900 border-2 border-slate-800 p-5 sm:p-6 shadow-xl transition-all duration-300">
+        <section id="heroCard" class="relative rounded-2xl bg-slate-900 border-2 border-slate-800 p-4 sm:p-6 shadow-xl transition-all duration-300">
             <div id="heroLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/95 text-center px-4" role="status" aria-live="polite">
                 <div class="text-3xl animate-pulse">🌀</div>
                 <div class="font-display text-base text-[#7d49ad]">気圧データを取得中…</div>
@@ -253,7 +275,7 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div id="heroMascot" class="mascot-float shrink-0 w-[104px] sm:w-[136px]"></div>
+                        <div id="heroMascot" class="mascot-float shrink-0 w-[84px] sm:w-[136px]"></div>
                         <div class="min-w-0">
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
                                 72時間先までの気圧推移をスキャン中
@@ -270,11 +292,11 @@
                     </div>
                 </div>
 
-                <div class="flex md:flex-col items-stretch justify-between gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-4 md:min-w-[200px] shrink-0">
+                <div class="grid grid-cols-3 md:grid-cols-1 items-stretch gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3 sm:p-4 md:min-w-[200px] shrink-0">
                     <div>
                         <div id="heroMaxDropLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">この時間帯の変化幅</div>
                         <div class="flex items-baseline gap-1 mt-0.5">
-                            <span id="heroMaxDrop" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
+                            <span id="heroMaxDrop" class="text-2xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
                             <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
                         </div>
                         <div id="heroMaxHourly" class="text-[11px] font-medium text-slate-400 mt-0.5">
@@ -282,7 +304,7 @@
                         </div>
                     </div>
 
-                    <div class="w-px md:w-full md:h-px bg-slate-800/90"></div>
+                    <div class="hidden md:block md:w-full md:h-px bg-slate-800/90"></div>
 
                     <div class="flex flex-col justify-center">
                         <div class="text-[11px] text-slate-400">現在の気圧</div>
@@ -295,7 +317,7 @@
                         </div>
                     </div>
 
-                    <div class="w-px md:w-full md:h-px bg-slate-800/90"></div>
+                    <div class="hidden md:block md:w-full md:h-px bg-slate-800/90"></div>
 
                     <div class="flex flex-col justify-center">
                         <div class="text-[11px] text-slate-400">現在の天気・気温</div>
@@ -336,7 +358,7 @@
         </section>
 
         <!-- 3. 72時間気圧変化グラフ -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+        <section id="sec-chart" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                     <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">今後72時間の気圧変化グラフ</h3>
@@ -353,10 +375,16 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2">
+            <div class="flex flex-wrap items-center gap-2 mb-2.5"><span class="text-xs font-bold text-slate-300">判定の感度</span><div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
+                    <button type="button" data-sensitivity="high" class="sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition text-slate-400 hover:text-slate-200">敏感</button>
+                    <button type="button" data-sensitivity="normal" class="sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm">標準</button>
+                    <button type="button" data-sensitivity="low" class="sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition text-slate-400 hover:text-slate-200">鈍感</button>
+                </div><span class="text-[11px] text-slate-400">自分の感じ方に合わせて切替</span></div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mb-2">
                 <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-[3px] rounded bg-[#9560c0]"></span>気圧（左軸 hPa）</span>
                 <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#e0679d"></span>気温（右軸 ℃）</span>
                 <span>☀️ 天気</span>
+                <span id="chartLevelLegend" class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1"></span>
             </div>
 
             <div class="flex items-start w-full">
@@ -384,11 +412,7 @@
             <div class="space-y-4 mt-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div><p class="text-[11px] text-slate-400 mt-0.5">ご自身の感じ方に合わせて感度を切り替えると、下の基準値と表示が連動します</p></div>
-                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
-                    <button type="button" data-sensitivity="high" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">敏感</button>
-                    <button type="button" data-sensitivity="normal" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm">標準</button>
-                    <button type="button" data-sensitivity="low" class="sensitivity-btn px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">鈍感</button>
-                </div>
+                    <p class="text-[11px] text-slate-400">感度の切り替えはグラフ上部（常時表示）にあります。</p>
                 </div>
                 <p class="text-[11px] text-slate-400 mb-2.5">※ 気圧が<b class="text-slate-300">下がるとき</b>だけでなく、低いところから<b class="text-slate-300">上がるとき</b>の変化も、同じ幅の基準で注意度に含めています。</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="criteriaGrid">
@@ -430,7 +454,7 @@
         </details>
 
         <!-- 1.5 3日間の体調注意度マップ -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+        <section id="sec-map" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 72時間の体調注意度マップ</h3>
                 <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
@@ -444,12 +468,12 @@
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
                 <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>灰色＝すでに過ぎた時間／72時間より先</span>
-                <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル</span>
+                <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル（スマホは3時間ごとの最大）</span>
             </div>
         </section>
 
         <!-- 1.6 天気と気温の変化 -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+        <section id="sec-weather" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌤️ 天気と気温の変化</h3>
                 <p class="text-[11px] text-slate-400">日ごとのまとめと、3時間ごとの天気・気温・雨量（Open-Meteo）</p>
@@ -461,55 +485,7 @@
             <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは未明(0〜6時)・朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
         </section>
 
-        <!-- 3.5 天気図・警報（グラフの下） -->
-        <section id="jmaCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-start gap-3">
-                <span class="text-2xl leading-none mt-0.5">🗺️</span>
-                <div class="min-w-0">
-                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
-                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
-                </div>
-            </div>
-            <div id="weatherNotice" class="mt-3"></div>
-            <div id="wxChartBox" class="hidden mt-3">
-                <a id="wxChartLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener">
-                    <img id="wxChartImg" alt="実況天気図（気象庁）" referrerpolicy="no-referrer" class="w-full rounded-xl border border-slate-800 bg-white">
-                </a>
-                <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
-            </div>
-            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
-                <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">🗺️</span>
-                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">天気図</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-                <a id="jmaWarnLink" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">⚠️</span>
-                    <span class="min-w-0"><span id="jmaWarnLabel" class="block text-xs sm:text-sm font-black text-slate-100 break-words">警報・注意報</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-                <a id="jmaRadarLink" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">☔</span>
-                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">雨雲の動き</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-            </div>
-        </section>
 
-        <!-- 2.6 月の満ち欠け -->
-        <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌙 月の満ち欠け</h3>
-                <span id="moonNext" class="text-[11px] text-slate-400 text-right"></span>
-            </div>
-            <div class="flex items-center gap-3 mb-3">
-                <div id="moonTodayIcon" class="text-5xl leading-none">🌙</div>
-                <div>
-                    <div id="moonTodayName" class="font-display text-base text-slate-100">--</div>
-                    <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
-                </div>
-            </div>
-            <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
-            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
-        </section>
 
         <!-- 2.5 自律神経ケアへの導線 -->
         <a href="care.html" class="block rounded-2xl bg-slate-900 border-2 border-slate-800 hover:border-indigo-500 p-4 sm:p-5 shadow-lg transition">
@@ -549,7 +525,7 @@
                     <button id="pushTestBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 hover:bg-slate-800 transition">テスト通知を送る</button>
                 </div>
             </div>
-            <p class="text-[10px] text-slate-500 mt-3 leading-relaxed">通知の設定には、お使いの端末の通知用の識別情報と、選択中の地点・通知レベルをKIAZの通知サーバー（Cloudflare）に保存します。名前やメールアドレスは扱いません。オフにすると削除されます（60日間更新がない場合も自動で削除）。通知は気圧の変化から計算した体調管理の目安で、気象庁の予報や警報ではありません。iPhoneは「ホーム画面に追加」したアイコンから開いたときのみ設定できます。</p>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">通知の設定には、お使いの端末の通知用の識別情報と、選択中の地点・通知レベルをKIAZの通知サーバー（Cloudflare）に保存します。名前やメールアドレスは扱いません。オフにすると削除されます（60日間更新がない場合も自動で削除）。通知は気圧の変化から計算した体調管理の目安で、気象庁の予報や警報ではありません。iPhoneは「ホーム画面に追加」したアイコンから開いたときのみ設定できます。</p>
         </section>
 
         <!-- 5. 体調ログ -->
@@ -623,10 +599,65 @@
             </div>
             <p class="text-[11px] text-slate-400 mb-3">体調を記録した「その時の気象条件」を集計して、不調のときと調子が良いときを比べます。</p>
             <div id="insightsBody"></div>
-            <p class="text-[10px] text-slate-500 mt-3 leading-relaxed">記録時点の気象条件との一致割合を示すもので、因果関係や診断を示すものではありません。「参考」の項目は、体調への影響が医学的に確立されていない指標です。気象データを取得できた記録だけを集計します（記録時に取得できなかった古い記録は含まれません）。</p>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">記録時点の気象条件との一致割合を示すもので、因果関係や診断を示すものではありません。「参考」の項目は、体調への影響が医学的に確立されていない指標です。気象データを取得できた記録だけを集計します（記録時に取得できなかった古い記録は含まれません）。</p>
         </section>
 
         <!-- このサイトについて（検索エンジンにも伝わる説明文） -->
+        <details id="sec-extra" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <summary class="cursor-pointer flex items-center justify-between gap-2"><h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗾 天気図・警報／🌙 月の満ち欠け</h3><span class="open-label text-xs font-bold text-indigo-300 shrink-0">開く ▾</span><span class="close-label text-xs font-bold text-indigo-300 shrink-0">閉じる ▴</span></summary>
+            <div class="mt-4 space-y-5">
+        <!-- 3.5 天気図・警報（グラフの下） -->
+        <section id="jmaCard" class="rounded-2xl bg-slate-900 border-2 border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl leading-none mt-0.5">🗺️</span>
+                <div class="min-w-0">
+                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
+                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
+                </div>
+            </div>
+            <div id="weatherNotice" class="mt-3"></div>
+            <div id="wxChartBox" class="hidden mt-3">
+                <a id="wxChartLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener">
+                    <img id="wxChartImg" alt="実況天気図（気象庁）" referrerpolicy="no-referrer" class="w-full rounded-xl border border-slate-800 bg-white">
+                </a>
+                <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
+            </div>
+            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">🗺️</span>
+                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">天気図</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
+                <a id="jmaWarnLink" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">⚠️</span>
+                    <span class="min-w-0"><span id="jmaWarnLabel" class="block text-xs sm:text-sm font-black text-slate-100 break-words">警報・注意報</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
+                <a id="jmaRadarLink" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
+                    <span class="text-xl leading-none">☔</span>
+                    <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">雨雲の動き</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 2.6 月の満ち欠け -->
+        <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌙 月の満ち欠け</h3>
+                <span id="moonNext" class="text-[11px] text-slate-400 text-right"></span>
+            </div>
+            <div class="flex items-center gap-3 mb-3">
+                <div id="moonTodayIcon" class="text-5xl leading-none">🌙</div>
+                <div>
+                    <div id="moonTodayName" class="font-display text-base text-slate-100">--</div>
+                    <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
+                </div>
+            </div>
+            <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
+            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+        </section>
+            </div>
+        </details>
+
         <section id="about" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">KIAZ（気圧チェッカー）について</h2>
             <p class="text-xs text-slate-300 leading-relaxed">
@@ -1949,6 +1980,13 @@
                     icons += `<div class="text-center text-[13px] leading-none h-4">${icon}</div>`;
                 }
 
+                let cells3 = '';
+                for (let b = 0; b < 8; b++) {
+                    const ps = [0, 1, 2].map(k => d.hours[b * 3 + k]).filter(Boolean);
+                    const lv = ps.length ? Math.max(...ps.map(x => x.level)) : 0;
+                    const bg = lv ? CELL_COLORS[lv] : EMPTY_CELL_BG;
+                    cells3 += `<div class="h-9 flex items-center justify-center text-xs font-black first:rounded-l-md last:rounded-r-md" style="background:${bg};color:#3b2160" title="${b * 3}〜${b * 3 + 3}時 最大Lv.${lv || '-'}">${lv || ''}</div>`;
+                }
                 return `
                     <div class="rounded-xl border ${meta.cardClass} p-3">
                         <div class="flex items-center justify-between gap-2 mb-2">
@@ -1962,9 +2000,11 @@
                             </div>
                             <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black border ${meta.badgeClass}">${meta.icon} ${meta.shortName}</span>
                         </div>
-                        <div class="grid overflow-hidden rounded-md" style="grid-template-columns:repeat(24,minmax(0,1fr))">${cells}</div>
+                        <div class="hidden sm:grid overflow-hidden rounded-md" style="grid-template-columns:repeat(24,minmax(0,1fr))">${cells}</div>
+                        <div class="grid sm:hidden grid-cols-8 overflow-hidden rounded-md">${cells3}</div>
                         <div class="grid grid-cols-8 mt-1">${icons}</div>
-                        <div class="grid grid-cols-4 text-[9px] text-slate-500 mt-0.5"><span>0時</span><span>6時</span><span>12時</span><span>18時</span></div>
+                        <div class="hidden sm:grid grid-cols-4 text-[10px] text-slate-500 mt-0.5"><span>0時</span><span>6時</span><span>12時</span><span>18時</span></div>
+                        <div class="grid sm:hidden grid-cols-4 text-[10px] text-slate-500 mt-0.5"><span>0時</span><span>6時</span><span>12時</span><span>18時</span></div>
                     </div>
                 `;
             }).join('');
@@ -2041,6 +2081,19 @@
             strip.innerHTML = html;
         }
 
+        if (typeof Chart !== 'undefined' && Chart.Tooltip && Chart.Tooltip.positioners) {
+            Chart.Tooltip.positioners.lowerFixed = function (items) {
+                if (!items.length) return false;
+                return { x: items[0].element.x, y: this.chart.chartArea.bottom - 30 };
+            };
+        }
+        function fillChartLegend() {
+            const el = document.getElementById('chartLevelLegend');
+            if (!el) return;
+            el.innerHTML = '線の色＝注意度: ' + [1, 2, 3, 4].map(l => `<span class="inline-flex items-center gap-1"><i class="inline-block w-3.5 h-[3px] rounded" style="background:${LEVEL_META[l].lineColor}"></i>Lv.${l}</span>`).join('');
+        }
+        document.addEventListener('DOMContentLoaded', fillChartLegend);
+        if (document.readyState !== 'loading') fillChartLegend();
         // 「いま」の位置を示す、はっきりした縦線とラベル
         function nowLinePlugin(getIndex, label) {
             return {
@@ -2065,12 +2118,12 @@
                     const bx = atRight ? xc - w - 3 : xc + 3;
                     ctx.fillStyle = '#e0408f';
                     ctx.beginPath();
-                    if (ctx.roundRect) ctx.roundRect(bx, top + 2, w, 18, 9); else ctx.rect(bx, top + 2, w, 18);
+                    if (ctx.roundRect) ctx.roundRect(bx, bottom - 22, w, 18, 9); else ctx.rect(bx, bottom - 22, w, 18);
                     ctx.fill();
                     ctx.fillStyle = '#ffffff';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(label, bx + w / 2, top + 11);
+                    ctx.fillText(label, bx + w / 2, bottom - 13);
                     ctx.restore();
                 }
             };
@@ -2346,7 +2399,9 @@
                         legend: { display: false },
                         tooltip: {
                             enabled: true,
-                            backgroundColor: 'rgba(255, 255, 255, 0.55)',
+                            position: (typeof Chart !== 'undefined' && Chart.Tooltip && Chart.Tooltip.positioners && Chart.Tooltip.positioners.lowerFixed) ? 'lowerFixed' : 'nearest',
+                            yAlign: 'bottom',
+                            backgroundColor: 'rgba(255, 255, 255, 0.92)',
                             titleColor: '#3f2554',
                             bodyColor: '#3f2554',
                             borderColor: 'rgba(149, 96, 192, 0.7)',
@@ -2389,7 +2444,7 @@
                                     const pt = data[index];
                                     if (!pt) return '';
                                     const h = pt.time.getHours();
-                                    if (h === 0) return `${formatDateWithWeekday(pt.time)} 0時`;
+                                    if (h === 0) return ['0時', formatDateWithWeekday(pt.time)];
                                     return (h % 3 === 0) ? `${h}時` : '';
                                 }
                             }
