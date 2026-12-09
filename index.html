@@ -480,13 +480,12 @@
         <section id="sec-weather" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌤️ 天気と気温の変化</h3>
-                <p class="text-[11px] text-slate-400">3時間ごとの天気・気温・雨量（過ぎた時間は薄く表示）、日ごとのまとめ、日の出・日の入、満潮・干潮（沿岸のみ）</p>
+                <p class="text-[11px] text-slate-400">3時間ごとの天気・気温・雨量（過ぎた時間は薄く表示）、日ごとのまとめ、日の出・日の入</p>
             </div>
             <div class="overflow-x-auto -mx-1 px-1 pb-1 mb-3">
                 <div id="wxStrip" class="flex gap-1.5 min-w-max sm:min-w-full"></div>
             </div>
             <div id="wxDaySummary" class="space-y-2 mb-3"></div>
-            <div id="wxTides" class="hidden rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5 mb-3"></div>
             <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは未明(0〜6時)・朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
         </section>
 
@@ -537,6 +536,11 @@
             <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
             <div id="moonEvents" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
             <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">下の数字は月齢（新月からの日数）です。30日分を計算で出した目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+        </section>
+
+        <section id="tideCard" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] mb-3">🌊 満潮・干潮</h3>
+            <div id="wxTides"></div>
         </section>
             </div>
 
@@ -1713,7 +1717,7 @@
                     img.src = probe.src;
                     const jst = new Date(d.getTime() + 9 * 3600 * 1000);
                     cap.textContent = `実況天気図 ${jst.getUTCMonth() + 1}/${jst.getUTCDate()} ${pad(jst.getUTCHours())}時（日本時間）／ 出典: 気象庁`;
-                    box.classList.remove('hidden');
+                    if (card) card.classList.remove('hidden');
                     const mb = document.getElementById('jmaMapLink'); if (mb) mb.classList.add('hidden');
                     fail.classList.add('hidden');
                 };
@@ -2125,7 +2129,8 @@
         async function loadTides() {
             const box = document.getElementById('wxTides');
             if (!box) return;
-            box.classList.add('hidden');
+            const card = document.getElementById('tideCard');
+            if (card) card.classList.add('hidden');
             if (state.isDemoMode) return;
             const { lat, lon } = state.location;
             try {
@@ -2151,8 +2156,8 @@
                     const items = byDay[d].map(e => `<span class="whitespace-nowrap ${e.type === '満潮' ? 'text-sky-800' : 'text-slate-600'}">${e.type === '満潮' ? '▲満潮' : '▽干潮'} <b>${e.t.slice(11, 16)}</b></span>`).join('<span class="mx-1.5 text-slate-300">|</span>');
                     return `<div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"><span class="text-xs font-black text-slate-100 w-16 shrink-0">${dt.getMonth() + 1}/${dt.getDate()}(${WDN[dt.getDay()]})</span><span class="text-xs">${items}</span></div>`;
                 }).join('');
-                box.innerHTML = `<div class="text-sm font-black text-slate-100 mb-1.5">🌊 満潮・干潮（目安）</div><div class="space-y-1">${rows}</div><div class="text-[10px] text-slate-500 mt-1.5">海面高度の予測モデルから計算した目安です（Open-Meteo）。釣りや海に入る際は、気象庁・海上保安庁の潮汐表で確認してください。</div>`;
-                box.classList.remove('hidden');
+                box.innerHTML = `<div class="space-y-1.5">${rows}</div><div class="text-[10px] text-slate-500 mt-1.5">海面高度の予測モデルから計算した目安です（Open-Meteo）。釣りや海に入る際は、気象庁・海上保安庁の潮汐表で確認してください。</div>`;
+                if (card) card.classList.remove('hidden');
             } catch (e) { /* 沿岸でない・通信できない場合は表示しない */ }
         }
 
