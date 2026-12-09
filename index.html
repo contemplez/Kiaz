@@ -340,8 +340,8 @@
         <section id="sec-chart" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">今後72時間の気圧変化グラフ</h3>
-                    <p class="text-[11px] text-slate-400">背景の色帯が体調注意度レベル、グラフ下部のアイコンが3時間ごとの天気です（タップ／ホバーで詳細表示）</p>
+                    <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間予報：気圧と体調注意度</h3>
+                    <p class="text-[11px] text-slate-400">気圧のグラフと、1時間ごとの体調注意度（グラフ下の色帯）を同じ時間軸で表示します。グラフや色帯をタップすると、その時間の詳細が下に出ます。</p>
                 </div>
 
                 <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
@@ -366,16 +366,29 @@
                 <span id="chartLevelLegend" class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1"></span>
             </div>
 
+            <div class="flex items-center gap-2 mb-2 sm:hidden" role="group" aria-label="表示する時間帯">
+                <span class="text-xs font-bold text-slate-300">表示位置</span>
+                <button type="button" id="rangeNowBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">いま〜24時間</button>
+                <button type="button" id="rangeLongBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">24〜72時間（長期）</button>
+            </div>
             <div class="flex items-start w-full">
                 <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
-                <div class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
-                    <div class="min-w-[760px] h-[280px] sm:h-[320px] relative">
-                        <canvas id="pressureChart"></canvas>
+                <div id="chartScroller" class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                    <div class="min-w-[760px] relative">
+                        <div class="h-[280px] sm:h-[320px] relative"><canvas id="pressureChart"></canvas></div>
+                        <div id="levelStrip" class="relative h-[84px] mt-1 select-none"></div>
                     </div>
                 </div>
                 <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
             </div>
-            <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
+            <p class="text-[11px] text-slate-500 mt-1 text-center">← グラフと色帯は横にスワイプできます（気圧・気温の目盛りは左右に固定）→</p>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-2">
+                <span class="font-bold text-slate-300">色帯の見かた</span>
+                <span><b class="text-rose-500">▼</b> 気圧が下がる</span><span><b class="text-sky-700">▲</b> 気圧が上がる</span><span><b>→</b> ほぼ安定</span>
+                <span>色＝注意度Lv.1〜4（濃いほど注意）</span>
+            </div>
+            <div id="hourDetail" class="mt-3 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-sm text-slate-300">グラフか色帯をタップすると、その時間の気圧・変化量・変化方向・注意度が表示されます。</div>
+            <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">※ 注意度は、気圧の変化量から機械的に出した目安で、医学的な診断ではありません。体調の感じ方には個人差があります。24時間より先の予報ほど外れやすくなります。</p>
             <div class="mt-5 pt-4 border-t border-slate-800">
             
             
@@ -392,15 +405,6 @@
                                 </div>
         </section>
 
-
-        <!-- 1.2 体調のクイック記録 -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
-            <div class="flex items-center justify-between gap-2 mb-2">
-                <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
-                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
-            </div>
-            <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
-        </section>
 
         <!-- 2. 判定基準ガイド＆感度切り替え（折りたたみ） -->
         <details id="guideDetails" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
@@ -459,7 +463,7 @@
         <!-- 1.5 3日間の体調注意度マップ -->
         <section id="sec-map" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 72時間の体調注意度マップ</h3>
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 日ごとの体調注意度マップ（72時間）</h3>
                 <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
             </div>
             <div id="dayMapContainer" class="space-y-3">
@@ -474,6 +478,16 @@
                 <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル（スマホは3時間ごとの最大）</span>
             </div>
         </section>
+
+        <!-- 1.2 体調のクイック記録 -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
+                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
+            </div>
+            <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
+        </section>
+
 
         <!-- 1.6 天気と気温の変化 -->
         <section id="sec-weather" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
@@ -655,6 +669,7 @@
                     <button type="button" data-insight-days="90" class="insight-days-btn px-2.5 py-1 text-[11px] font-bold rounded-md">90日</button>
                 </div>
             </div>
+            <p class="text-[11px] text-slate-500 mb-2 leading-relaxed">※ ここは、あなた自身の体調ログと気圧の記録を集計した傾向です。上の「注意度」（気圧の変化量による目安）とは別のもので、診断ではありません。</p>
             <p class="text-[11px] text-slate-400 mb-3">体調を記録した「その時の気象条件」を集計して、不調のときと調子が良いときを比べます。</p>
             <div id="insightsBody"></div>
             <p class="text-xs text-slate-500 mt-3 leading-relaxed">記録時点の気象条件との一致割合を示すもので、因果関係や診断を示すものではありません。「参考」の項目は、体調への影響が医学的に確立されていない指標です。気象データを取得できた記録だけを集計します（記録時に取得できなかった古い記録は含まれません）。</p>
@@ -829,6 +844,7 @@
             sensitivity: 'normal',
             isDemoMode: false,
             hourlyData: [],
+            selectedIdx: 0,
             lastFetchedAt: 0,
             fromCache: false,
             demoFromError: false,
@@ -1597,6 +1613,7 @@
             loadTides();
             renderTimeline(events);
             renderChart(forecast72h);
+            try { buildLevelStrip(state.chartInstance); } catch (e) { console.warn('strip', e); }
 
             if (forecast72h.length > 0) updateInspector(forecast72h[0]);
         }
@@ -2271,8 +2288,74 @@
             }).join('');
         }
 
+        function dirInfo(pt) {
+            if (pt.level >= 2) return pt.dir === 'up' ? { arrow: '▲', text: '気圧が上がる（急上昇）', cls: 'text-sky-800' } : { arrow: '▼', text: '気圧が下がる（急低下）', cls: 'text-rose-600' };
+            return { arrow: '→', text: 'ほぼ安定（大きな変化なし）', cls: 'text-slate-600' };
+        }
+        function updateHourDetail(pt) {
+            const box = document.getElementById('hourDetail');
+            if (!box || !pt) return;
+            const meta = LEVEL_META[pt.level], di = dirInfo(pt);
+            const sg = v => (v > 0 ? '+' : '') + v.toFixed(1);
+            const wx = wxInfoPt(pt, pt.time.getHours());
+            const far = state.hourlyData.indexOf(pt) > 24;
+            box.innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1.5"><span class="font-black text-slate-100">${formatShortDateTime(pt.time)}</span><span class="text-lg leading-none">${wx.icon}</span><span class="font-black px-2 py-0.5 rounded text-xs border ${meta.badgeClass}">${meta.icon} ${meta.shortName}</span>${far ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-500">長期予報（目安）</span>' : ''}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-xs">
+                    <div>気圧 <b class="text-slate-100 text-sm">${pt.pressure.toFixed(1)}</b> hPa</div>
+                    <div>1時間 <b class="text-slate-100 text-sm">${sg(pt.diff1h)}</b></div>
+                    <div>3時間 <b class="text-slate-100 text-sm">${sg(pt.diff3h)}</b></div>
+                    <div>6時間 <b class="text-slate-100 text-sm">${sg(pt.diff6h)}</b></div>
+                </div>
+                <div class="mt-1.5 text-sm font-bold ${di.cls}">${di.arrow} ${di.text}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${meta.action}</div>`;
+        }
+        function buildLevelStrip(chart) {
+            const box = document.getElementById('levelStrip');
+            const data = state.hourlyData;
+            if (!box || !chart || !chart.chartArea || !data.length) return;
+            const xs = chart.scales && chart.scales.x;
+            if (!xs || typeof xs.getPixelForValue !== 'function') return;
+            const n = data.length;
+            const step = n > 1 ? (xs.getPixelForValue(n - 1) - xs.getPixelForValue(0)) / (n - 1) : 10;
+            const pri = state.alertEvents.length ? state.alertEvents.reduce((w, c) => compareEvents(c, w) < 0 ? c : w) : null;
+            let cells = '';
+            data.forEach((pt, i) => {
+                const x = xs.getPixelForValue(i) - step / 2;
+                const far = i > 24;
+                const di = dirInfo(pt);
+                const col = pt.level >= 2 ? (pt.dir === 'up' ? '#1f5f99' : '#9d1d56') : '#5d8a72';
+                cells += `<button type="button" data-i="${i}" aria-label="${formatShortDateTime(pt.time)} Lv.${pt.level} ${di.text}" class="absolute top-[22px] h-[30px] text-[10px] font-black leading-none border-r border-white/40 ${far ? 'opacity-80' : ''}" style="left:${x.toFixed(1)}px;width:${step.toFixed(1)}px;background:${CELL_COLORS[pt.level]};color:${col}">${di.arrow}</button>`;
+            });
+            const x24 = xs.getPixelForValue(Math.min(24, n - 1));
+            const x0 = xs.getPixelForValue(0) - step / 2, xe = xs.getPixelForValue(n - 1) + step / 2;
+            let head = `<div class="absolute top-0 text-[11px] font-black text-[#4b2d78] whitespace-nowrap" style="left:${(x0 + 4).toFixed(1)}px">▸ いま〜24時間（詳細）</div>`;
+            if (n > 25) head += `<div class="absolute top-0 text-[11px] font-black text-slate-500 whitespace-nowrap" style="left:${(x24 + 6).toFixed(1)}px">▸ 24〜72時間（長期予報・目安）</div><div class="absolute top-0 h-[54px] border-l-2 border-dashed border-[#6b3fa0]" style="left:${x24.toFixed(1)}px"></div>`;
+            let mark = '';
+            if (pri) {
+                const si = data.findIndex(d => d.time >= pri.startTime), ei0 = data.findIndex(d => d.time >= pri.endTime);
+                const ei = ei0 < 0 ? n - 1 : ei0;
+                if (si >= 0) {
+                    const l = xs.getPixelForValue(si) - step / 2, w = Math.max(step, xs.getPixelForValue(ei) - xs.getPixelForValue(si) + step);
+                    mark = `<div class="absolute top-[20px] h-[34px] rounded-md border-[3px] border-[#6b3fa0] pointer-events-none" style="left:${l.toFixed(1)}px;width:${w.toFixed(1)}px"></div><div class="absolute top-[58px] text-[11px] font-black text-[#6b3fa0] whitespace-nowrap" style="left:${l.toFixed(1)}px">⚠ 特に注意したい時間帯（${formatShortDateTime(pri.startTime)}〜）</div>`;
+                }
+            }
+            box.innerHTML = head + cells + mark + '<div id="stripSel" class="absolute top-[18px] h-[38px] rounded-md ring-2 ring-slate-900 hidden pointer-events-none"></div>';
+            box.style.width = '100%';
+            box.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => updateInspector(data[Number(b.dataset.i)])));
+            highlightStrip(state.selectedIdx);
+        }
+        function highlightStrip(i) {
+            const box = document.getElementById('levelStrip');
+            if (!box) return;
+            const sel = box.querySelector('#stripSel'), cell = box.querySelector(`button[data-i="${i}"]`);
+            if (!sel || !cell) return;
+            sel.style.left = cell.style.left; sel.style.width = cell.style.width; sel.classList.remove('hidden');
+        }
         function updateInspector(pt) {
             if (!pt) return;
+            state.selectedIdx = Math.max(0, state.hourlyData.indexOf(pt));
+            updateHourDetail(pt);
+            highlightStrip(state.selectedIdx);
             const weather = wxInfoPt(pt, pt.time.getHours());
             const meta = LEVEL_META[pt.level];
 
@@ -2292,6 +2375,13 @@
             els.inspLevelBadge.className = `font-black px-2 py-0.5 rounded text-[11px] border ${meta.badgeClass}`;
         }
 
+        document.addEventListener('DOMContentLoaded', () => {
+            const sc = document.getElementById('chartScroller');
+            const nb = document.getElementById('rangeNowBtn'), lb = document.getElementById('rangeLongBtn');
+            if (!sc || !nb || !lb) return;
+            nb.addEventListener('click', () => sc.scrollTo({ left: 0, behavior: 'smooth' }));
+            lb.addEventListener('click', () => sc.scrollTo({ left: sc.scrollWidth * 24 / 73 - 8, behavior: 'smooth' }));
+        });
         function roundAxis(minV, maxV, step) {
             return { min: Math.floor(minV / step) * step, max: Math.ceil(maxV / step) * step };
         }
@@ -2477,6 +2567,7 @@
                     maintainAspectRatio: false,
                     layout: { padding: { left: 12, right: 14, top: 4 } },
                     interaction: { mode: 'index', intersect: false },
+                    onResize: (c) => buildLevelStrip(c),
                     onHover: (event, elements) => {
                         if (elements && elements.length > 0) updateInspector(data[elements[0].index]);
                     },
