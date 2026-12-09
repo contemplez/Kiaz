@@ -168,7 +168,7 @@ export async function sendPush(subscription, payloadObj, env) {
         Authorization: await vapidAuthHeader(subscription.endpoint, env),
         'Content-Encoding': 'aes128gcm',
         'Content-Type': 'application/octet-stream',
-        TTL: '43200',
+        TTL: '7200',
         Urgency: 'normal'
       },
       body
