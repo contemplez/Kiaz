@@ -1607,6 +1607,11 @@
             state.alertEvents = events;
 
             renderHeroCard(forecast72h, events);
+            try {
+                const t24c = Date.now() + 24 * 3600 * 1000;
+                const e24c = events.filter(e => e.startTime.getTime() <= t24c);
+                localStorage.setItem('kiaz_today_v1', JSON.stringify({ t: Date.now(), lv: e24c.length ? Math.max(...e24c.map(e => e.maxLevel)) : 1, place: state.location.name || '' }));
+            } catch (e) {}
             renderWeatherNotice(forecast72h);
             renderDayMap(forecast72h);
             const midnightMs = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();

@@ -142,7 +142,88 @@
             </div>
         </div>
 
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <a href="#emergency" class="block rounded-xl border border-rose-400/60 bg-rose-950/20 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-rose-300">⚠️ 突然の激しい頭痛・ろれつが回らない・強いめまいなどは、すぐ受診を（下の「医療機関へ」へ） ›</a>
+
+        <section id="today" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">🎯 今日のおすすめケア</h2>
+            <p id="todayStatus" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            <div class="flex flex-wrap gap-1.5" id="lvTabs" role="group" aria-label="レベルを選ぶ">
+                <button type="button" data-lv="1" class="lv-tab">Lv.1 安定</button>
+                <button type="button" data-lv="2" class="lv-tab">Lv.2 注意</button>
+                <button type="button" data-lv="3" class="lv-tab">Lv.3 警戒</button>
+                <button type="button" data-lv="4" class="lv-tab">Lv.4 要警戒</button>
+            </div>
+            <div id="todayPicks" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">気圧の変化量から出した目安をもとにした、一般的なセルフケアの例です。診断ではありません。</p>
+        </section>
+
+        <section id="timeline" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">⏱ 気圧が下がる「前・最中・あと」の過ごし方</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">① 下がる前（半日〜前日）</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>睡眠時間をしっかりとる</li><li>水分をこまめにとる</li><li>耳まわりをほぐしておく（くるくる耳マッサージ）</li><li>予定に余裕をもたせる</li><li>痛み止めなどを常備している人は、使い方を主治医に確認しておく</li></ul></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">② 下がっている最中</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>がんばりすぎず、休める時間を作る</li><li>首・肩・耳まわりを温める</li><li>ぬるめの入浴や深呼吸で、からだをゆるめる</li><li>痛みやめまいの「予兆」を感じたら、早めに休む・対処する</li><li>カフェインやお酒は控えめに</li></ul></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">③ 下がったあと</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>軽い散歩や朝の光で、リズムを戻す</li><li>水分と食事で、からだを立て直す</li><li>KIAZの体調ログで、どう感じたか記録する</li><li>気圧が上がるときに不調を感じる人もいるので、様子を見る</li></ul></div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">「予兆の段階で早めに対処する」ことが大切とされています（天気痛の専門家の解説より）。症状のメモは、次回の備えに役立ちます。</p>
+        </section>
+
+        <section id="symptoms" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-2.5">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">🩺 症状別のヒント</h2>
+            <p class="text-[11px] text-slate-500 leading-relaxed">体調ログの症状に合わせた、一般的なセルフケアの例です。つらいときは無理をせず、続くときは医療機関へ。</p>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+                <summary class="cursor-pointer text-sm font-black text-slate-100">🤕 頭痛</summary>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>痛みが出始めたら、静かで暗めの場所で休む</li><li>予兆のうちに早めの対処を（服用中・処方の薬は主治医の指示どおりに）</li><li>首の後ろや肩を温める</li><li>いつ・どのくらい痛んだかをメモする</li></ul></div>
+                    <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>我慢して痛みを強くする</li><li>カフェイン・お酒のとりすぎ</li><li>長時間のスマホ・パソコン</li></ul></div>
+                </div><p class="mt-2 text-[11px] text-rose-400">これまでにない突然の激しい頭痛、ろれつが回らない・しびれがあるときは、すぐ医療機関へ。</p>
+            </details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+                <summary class="cursor-pointer text-sm font-black text-slate-100">😪 だるさ・眠気</summary>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>朝の光を浴びて、生活リズムを保つ</li><li>水分と軽めの食事をとる</li><li>10〜15分ほどの短い休憩や、ゆっくり歩く時間を作る</li></ul></div>
+                    <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>夜ふかしや、休日の寝だめ</li><li>栄養ドリンクやカフェインに頼りすぎる</li></ul></div>
+                </div>
+            </details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+                <summary class="cursor-pointer text-sm font-black text-slate-100">😵‍💫 めまい・ふらつき</summary>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>座るか横になって、頭を動かさず休む</li><li>ゆっくり立ち上がる</li><li>耳まわりを温めてほぐす（くるくる耳マッサージ）</li><li>内関（手首の内側）のツボを軽く押す方法も知られています</li></ul></div>
+                    <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>急に立つ・振り向く</li><li>長湯</li><li>運転や高い所での作業</li></ul></div>
+                </div><p class="mt-2 text-[11px] text-rose-400">立っていられないほど強い、意識がぼんやりする、手足がうまく動かないときは、すぐ医療機関へ。</p>
+            </details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+                <summary class="cursor-pointer text-sm font-black text-slate-100">😣 肩・首こり</summary>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>肩まわし、首のストレッチ（痛くない範囲で）</li><li>蒸しタオルやぬるめの入浴で温める</li><li>1時間に1回は立って、からだを動かす</li></ul></div>
+                    <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>同じ姿勢を長く続ける</li><li>冷房や冷たい風で首を冷やす</li></ul></div>
+                </div>
+            </details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+                <summary class="cursor-pointer text-sm font-black text-slate-100">🌫 気分の落ち込み・イライラ</summary>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>深呼吸をゆっくり行う（吸う4秒・吐く6秒）</li><li>予定を少し減らして、休むことを許可する</li><li>信頼できる人に「今日は調子が悪い」と伝えておく</li></ul></div>
+                    <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>「ちゃんとしなきゃ」と自分を責める</li><li>夜遅くまでの画面や情報収集</li></ul></div>
+                </div><p class="mt-2 text-[11px] text-slate-500">気分の落ち込みが長く続くときは、気圧のせいと決めつけず、かかりつけ医や専門の窓口に相談してください。</p>
+            </details>
+
+        </section>
+
+        <section id="timer" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">⏲ 1分セルフケア</h2>
+            <div class="flex flex-wrap gap-1.5" id="routineTabs" role="group" aria-label="セルフケアを選ぶ">
+                <button type="button" data-r="breath" class="lv-tab">🌬 深呼吸</button>
+                <button type="button" data-r="neck" class="lv-tab">🧘 首・肩</button>
+                <button type="button" data-r="ear" class="lv-tab">👂 くるくる耳</button>
+            </div>
+            <div id="routineBox" class="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center">
+                <div id="routinePhase" class="font-display text-2xl text-[#6b3fa0] min-h-[2.2rem]">ボタンを押して始めます</div>
+                <div id="routineHint" class="text-xs text-slate-400 mt-1 min-h-[2.4rem] leading-relaxed"></div>
+                <div id="routineTime" class="text-4xl font-black text-slate-100 my-1 tabular-nums">60</div>
+                <button type="button" id="routineStart" class="mt-1 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-black">スタート（60秒）</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">気持ちよく感じる強さで行い、痛み・めまいが出たら中止してください。</p>
+        </section>
+        <section id="c-morning" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🌅</span>朝：からだのスイッチを入れる</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きる時間をできるだけ毎日そろえます（休日も±1時間くらいに）。</span></li>
@@ -151,7 +232,7 @@
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>軽くでもいいので、朝ごはんを食べます。</span></li>
             </ul>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="c-stretch" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🧘</span>ストレッチ・深呼吸（合計5分）</h2>
             <ol class="space-y-2 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2.5"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center mt-0.5">1</span><span><b>深呼吸</b>：4秒かけて鼻から吸い、6〜8秒かけて口からゆっくり吐きます。5回くり返します。</span></li>
@@ -166,7 +247,7 @@
                 <figure class="rounded-xl bg-slate-950/60 border border-slate-800 p-2 text-center"><img src="assets/pose-sit.webp" alt="脚をやさしくのばすKIAZちゃん" loading="lazy" class="mx-auto h-40 sm:h-52 w-auto"><figcaption class="text-[11px] text-slate-400 mt-1">脚をやさしくのばす</figcaption></figure>
             </div>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="c-bath" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>38〜40℃くらいのぬるめのお湯に、10〜15分ほどつかります。</span></li>
@@ -176,7 +257,7 @@
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>シャワーだけの日は、首の後ろや肩にお湯をあてて温めます。</span></li>
             </ul>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="c-sleep" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">😴</span>睡眠：就寝前は、静かに</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>寝る前の1時間は、スマホやパソコンの画面を控えめにします。</span></li>
@@ -185,7 +266,7 @@
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>眠れない夜があっても、翌朝の起床時間はそろえておきます。</span></li>
             </ul>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="c-food" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🥗</span>食事・水分：こまめに、バランスよく</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>水分をこまめにとります。のどが渇く前に少しずつ飲みます。</span></li>
@@ -193,7 +274,7 @@
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>冷たいものをとりすぎず、温かい飲み物も取り入れます。</span></li>
             </ul>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="c-plan" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">📅</span>予定の立て方：余裕をもたせる</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>気圧の変化が大きい日は、予定を詰めこみすぎず、休める時間を入れておきます。</span></li>
@@ -201,7 +282,7 @@
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>「今日はつらくなりそう」と思う日は、早めに休む・早めに帰る、を選んでOKです。</span></li>
             </ul>
         </section>
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <section id="levels" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">🎯 レベル別・過ごし方の目安</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="rounded-xl border border-rose-500/40 bg-rose-950/25 p-3">
@@ -222,7 +303,33 @@
                 </div>
             </div>
         </section>
-        <section class="rounded-2xl border-2 border-rose-500/50 bg-rose-950/25 p-4 sm:p-5 shadow-lg space-y-2">
+        <section id="check" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">✅ 今日やったことチェック</h2>
+            <div id="checkList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="checkWeek" class="flex gap-1.5 items-end text-center"></div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">チェックは、この端末のブラウザの中だけに保存されます（サーバーには送りません）。「体調ログ」と見比べて、やった日の体調を振り返れます。</p>
+        </section>
+
+        <section id="faq" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-2.5">
+            <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">❓ よくある質問</h2>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">天気痛（気象病）って何ですか？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">気圧や天気の変化に伴って、頭痛、肩こり・首こり、だるさ、めまい、眠気、耳鳴りなどの不調が出る状態を指す言葉です。病名というより、状態をあらわす通称として使われています。</p></details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">なぜ気圧で体調が変わるの？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">気圧の変化を、耳の奥の内耳にあるセンサーが感じ取り、その情報が脳を通して自律神経に影響するためだと考えられています。感じ方には個人差があります。</p></details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">気圧が上がるときも不調になりますか？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">人によっては、気圧が上がるときや、急に変化したときに不調を感じることがあります。KIAZでは、低下だけでなく上昇も注意度に含めています。自分がどちらで不調になりやすいかは、体調ログで見つけられます。</p></details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">耳栓やツボ、薬は効きますか？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">気圧の変化に対応した耳栓や、内関のツボ刺激、耳まわりをほぐすマッサージなどが紹介されています。効果には個人差があります。痛み止めなどの薬は、使い方を薬剤師や医師に確認してください。持病がある方や、処方を受けている方は主治医に相談しましょう。</p></details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">どんなときに受診したほうがいい？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">繰り返し起こって日常生活に支障が出るとき、いつもと違う症状があるときは、内科や、頭痛・めまいを診る診療科（頭痛外来、耳鼻咽喉科など）で相談できます。突然の激しい頭痛、ろれつが回らない、しびれ、強いめまいなどは、すぐ受診してください。</p></details>
+            <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5"><summary class="cursor-pointer text-sm font-black text-slate-100">KIAZの「注意度」は診断ですか？</summary><p class="mt-2 text-xs text-slate-300 leading-relaxed">いいえ。気圧の変化量から機械的に出した目安で、診断ではありません。トップページの「あなたの気象変化と体調の傾向」は、あなた自身の記録の集計で、これも診断ではありません。</p></details>
+
+        </section>
+
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-1.5">
+            <h2 class="font-display text-base text-[#7d49ad]">📚 参考にした情報</h2>
+            <ul class="space-y-1 text-[11px] text-slate-400 leading-relaxed">
+                <li><a class="underline" href="https://weathernews.jp/news/202509/030166/" target="_blank" rel="noopener">台風接近時に知っておきたい 天気痛が楽になる方法（ウェザーニュース／佐藤純 先生 解説）</a></li>
+                <li><a class="underline" href="https://weathernews.jp/news/202405/240255/" target="_blank" rel="noopener">頭痛や肩こりも？ 梅雨時や台風接近時に辛い気象病を改善するセルフケアとは（ウェザーニュース／佐藤純 先生 解説）</a></li>
+            </ul>
+            <p class="text-[11px] text-slate-500">上記を参考に、一般的に紹介されているセルフケアをまとめています。個別の診断・治療の助言ではありません。</p>
+        </section>
+        <section id="emergency" class="rounded-2xl border-2 border-rose-500/50 bg-rose-950/25 p-4 sm:p-5 shadow-lg space-y-2">
             <h2 class="font-display text-lg sm:text-xl text-rose-300">⚠️ こんなときは、すぐ医療機関へ</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-rose-400 shrink-0">●</span><span>これまでにない、突然の激しい頭痛がある</span></li>
@@ -239,5 +346,103 @@
             本ページは現在βテスト版です。内容は一般的なセルフケアの情報であり、医師の診断や治療に代わるものではありません。
         </footer>
     </main>
+<style>
+.lv-tab { padding:.5rem .9rem; border-radius:9999px; font-size:.8rem; font-weight:800; background:#efe6fa; color:#4b2d78; border:1px solid #d9c6f0; }
+.lv-tab[aria-pressed="true"] { background:#6b3fa0; color:#fff; border-color:#6b3fa0; }
+.pick { border:1px solid #e0d0f2; background:#fbf8ff; border-radius:.9rem; padding:.75rem; }
+</style>
+<script>
+(function () {
+  var PICKS = {
+    1: [['🌞','朝の光と、生活リズム','起きる時間をそろえ、朝の光を浴びます。','#c-morning'],['🚶','軽い運動','ウォーキングなど、軽く汗ばむ程度を習慣に。','#c-stretch'],['🥗','3食そろえる','食事を抜かず、水分もこまめに。','#c-food']],
+    2: [['💧','こまめな水分','のどが渇く前に少しずつ飲みます。','#c-food'],['🧘','首・肩のストレッチ','痛くない範囲で、肩まわし・首の横のばし。','#c-stretch'],['👂','くるくる耳マッサージ','耳まわりの血のめぐりを整えます。','#timer']],
+    3: [['🛌','予定に余裕＋早めに休む','詰めこまず、休める時間を先に確保。','#c-plan'],['🛁','ぬるめの入浴','38〜40℃で10〜15分。','#c-bath'],['👂','耳まわりをほぐす・温める','予兆のうちに、早めの対処を。','#timer']],
+    4: [['😴','睡眠を最優先','早めに寝て、起きる時間はそろえます。','#c-sleep'],['📅','予定を動かせるなら動かす','大事な用事は、前後の日にずらせないか考えます。','#c-plan'],['🌬','深呼吸で、からだをゆるめる','吸う4秒・吐く6秒を5回。','#timer']]
+  };
+  var NAMES = { 1:'Lv.1 安定', 2:'Lv.2 注意', 3:'Lv.3 警戒', 4:'Lv.4 要警戒' };
+  var cur = 2, info = null;
+  try { info = JSON.parse(localStorage.getItem('kiaz_today_v1') || 'null'); } catch (e) {}
+  var st = document.getElementById('todayStatus');
+  if (info && info.lv && Date.now() - info.t < 12 * 3600 * 1000) {
+    cur = info.lv;
+    st.innerHTML = 'いまの予報（これから24時間）は <b>' + NAMES[cur] + '</b> です' + (info.place ? '（' + info.place + '）' : '') + '。おすすめを3つ選びました。';
+  } else {
+    st.innerHTML = 'トップページで予報を開くと、今日のレベルに合わせたおすすめがここに出ます。いまは、レベルを選んで見られます。';
+  }
+  function showPicks(lv) {
+    cur = lv;
+    document.querySelectorAll('#lvTabs .lv-tab').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.lv) === lv)); });
+    document.getElementById('todayPicks').innerHTML = PICKS[lv].map(function (p) {
+      return '<a href="' + p[3] + '" class="pick block"><div class="text-2xl leading-none">' + p[0] + '</div><div class="text-sm font-black text-slate-100 mt-1">' + p[1] + '</div><div class="text-xs text-slate-400 mt-0.5 leading-relaxed">' + p[2] + '</div></a>';
+    }).join('');
+  }
+  document.querySelectorAll('#lvTabs .lv-tab').forEach(function (b) { b.addEventListener('click', function () { showPicks(Number(b.dataset.lv)); }); });
+  showPicks(cur);
+
+  var R = {
+    breath: { name: '深呼吸', hint: '背すじをのばして、楽に座ります。鼻から吸い、口からゆっくり吐きます。', phases: function (t) { return (t % 10) < 4 ? '吸って…' : '吐いて…'; } },
+    neck: { name: '首・肩', hint: '痛くない範囲で、ゆっくり。呼吸は止めません。', phases: function (t) { return ['肩を後ろへまわす','頭を右へ倒す','頭を左へ倒す','肩をストンと落とす'][Math.floor(t / 15) % 4]; } },
+    ear: { name: 'くるくる耳', hint: '耳を軽くつまんで、気持ちよい強さで。', phases: function (t) { return ['上へ引っぱる','横へ引っぱる','後ろへ5回まわす'][Math.floor(t / 10) % 3]; } }
+  };
+  var rk = 'breath', timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function selectR(k) {
+    rk = k; stop();
+    document.querySelectorAll('#routineTabs .lv-tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.r === k)); });
+    document.getElementById('routinePhase').textContent = R[k].name;
+    document.getElementById('routineHint').textContent = R[k].hint;
+    document.getElementById('routineTime').textContent = '60';
+    document.getElementById('routineStart').textContent = 'スタート（60秒）';
+  }
+  document.querySelectorAll('#routineTabs .lv-tab').forEach(function (b) { b.addEventListener('click', function () { selectR(b.dataset.r); }); });
+  document.getElementById('routineStart').addEventListener('click', function () {
+    if (timer) { selectR(rk); return; }
+    var t = 0, btn = this; btn.textContent = 'ストップ';
+    document.getElementById('routinePhase').textContent = R[rk].phases(0);
+    timer = setInterval(function () {
+      t++;
+      document.getElementById('routineTime').textContent = String(Math.max(60 - t, 0));
+      if (t >= 60) {
+        stop();
+        document.getElementById('routinePhase').textContent = 'おつかれさまでした';
+        document.getElementById('routineHint').textContent = 'からだの感じを、ゆっくり確かめてみてください。';
+        btn.textContent = 'もう一度（60秒）';
+        try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+      } else { document.getElementById('routinePhase').textContent = R[rk].phases(t); }
+    }, 1000);
+  });
+  selectR('breath');
+
+  var ITEMS = [['light','朝の光を浴びた'],['water','水分をこまめにとった'],['ear','耳まわりをほぐした'],['stretch','首・肩のストレッチをした'],['bath','ぬるめのお風呂（またはシャワーで温めた）'],['early','早めに休んだ'],['caf','カフェイン・お酒を控えめにした']];
+  var KEY = 'kiaz_care_checks_v1';
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(o) { try { var ks = Object.keys(o).sort().slice(-60), n = {}; ks.forEach(function (k) { n[k] = o[k]; }); localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) {} }
+  function drawChecks() {
+    var o = load(), today = ymd(new Date()), mine = o[today] || [];
+    document.getElementById('checkList').innerHTML = ITEMS.map(function (it) {
+      var on = mine.indexOf(it[0]) >= 0;
+      return '<label class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold cursor-pointer ' + (on ? 'bg-[#efe6fa] border-[#6b3fa0] text-[#4b2d78]' : 'bg-slate-950/50 border-slate-800 text-slate-200') + '"><input type="checkbox" data-id="' + it[0] + '" ' + (on ? 'checked' : '') + ' class="w-5 h-5">' + it[1] + '</label>';
+    }).join('');
+    var wk = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var n = (o[ymd(d)] || []).length;
+      wk += '<div class="flex-1"><div class="mx-auto w-full max-w-[34px] rounded-md" style="height:' + (8 + n * 6) + 'px;background:' + (n ? '#9560c0' : '#e0d0f2') + '"></div><div class="text-[10px] text-slate-500 mt-1">' + (i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()) + '<br><b>' + n + '</b>/' + ITEMS.length + '</div></div>';
+    }
+    document.getElementById('checkWeek').innerHTML = wk;
+    document.querySelectorAll('#checkList input').forEach(function (c) {
+      c.addEventListener('change', function () {
+        var o2 = load(), a = o2[today] || [], id = c.dataset.id, ix = a.indexOf(id);
+        if (c.checked && ix < 0) a.push(id);
+        if (!c.checked && ix >= 0) a.splice(ix, 1);
+        o2[today] = a; save(o2); drawChecks();
+      });
+    });
+  }
+  drawChecks();
+})();
+</script>
+
 </body>
 </html>
