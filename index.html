@@ -273,6 +273,46 @@
                         <button id="refreshBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="最新のデータを取得し直す">↻ 更新</button>
                     </div>
 
+                <div class="grid grid-cols-3 items-stretch gap-2 sm:gap-4 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shrink-0 divide-x divide-slate-800/80">
+                        <div>
+                            <div id="heroMaxDropLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">この時間帯の変化幅</div>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <span id="heroMaxDrop" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-100">--</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
+                            </div>
+                            <div id="heroMaxHourly" class="text-[11px] font-medium text-slate-400 mt-0.5">
+                                最大1時間変化: --
+                            </div>
+                        </div>
+
+                        
+
+                        <div class="flex flex-col justify-center pl-2 sm:pl-4">
+                            <div class="text-[11px] text-slate-400">現在の気圧</div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="currentPressure" class="text-lg sm:text-xl font-extrabold text-slate-200">----</span>
+                                <span class="text-[11px] text-slate-400">hPa</span>
+                            </div>
+                            <div id="currentTrend" class="text-[11px] font-semibold text-slate-400">
+                                前時間比: --
+                            </div>
+                        </div>
+
+                        
+
+                        <div class="flex flex-col justify-center pl-2 sm:pl-4">
+                            <div class="text-[11px] text-slate-400">現在の天気・気温</div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="currentWeatherIcon" class="text-xl leading-none">--</span>
+                                <span id="currentTemp" class="text-lg sm:text-xl font-extrabold text-slate-200">--</span>
+                                <span class="text-[11px] text-slate-400">°C</span>
+                            </div>
+                            <div id="currentTempTrend" class="text-[11px] font-semibold text-slate-400">
+                                前時間比: --
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex items-center gap-3">
                         <div id="heroMascot" class="mascot-float shrink-0 w-[84px] sm:w-[136px]"></div>
                         <div class="min-w-0">
@@ -293,47 +333,17 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 md:grid-cols-1 items-stretch gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3 sm:p-4 md:min-w-[200px] shrink-0">
-                    <div>
-                        <div id="heroMaxDropLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">この時間帯の変化幅</div>
-                        <div class="flex items-baseline gap-1 mt-0.5">
-                            <span id="heroMaxDrop" class="text-2xl sm:text-4xl font-black tracking-tight text-slate-100">--</span>
-                            <span class="text-xs sm:text-sm font-bold text-slate-400">hPa</span>
-                        </div>
-                        <div id="heroMaxHourly" class="text-[11px] font-medium text-slate-400 mt-0.5">
-                            最大1時間変化: --
-                        </div>
-                    </div>
-
-                    <div class="hidden md:block md:w-full md:h-px bg-slate-800/90"></div>
-
-                    <div class="flex flex-col justify-center">
-                        <div class="text-[11px] text-slate-400">現在の気圧</div>
-                        <div class="flex items-baseline gap-1">
-                            <span id="currentPressure" class="text-lg sm:text-xl font-extrabold text-slate-200">----</span>
-                            <span class="text-[11px] text-slate-400">hPa</span>
-                        </div>
-                        <div id="currentTrend" class="text-[11px] font-semibold text-slate-400">
-                            前時間比: --
-                        </div>
-                    </div>
-
-                    <div class="hidden md:block md:w-full md:h-px bg-slate-800/90"></div>
-
-                    <div class="flex flex-col justify-center">
-                        <div class="text-[11px] text-slate-400">現在の天気・気温</div>
-                        <div class="flex items-center gap-1.5">
-                            <span id="currentWeatherIcon" class="text-xl leading-none">--</span>
-                            <span id="currentTemp" class="text-lg sm:text-xl font-extrabold text-slate-200">--</span>
-                            <span class="text-[11px] text-slate-400">°C</span>
-                        </div>
-                        <div id="currentTempTrend" class="text-[11px] font-semibold text-slate-400">
-                            前時間比: --
-                        </div>
-                    </div>
-                </div>
             </div>
 
+            <div id="heroNotes" class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 leading-relaxed">
+                <div class="font-bold text-slate-400 mb-0.5">注意書き</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                    <li>注意度は、気圧の変化量から機械的に出した目安で、診断ではありません。</li>
+                    <li>気圧が急に上がる変化も、低下と同じ基準で注意度に含めています。</li>
+                    <li>開始時刻は、気圧が動き始めた時点（最大2時間前）から数えます。レベルはこの時間帯の最大で、1時間ごとの判定とは異なることがあります。</li>
+                    <li>変化幅・気圧・気温は、Open-Meteo の予報値です。予報は外れることがあります。</li>
+                </ul>
+            </div>
         </section>
 
         <!-- 3. 72時間気圧変化グラフ -->
@@ -341,10 +351,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                     <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間予報：気圧と体調注意度</h3>
-                    <p class="text-[11px] text-slate-400">気圧のグラフと、1時間ごとの体調注意度（グラフ下の色帯）を同じ時間軸で表示します。グラフや色帯をタップすると、その時間の詳細が下に出ます。</p>
                 </div>
 
-                <div id="pointInspector" class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+                <div id="pointInspector" class="hidden flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
                     <span id="inspTime" class="font-bold text-slate-200">--/-- --:--</span>
                     <span id="inspWeather" class="text-base leading-none">--</span>
                     <span class="font-extrabold text-slate-100"><span id="inspPressure">----</span> <span class="text-[10px] font-normal text-slate-400">hPa</span></span>
@@ -366,6 +375,7 @@
                 <span id="chartLevelLegend" class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1"></span>
             </div>
 
+            <div id="hourDetail" class="mb-3 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-sm text-slate-300">グラフか色帯をタップすると、その時間の気圧・変化量・変化方向・注意度が表示されます。</div>
             <div class="flex items-center gap-2 mb-2 sm:hidden" role="group" aria-label="表示する時間帯">
                 <span class="text-xs font-bold text-slate-300">表示位置</span>
                 <button type="button" id="rangeNowBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">いま〜24時間</button>
@@ -381,14 +391,6 @@
                 </div>
                 <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1 text-center">← グラフと色帯は横にスワイプできます（気圧・気温の目盛りは左右に固定）→</p>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-2">
-                <span class="font-bold text-slate-300">色帯の見かた</span>
-                <span><b class="text-rose-500">▼</b> 気圧が下がる</span><span><b class="text-sky-700">▲</b> 気圧が上がる</span><span><b>→</b> ほぼ安定</span>
-                <span>色＝注意度Lv.1〜4（濃いほど注意）</span>
-            </div>
-            <div id="hourDetail" class="mt-3 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-sm text-slate-300">グラフか色帯をタップすると、その時間の気圧・変化量・変化方向・注意度が表示されます。</div>
-            <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">※ 注意度は、気圧の変化量から機械的に出した目安で、医学的な診断ではありません。体調の感じ方には個人差があります。24時間より先の予報ほど外れやすくなります。</p>
             <div class="mt-5 pt-4 border-t border-slate-800">
             
             
@@ -403,6 +405,16 @@
                     <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
                 </div>
                                 </div>
+            <div class="mt-5 pt-3 border-t border-slate-800 text-[11px] text-slate-500 leading-relaxed">
+                <div class="font-bold text-slate-400 mb-1">見かた・注意書き</div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1.5 text-slate-400"><span><b class="text-rose-500">▼</b> 気圧が下がる</span><span><b class="text-sky-700">▲</b> 気圧が上がる</span><span><b>→</b> ほぼ安定</span><span>色＝注意度Lv.1〜4（濃いほど注意）</span></div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                    <li>気圧のグラフと、1時間ごとの注意度（色帯）は、同じ時間軸です。タップすると、その時間の詳細が上に出ます。</li>
+                    <li>グラフと色帯は横にスワイプできます（気圧・気温の目盛りは左右に固定）。</li>
+                    <li>注意度は、気圧の変化量から機械的に出した目安で、医学的な診断ではありません。体調の感じ方には個人差があります。</li>
+                    <li>24時間より先は長期予報で、外れやすくなります。</li>
+                </ul>
+            </div>
         </section>
 
 
@@ -1808,7 +1820,7 @@
             els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
-                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>${isRise ? '<span class="block mt-1 text-[11px] font-medium text-slate-400">※ 気圧が急に上がる変化も、低下と同じ基準で注意度に含めています（目安）。</span>' : ''}<span class="block mt-1 text-[10px] font-medium text-slate-500">※ 開始時刻は、気圧が動き始めた時点（最大2時間前）から数えます。レベルはこの時間帯の最大で、下のマスは1時間ごとの判定です。</span>`;
+                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>`;
                 const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
                 els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
                 els.heroActionText.textContent = meta.action;
