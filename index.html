@@ -406,6 +406,25 @@
         </section>
 
 
+        <!-- 1.5 3日間の体調注意度マップ -->
+        <section id="sec-map" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="mb-3">
+                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 日ごとの体調注意度マップ（72時間）</h3>
+                <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
+            </div>
+            <div id="dayMapContainer" class="space-y-3">
+                <div class="text-center py-4 text-sm text-slate-500">データを読み込み中...</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[10px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f58fc0"></i>Lv.4 要警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#c79af0"></i>Lv.3 警戒</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>灰色＝すでに過ぎた時間／72時間より先</span>
+                <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル（スマホは3時間ごとの最大）</span>
+            </div>
+        </section>
+
         <!-- 2. 判定基準ガイド＆感度切り替え（折りたたみ） -->
         <details id="guideDetails" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <summary class="cursor-pointer flex items-center justify-between gap-2">
@@ -460,24 +479,6 @@
             </div>
         </details>
 
-        <!-- 1.5 3日間の体調注意度マップ -->
-        <section id="sec-map" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <div class="mb-3">
-                <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🗓️ 日ごとの体調注意度マップ（72時間）</h3>
-                <p class="text-[11px] text-slate-400">1時間ごとの色で「いつ気をつけたいか」がひと目でわかります</p>
-            </div>
-            <div id="dayMapContainer" class="space-y-3">
-                <div class="text-center py-4 text-sm text-slate-500">データを読み込み中...</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[10px] text-slate-500">
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#f58fc0"></i>Lv.4 要警戒</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#c79af0"></i>Lv.3 警戒</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#d9cffb"></i>Lv.2 注意</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#b8ecd0"></i>Lv.1 安定</span>
-                <span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded" style="background:#e9e0f3"></i>灰色＝すでに過ぎた時間／72時間より先</span>
-                <span class="inline-flex items-center gap-1">マスの数字＝注意度レベル（スマホは3時間ごとの最大）</span>
-            </div>
-        </section>
 
         <!-- 1.2 体調のクイック記録 -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
@@ -512,7 +513,6 @@
                     <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">今の気圧配置（高気圧・低気圧・前線）を、気象庁の天気図で確認できます。</p>
                 </div>
             </div>
-            <div id="weatherNotice" class="mt-3"></div>
             <div id="wxChartBox" class="hidden mt-3">
                 <a id="wxChartLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener">
                     <img id="wxChartImg" alt="実況天気図（気象庁）" referrerpolicy="no-referrer" class="w-full rounded-xl border border-slate-800 bg-white">
@@ -520,6 +520,8 @@
                 <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
             </div>
             <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
+            <p id="wxChartLoading" class="mt-3 text-[11px] text-slate-500">天気図を読み込み中…</p>
+            <div id="weatherNotice" class="mt-3"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                 <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
                     <span class="text-xl leading-none">🗺️</span>
@@ -1701,7 +1703,7 @@
             const now = rainNow ? '今は雨が降っている見込みです。' : '';
             els.weatherNotice.innerHTML = `
                 <div class="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}">
-                    <span class="font-black">${icon} 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
+                    <span class="font-black">${icon} ⚠ 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
                     <div class="text-[11px] opacity-80 mt-0.5">${now}上の表と同じ3時間ごとの枠では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
                 </div>`;
         }
@@ -1725,7 +1727,7 @@
                 tries.push({ d, url: `https://www.data.jma.go.jp/fcd/yoho/data/wxchart/quick/${ym}/SPAS_COLOR_${ymdhm}00.png` });
             }
             const tryNext = (i) => {
-                if (i >= tries.length) { fail.classList.remove('hidden'); return; }
+                if (i >= tries.length) { fail.classList.remove('hidden'); const ld = document.getElementById('wxChartLoading'); if (ld) ld.classList.add('hidden'); return; }
                 const { d, url } = tries[i];
                 const probe = new Image();
                 probe.referrerPolicy = 'no-referrer';
@@ -1733,7 +1735,7 @@
                     img.src = probe.src;
                     const jst = new Date(d.getTime() + 9 * 3600 * 1000);
                     cap.textContent = `実況天気図 ${jst.getUTCMonth() + 1}/${jst.getUTCDate()} ${pad(jst.getUTCHours())}時（日本時間）／ 出典: 気象庁`;
-                    if (card) card.classList.remove('hidden');
+                    box.classList.remove('hidden'); { const ld = document.getElementById('wxChartLoading'); if (ld) ld.classList.add('hidden'); }
                     const mb = document.getElementById('jmaMapLink'); if (mb) mb.classList.add('hidden');
                     fail.classList.add('hidden');
                 };
