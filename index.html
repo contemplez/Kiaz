@@ -491,8 +491,8 @@
             <div class="flex items-start gap-3">
                 <span class="text-2xl leading-none mt-0.5">🗺️</span>
                 <div class="min-w-0">
-                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図と警報を確認</h2>
-                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">気圧が下がる日は、曇りとは限らず、大雨や雷になることもあります。警報・注意報は気象庁の最新情報で確認してください。</p>
+                    <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">天気図</h2>
+                    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed mt-0.5">今の気圧配置（高気圧・低気圧・前線）を、気象庁の天気図で確認できます。</p>
                 </div>
             </div>
             <div id="weatherNotice" class="mt-3"></div>
@@ -503,14 +503,10 @@
                 <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
             </div>
             <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                 <a id="jmaMapLink" href="https://www.jma.go.jp/bosai/weather_map/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
                     <span class="text-xl leading-none">🗺️</span>
                     <span class="min-w-0"><span class="block text-xs sm:text-sm font-black text-slate-100">天気図</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
-                </a>
-                <a id="jmaWarnLink" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
-                    <span class="text-xl leading-none">⚠️</span>
-                    <span class="min-w-0"><span id="jmaWarnLabel" class="block text-xs sm:text-sm font-black text-slate-100 break-words">警報・注意報</span><span class="block text-[10px] text-slate-500">気象庁で開く</span></span>
                 </a>
                 <a id="jmaRadarLink" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3.5 py-3 transition">
                     <span class="text-xl leading-none">☔</span>
@@ -532,8 +528,10 @@
                     <div id="moonTodayAge" class="text-[11px] text-slate-400">--</div>
                 </div>
             </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1"><span class="text-rose-400">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-sky-700">土</span></div>
             <div id="moonWeek" class="grid grid-cols-7 gap-1 text-center"></div>
-            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">月齢は計算による目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
+            <div id="moonEvents" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
+            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">下の数字は月齢（新月からの日数）です。30日分を計算で出した目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
         </section>
             </div>
 
@@ -841,8 +839,6 @@
             selectedLocationSub: document.getElementById('selectedLocationSub'),
             heroMascot: document.getElementById('heroMascot'),
             weatherNotice: document.getElementById('weatherNotice'),
-            jmaWarnLink: document.getElementById('jmaWarnLink'),
-            jmaWarnLabel: document.getElementById('jmaWarnLabel'),
             dayMapContainer: document.getElementById('dayMapContainer'),
             locationModal: document.getElementById('locationModal'),
             closeLocationModalBtn: document.getElementById('closeLocationModalBtn'),
@@ -985,12 +981,6 @@
         };
 
         function updateJmaLinks() {
-            const pref = state.location.admin1 || '';
-            const code = JMA_OFFICE_CODES[pref];
-            els.jmaWarnLink.href = code
-                ? `https://www.jma.go.jp/bosai/warning/#area_type=offices&area_code=${code}&lang=ja`
-                : 'https://www.jma.go.jp/bosai/warning/';
-            els.jmaWarnLabel.textContent = pref ? `${pref}の警報・注意報` : '警報・注意報';
         }
 
         function updateLocationLabels() {
@@ -1854,13 +1844,32 @@
             document.getElementById('moonTodayName').textContent = '今日は ' + MOON_NAMES[i0];
             document.getElementById('moonTodayAge').textContent = '月齢 ' + m0.age.toFixed(1);
             let html = '';
-            for (let i = 0; i < 7; i++) {
+            const evs = [];
+            const first = new Date(base.getTime());
+            for (let b0 = 0; b0 < first.getDay(); b0++) html += '<div></div>';
+            let prevIdx = -1;
+            for (let i = 0; i < 30; i++) {
                 const d = new Date(base.getTime() + i * 86400000);
                 const m = moonAgeAt(d.getTime());
                 const idx = moonPhaseIndex(m.frac);
                 const ic = (idx === 1 && m.age >= 3.5) ? '🌙' : MOON_ICONS[idx];
-                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60' : 'bg-slate-850'}"><div class="text-[10px] text-slate-400">${i === 0 ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()}</div><div class="text-xl leading-tight">${ic}</div><div class="text-[9px] text-slate-500">月齢${m.age.toFixed(0)}</div></div>`;
+                const wd = d.getDay();
+                const ds = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+                const kb = moonCycle(ds).last.k;
+                let key = false;
+                for (let kk = kb - 1; kk <= kb + 2.5; kk += 0.5) {
+                    const t = truePhaseMs(kk);
+                    if (t >= ds && t < ds + 86400000) {
+                        key = true;
+                        const tm = new Date(t);
+                        evs.push(`${d.getMonth() + 1}/${d.getDate()} ${tm.getHours()}:${String(tm.getMinutes()).padStart(2, '0')} ${Math.abs(kk % 1) > 0.25 ? '🌕 満月' : '🌑 新月'}`);
+                    }
+                }
+                const head = (i === 0 || d.getDate() === 1) ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getDate()}`;
+                html += `<div class="rounded-xl py-1.5 ${i === 0 ? 'bg-indigo-950/60 ring-2 ring-[#9560c0]' : (key ? 'bg-amber-100/60' : 'bg-slate-850')}"><div class="text-[11px] font-bold ${wd === 0 ? 'text-rose-400' : (wd === 6 ? 'text-sky-700' : 'text-slate-400')}">${i === 0 ? '今日' : head}</div><div class="text-xl leading-tight">${ic}</div><div class="text-[10px] text-slate-500">${m.age.toFixed(0)}</div></div>`;
             }
+            const evBox = document.getElementById('moonEvents');
+            if (evBox) evBox.innerHTML = evs.map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-850 border border-slate-800 font-bold text-slate-200">${t}</span>`).join('');
             box.innerHTML = html;
             const f = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate(); };
             document.getElementById('moonNext').innerHTML = `次の満月 <b class="text-slate-200">${f(m0.nextFullMs)}</b><br>次の新月 <b class="text-slate-200">${f(m0.nextNewMs)}</b>`;
