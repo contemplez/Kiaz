@@ -376,15 +376,12 @@
                 <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
             </div>
             <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
-        </section>
-
-        <!-- 3.1 このほかに気圧が動く時間帯 -->
-        <section id="sec-others" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            <div class="mt-5 pt-4 border-t border-slate-800">
             
             
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div>
-                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">このほかに気圧が動く時間帯</h3>
+                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">72時間で気圧が動く時間帯</h3>
                         <p class="text-[11px] text-slate-400">上の「特に注意したい時間帯」以外の Lv.2（注意）以上の低下・上昇を、時系列で表示（気圧の上昇も低下と同じ基準で判定）</p>
                     </div>
                     <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
@@ -392,7 +389,9 @@
                 <div id="timelineContainer" class="space-y-3">
                     <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
                 </div>
-                    </section>
+                                </div>
+        </section>
+
 
         <!-- 1.2 体調のクイック記録 -->
         <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
