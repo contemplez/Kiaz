@@ -283,6 +283,7 @@
                             <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
                                 しばらくお待ちください
                             </h2>
+                            <div id="hero24h" class="mt-3"></div>
                         </div>
                     </div>
 
@@ -333,28 +334,6 @@
                 </div>
             </div>
 
-            <!-- 3日間で気圧が大きく動く時間帯（ヒーローカードと一体） -->
-            <div class="mt-5 pt-4 border-t border-slate-700">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <div>
-                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">このほかに気圧が動く時間帯</h3>
-                        <p class="text-[11px] text-slate-400">上の「特に注意したい時間帯」以外の Lv.2（注意）以上の低下・上昇を、時系列で表示（気圧の上昇も低下と同じ基準で判定）</p>
-                    </div>
-                    <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
-                </div>
-                <div id="timelineContainer" class="space-y-3">
-                    <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1.2 体調のクイック記録 -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
-            <div class="flex items-center justify-between gap-2 mb-2">
-                <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
-                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
-            </div>
-            <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
         </section>
 
         <!-- 3. 72時間気圧変化グラフ -->
@@ -397,6 +376,31 @@
                 <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
             </div>
             <p class="text-[10px] text-slate-500 mt-1 text-center">← グラフ部分は横にスワイプ／スクロールできます（気圧・気温の目盛りは左右に固定）→</p>
+        </section>
+
+        <!-- 3.1 このほかに気圧が動く時間帯 -->
+        <section id="sec-others" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
+            
+            
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">このほかに気圧が動く時間帯</h3>
+                        <p class="text-[11px] text-slate-400">上の「特に注意したい時間帯」以外の Lv.2（注意）以上の低下・上昇を、時系列で表示（気圧の上昇も低下と同じ基準で判定）</p>
+                    </div>
+                    <span id="alertCountBadge" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0件</span>
+                </div>
+                <div id="timelineContainer" class="space-y-3">
+                    <div class="text-center py-6 text-sm text-slate-500">データを読み込み中...</div>
+                </div>
+                    </section>
+
+        <!-- 1.2 体調のクイック記録 -->
+        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
+                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
+            </div>
+            <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
         </section>
 
         <!-- 2. 判定基準ガイド＆感度切り替え（折りたたみ） -->
@@ -476,12 +480,13 @@
         <section id="sec-weather" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌤️ 天気と気温の変化</h3>
-                <p class="text-[11px] text-slate-400">日ごとのまとめと、3時間ごとの天気・気温・雨量（Open-Meteo）</p>
+                <p class="text-[11px] text-slate-400">3時間ごとの天気・気温・雨量（過ぎた時間は薄く表示）、日ごとのまとめ、日の出・日の入、満潮・干潮（沿岸のみ）</p>
             </div>
             <div class="overflow-x-auto -mx-1 px-1 pb-1 mb-3">
                 <div id="wxStrip" class="flex gap-1.5 min-w-max sm:min-w-full"></div>
             </div>
             <div id="wxDaySummary" class="space-y-2 mb-3"></div>
+            <div id="wxTides" class="hidden rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5 mb-3"></div>
             <p class="text-[10px] text-slate-500 mt-2">各列は「その時刻からの3時間」。雨量はその3時間の合計(mm)です。日ごとのまとめは未明(0〜6時)・朝(6〜12時)・昼(12〜18時)・夜(18〜24時)の天気で、雨が降る時間帯があれば反映します。「済」はすでに過ぎた時間です。</p>
         </section>
 
@@ -1440,7 +1445,7 @@
             }
 
             const { lat, lon } = state.location;
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m,precipitation&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m,precipitation&daily=sunrise,sunset&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
 
             try {
                 const r = await fetchWithCache('fc', lat, lon, url);
@@ -1469,7 +1474,10 @@
 
             const now = new Date();
             const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
-            const startWindow = currentHourStart - (6 * 3600 * 1000);
+            const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startWindow = Math.min(currentHourStart - (6 * 3600 * 1000), midnight);
+            state.daily = {};
+            try { (data.daily.time || []).forEach((d, i) => { state.daily[d] = { sunrise: data.daily.sunrise[i], sunset: data.daily.sunset[i] }; }); } catch (e) {}
             const endWindow = currentHourStart + (72 * 3600 * 1000);
 
             const items = [];
@@ -1580,7 +1588,10 @@
             renderHeroCard(forecast72h, events);
             renderWeatherNotice(forecast72h);
             renderDayMap(forecast72h);
-            renderWeatherTimeline(forecast72h);
+            const midnightMs = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+            const todayPast = enriched.filter(d => !d.isFutureOrNow && d.time.getTime() >= midnightMs);
+            renderWeatherTimeline(todayPast.concat(forecast72h));
+            loadTides();
             renderTimeline(events);
             renderChart(forecast72h);
 
@@ -1712,7 +1723,21 @@
             tryNext(0);
         }
 
+        function renderHero24h(data) {
+            const box = document.getElementById('hero24h');
+            if (!box) return;
+            const pts = data.slice(0, 25);
+            if (!pts.length) { box.innerHTML = ''; return; }
+            const cells = pts.map((p, i) => `<div class="h-7 flex items-center justify-center text-[10px] font-black ${i === 0 ? 'ring-2 ring-[#6b3fa0] z-10' : ''}" style="background:${CELL_COLORS[p.level]};color:#3b2160" title="${p.time.getHours()}時 Lv.${p.level}">${p.level}</div>`).join('');
+            const labels = pts.map((p, i) => `<div class="text-[10px] text-slate-500 leading-none pt-1 text-center overflow-visible whitespace-nowrap">${(i === 0) ? 'いま' : (p.time.getHours() % 6 === 0 ? p.time.getHours() + '時' : '')}</div>`).join('');
+            const mx = Math.max(...pts.map(p => p.level));
+            box.innerHTML = `<div class="text-[11px] sm:text-xs font-bold text-slate-300 mb-1">1時間ごとの注意度（色と数字＝Lv.）</div>
+                <div class="grid overflow-hidden rounded-lg" style="grid-template-columns:repeat(${pts.length},minmax(0,1fr))">${cells}</div>
+                <div class="grid" style="grid-template-columns:repeat(${pts.length},minmax(0,1fr))">${labels}</div>
+                <div class="text-[11px] text-slate-500 mt-1">24時間のうち最も高いレベル: <b class="text-slate-200">Lv.${mx}</b></div>`;
+        }
         function renderHeroCard(data, events) {
+            renderHero24h(data);
             if (!data.length) return;
             const nowPt = data[0];
 
@@ -2047,6 +2072,8 @@
                 const sm = daySummary(g.pts);
                 const firstH = g.pts[0].time.getHours(), lastH = g.pts[g.pts.length - 1].time.getHours();
                 const note = (di === 0 && firstH > 0) ? `${firstH}時〜` : ((di === days.length - 1 && lastH < 23) ? `〜${lastH + 1}時` : '');
+                const ymd = `${g.date.getFullYear()}-${String(g.date.getMonth() + 1).padStart(2, '0')}-${String(g.date.getDate()).padStart(2, '0')}`;
+                const sun = (state.daily && state.daily[ymd]) ? `<div class="text-[11px] text-slate-500 mt-0.5">🌅 日の出 ${String(state.daily[ymd].sunrise).slice(11, 16)}　🌇 日の入 ${String(state.daily[ymd].sunset).slice(11, 16)}</div>` : '';
                 const slotNames = ['未明', '朝', '昼', '夜'];
                 const slotHtml = sm.slots.map((sl, k) => `<div class="text-center flex-1 min-w-0"><div class="text-3xl sm:text-4xl leading-none">${sl.cat ? wxIcon(sl.cat, sl.a + 3) : '<span class="opacity-0">·</span>'}</div><div class="text-[11px] text-slate-500 mt-1">${slotNames[k]}</div></div>`).join('');
                 const rainTxt = rain >= 0.1 ? `<span class="text-sky-700 font-bold">☔ ${rain.toFixed(1)}mm</span>` : '<span class="text-slate-500">雨なし</span>';
@@ -2054,8 +2081,9 @@
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5">
                         <div class="flex items-baseline justify-between gap-2">
                             <div class="text-sm font-black text-slate-100">${label}${note ? `<span class="ml-1 text-[11px] font-medium text-slate-500">${note}</span>` : ''}</div>
-                            <div class="text-xs leading-snug text-right shrink-0"><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span><span class="ml-2 text-[11px]">${rainTxt}</span></div>
+                            ${sun ? '' : ''}<div class="text-xs leading-snug text-right shrink-0"><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span><span class="ml-2 text-[11px]">${rainTxt}</span></div>
                         </div>
+                        ${sun}
                         <div class="flex items-stretch gap-1 my-1.5">${slotHtml}</div>
                         <div class="text-sm font-bold text-slate-200 leading-tight">${sm.text}${rainMax >= 0.1 ? `<span class="ml-2 text-[11px] font-medium text-slate-500">最大 ${rainMax.toFixed(1)}mm/h</span>` : ''}</div>
                     </div>`;
@@ -2075,9 +2103,12 @@
                     ? `<div class="text-[10px] font-black text-[#7d49ad] whitespace-nowrap">${pt.time.getMonth() + 1}/${pt.time.getDate()}(${WD[pt.time.getDay()]})</div>`
                     : '<div class="text-[10px]">&nbsp;</div>';
                 lastDay = dayKey;
+                const nowMs = Date.now();
+                const isPast = pt.time.getTime() + 3 * 3600000 <= nowMs;
+                const isNow = !isPast && pt.time.getTime() <= nowMs;
                 const rainCls = rain >= 3 ? 'bg-sky-200 text-sky-900' : (rain >= 0.1 ? 'bg-sky-100 text-sky-800' : 'text-slate-500');
                 html += `
-                    <div class="flex-1 min-w-[52px] text-center rounded-xl bg-slate-950/60 border border-slate-800/80 py-1.5 ${h === 0 ? 'ml-1.5' : ''}">
+                    <div ${isNow ? 'data-now="1"' : ''} class="flex-1 min-w-[52px] text-center rounded-xl bg-slate-950/60 border ${isNow ? 'border-[#6b3fa0] ring-2 ring-[#6b3fa0]/40' : 'border-slate-800/80'} py-1.5 ${h === 0 ? 'ml-1.5' : ''} ${isPast ? 'opacity-60' : ''}">
                         ${dayHead}
                         <div class="text-[11px] text-slate-400">${String(h).padStart(2, '0')}時</div>
                         <div class="text-2xl leading-tight my-0.5" title="${info.text}">${info.icon}</div>
@@ -2086,6 +2117,43 @@
                     </div>`;
             });
             strip.innerHTML = html;
+            const nowCell = strip.querySelector('[data-now]');
+            if (nowCell && strip.parentElement) strip.parentElement.scrollLeft = Math.max(0, nowCell.offsetLeft - 8);
+        }
+
+        // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾う。沿岸以外は表示しない
+        async function loadTides() {
+            const box = document.getElementById('wxTides');
+            if (!box) return;
+            box.classList.add('hidden');
+            if (state.isDemoMode) return;
+            const { lat, lon } = state.location;
+            try {
+                const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+                const r = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&forecast_days=4&timezone=Asia%2FTokyo`, { signal: ctl.signal });
+                clearTimeout(to);
+                if (!r.ok) return;
+                const j = await r.json();
+                const T = j.hourly && j.hourly.time, H = j.hourly && j.hourly.sea_level_height_msl;
+                if (!T || !H || H.filter(v => v !== null).length < 24) return;
+                const ex = [];
+                for (let i = 1; i < H.length - 1; i++) {
+                    if (H[i] === null || H[i - 1] === null || H[i + 1] === null) continue;
+                    if (H[i] > H[i - 1] && H[i] >= H[i + 1]) ex.push({ t: T[i], type: '満潮', h: H[i] });
+                    else if (H[i] < H[i - 1] && H[i] <= H[i + 1]) ex.push({ t: T[i], type: '干潮', h: H[i] });
+                }
+                if (!ex.length) return;
+                const byDay = {};
+                ex.forEach(e => { const d = e.t.slice(0, 10); (byDay[d] = byDay[d] || []).push(e); });
+                const WDN = ['日', '月', '火', '水', '木', '金', '土'];
+                const rows = Object.keys(byDay).slice(0, 3).map(d => {
+                    const dt = new Date(d + 'T12:00:00');
+                    const items = byDay[d].map(e => `<span class="whitespace-nowrap ${e.type === '満潮' ? 'text-sky-800' : 'text-slate-600'}">${e.type === '満潮' ? '▲満潮' : '▽干潮'} <b>${e.t.slice(11, 16)}</b></span>`).join('<span class="mx-1.5 text-slate-300">|</span>');
+                    return `<div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"><span class="text-xs font-black text-slate-100 w-16 shrink-0">${dt.getMonth() + 1}/${dt.getDate()}(${WDN[dt.getDay()]})</span><span class="text-xs">${items}</span></div>`;
+                }).join('');
+                box.innerHTML = `<div class="text-sm font-black text-slate-100 mb-1.5">🌊 満潮・干潮（目安）</div><div class="space-y-1">${rows}</div><div class="text-[10px] text-slate-500 mt-1.5">海面高度の予測モデルから計算した目安です（Open-Meteo）。釣りや海に入る際は、気象庁・海上保安庁の潮汐表で確認してください。</div>`;
+                box.classList.remove('hidden');
+            } catch (e) { /* 沿岸でない・通信できない場合は表示しない */ }
         }
 
         if (typeof Chart !== 'undefined' && Chart.Tooltip && Chart.Tooltip.positioners) {
