@@ -506,7 +506,7 @@
         <section id="sec-weather" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
             <div class="mb-3">
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">🌤️ 天気と気温の変化</h3>
-                <p class="text-[11px] text-slate-400">3時間ごとの天気・気温・雨量（過ぎた時間は薄く表示）、日ごとのまとめ、日の出・日の入</p>
+                <p class="text-[11px] text-slate-400">3時間ごとの天気・気温・降水確率・雨量（過ぎた時間は薄く表示。降水確率はOpen-Meteoの予報値で、気象庁の発表とは異なる目安です）、日ごとのまとめ、日の出・日の入</p>
             </div>
             <div class="overflow-x-auto -mx-1 px-1 pb-1 mb-3">
                 <div id="wxStrip" class="flex gap-1.5 min-w-max sm:min-w-full"></div>
@@ -1412,7 +1412,7 @@
         }
 
         // ---------- 気象データ取得（自動再試行・端末内キャッシュ・取得時刻） ----------
-        const DATA_CACHE_PREFIX = 'kiaz_cache_v1_';
+        const DATA_CACHE_PREFIX = 'kiaz_cache_v2_';
         const DATA_CACHE_MAX_AGE = 24 * 3600 * 1000;
         function cacheKeyFor(kind, lat, lon) { return `${DATA_CACHE_PREFIX}${kind}_${Number(lat).toFixed(2)}_${Number(lon).toFixed(2)}`; }
         function readDataCache(key) {
@@ -1478,7 +1478,7 @@
             }
 
             const { lat, lon } = state.location;
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m,precipitation&daily=sunrise,sunset&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=pressure_msl,weather_code,temperature_2m,precipitation,precipitation_probability&daily=sunrise,sunset&past_days=1&forecast_days=4&timezone=Asia%2FTokyo`;
 
             try {
                 const r = await fetchWithCache('fc', lat, lon, url);
@@ -1504,6 +1504,7 @@
             const codes = data.hourly.weather_code;
             const temps = data.hourly.temperature_2m;
             const precs = data.hourly.precipitation;
+            const pops = data.hourly.precipitation_probability;
 
             const now = new Date();
             const currentHourStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
@@ -1524,7 +1525,8 @@
                         pressure: Number(pressures[i].toFixed(1)),
                         weatherCode: codes[i] ?? 1,
                         temp: temps[i] ?? 15,
-                        precip: precs ? (precs[i] ?? 0) : 0
+                        precip: precs ? (precs[i] ?? 0) : 0,
+                        pop: pops && pops[i] !== null && pops[i] !== undefined ? pops[i] : null
                     });
                 }
             }
@@ -2107,6 +2109,8 @@
                 const hi = Math.max(...temps), lo = Math.min(...temps);
                 const rain = g.pts.reduce((a, p) => a + (p.precip || 0), 0);
                 const rainMax = Math.max(...g.pts.map(p => p.precip || 0));
+                const popVals = g.pts.map(p => p.pop).filter(v => v !== null && v !== undefined);
+                const popMax = popVals.length ? Math.max(...popVals) : null;
                 const label = formatDayLabel(g.date);
                 const sm = daySummary(g.pts);
                 const firstH = g.pts[0].time.getHours(), lastH = g.pts[g.pts.length - 1].time.getHours();
@@ -2120,7 +2124,7 @@
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2.5">
                         <div class="flex items-baseline justify-between gap-2">
                             <div class="text-sm font-black text-slate-100">${label}${note ? `<span class="ml-1 text-[11px] font-medium text-slate-500">${note}</span>` : ''}</div>
-                            ${sun ? '' : ''}<div class="text-xs leading-snug text-right shrink-0"><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span><span class="ml-2 text-[11px]">${rainTxt}</span></div>
+                            ${sun ? '' : ''}<div class="text-xs leading-snug text-right shrink-0"><span class="font-black text-rose-400">${hi.toFixed(0)}°</span><span class="text-slate-500"> / </span><span class="font-black text-sky-700">${lo.toFixed(0)}°</span><span class="ml-2 text-[11px]">${rainTxt}</span>${popMax !== null ? `<span class="ml-2 text-[11px] font-bold text-sky-800">☔最大${popMax}%</span>` : ''}</div>
                         </div>
                         ${sun}
                         <div class="flex items-stretch gap-1 my-1.5">${slotHtml}</div>
@@ -2135,6 +2139,9 @@
                 const h = pt.time.getHours();
                 const idx = data.indexOf(pt);
                 const rain = data.slice(idx, idx + 3).reduce((a, p) => a + (p.precip || 0), 0);
+                const pops3 = data.slice(idx, idx + 3).map(p => p.pop).filter(v => v !== null && v !== undefined);
+                const pop3 = pops3.length ? Math.max(...pops3) : null;
+                const popCls = pop3 === null ? 'text-slate-400' : (pop3 >= 60 ? 'text-sky-900 bg-sky-200' : (pop3 >= 30 ? 'text-sky-800 bg-sky-100' : 'text-slate-500'));
                 const sc = slotCat(data.slice(idx, idx + 3));
                 const info = { icon: wxIcon(sc, h), text: WX_NAME[sc] };
                 const dayKey = keyOf(pt.time);
@@ -2152,7 +2159,8 @@
                         <div class="text-[11px] text-slate-400">${String(h).padStart(2, '0')}時</div>
                         <div class="text-2xl leading-tight my-0.5" title="${info.text}">${info.icon}</div>
                         <div class="text-sm font-black text-slate-100">${pt.temp.toFixed(0)}°</div>
-                        <div class="mt-1 mx-1 rounded-md text-[10px] font-bold py-0.5 ${rainCls}">${rain >= 0.1 ? rain.toFixed(1) + 'mm' : '–'}</div>
+                        <div class="mt-1 mx-1 rounded-md text-[10px] font-bold py-0.5 ${popCls}" title="降水確率（目安）">☔${pop3 === null ? '–' : pop3 + '%'}</div>
+                        <div class="mt-0.5 mx-1 rounded-md text-[10px] font-bold py-0.5 ${rainCls}">${rain >= 0.1 ? rain.toFixed(1) + 'mm' : '–'}</div>
                     </div>`;
             });
             strip.innerHTML = html;
@@ -2324,6 +2332,8 @@
                     <div>1時間 <b class="text-slate-100 text-sm">${sg(pt.diff1h)}</b></div>
                     <div>3時間 <b class="text-slate-100 text-sm">${sg(pt.diff3h)}</b></div>
                     <div>6時間 <b class="text-slate-100 text-sm">${sg(pt.diff6h)}</b></div>
+                    <div>降水確率 <b class="text-slate-100 text-sm">${pt.pop === null || pt.pop === undefined ? '–' : pt.pop + '%'}</b></div>
+                    <div>気温 <b class="text-slate-100 text-sm">${pt.temp.toFixed(0)}</b>°C</div>
                 </div>
                 <div class="mt-1.5 text-sm font-bold ${di.cls}">${di.arrow} ${di.text}</div>
                 <div class="text-xs text-slate-500 mt-0.5">${meta.action}</div>`;
