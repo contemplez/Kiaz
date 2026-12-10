@@ -80,7 +80,12 @@
         details[open] .close-label { display: inline; }
         details[open] .open-label { display: none; }
         /* ---- 読みやすさ・ナビ ---- */
-        .nav-pill { padding: .35rem .8rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
+        .hdr-logo, .hdr-row { transition: height .15s, padding .15s; }
+        body.scrolled .hdr-logo { height: 1.75rem; }
+        body.scrolled .hdr-tag { display: none; }
+        body.scrolled .hdr-row { padding-top: .25rem; padding-bottom: .25rem; }
+        body.scrolled .nav-pill { padding-top: .15rem; padding-bottom: .15rem; }
+        .nav-pill { padding: .25rem .75rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
         .nav-pill:hover { background: #e2d1f5; }
         section[id], details[id] { scroll-margin-top: 7.5rem; }
         .text-\[10px\] { font-size: 12px !important; line-height: 1.55; }
@@ -116,14 +121,14 @@
 
     <!-- ヘッダーバー -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
-        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="hdr-row max-w-4xl mx-auto px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="h-11 sm:h-14 w-auto shrink-0">
+                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="hdr-logo h-9 sm:h-14 w-auto shrink-0">
                         <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#efe6fa] text-[#6b3fa0] border border-[#cdb6e6]">β版</span>
                     </h1>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 leading-tight">気圧チェック・気圧と体調の目安</p>
+                    <p class="hdr-tag hidden sm:block text-[11px] text-slate-400 mt-1 leading-tight">気圧チェック・気圧と体調の目安</p>
                 </div>
             </div>
 
@@ -151,7 +156,7 @@
             </div>
         </div>
         <nav id="sectionNav" class="border-t border-slate-800/60" aria-label="ページ内メニュー">
-            <div class="max-w-4xl mx-auto px-4 py-1.5 flex gap-1.5 overflow-x-auto text-xs font-bold whitespace-nowrap custom-scrollbar">
+            <div class="max-w-4xl mx-auto px-4 py-1 flex gap-1.5 overflow-x-auto text-xs font-bold whitespace-nowrap custom-scrollbar">
                 <a href="#heroCard" class="nav-pill">いま</a>
                 <a href="#sec-chart" class="nav-pill">グラフ</a>
                 <a href="#sec-map" class="nav-pill">日ごとの予報</a>
@@ -177,6 +182,10 @@
             </div>
 
             <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scrollbar">
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
+                    <span class="text-[11px] text-slate-400 min-w-0">いま表示中の地点をお気に入りに登録すると、トップからワンタップで切り替えられます。</span>
+                    <button id="favToggleBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-dashed border-indigo-500/60 text-indigo-300 hover:bg-indigo-500/10 transition whitespace-nowrap">☆ この地点を登録</button>
+                </div>
                 <div class="flex gap-2">
                     <div class="relative flex-1">
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
@@ -239,11 +248,10 @@
             <button id="installBtn" type="button" class="hidden mt-2 px-3 py-1.5 rounded-lg text-xs font-black bg-[#9560c0] text-white">ホーム画面に追加する</button>
         </div>
 
-        <!-- お気に入り地点 -->
-        <div id="favBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mb-1" aria-label="お気に入りの地点">
-            <span class="shrink-0 text-[11px] font-bold text-slate-400">⭐ お気に入り</span>
+        <!-- お気に入り地点（登録があるときだけ表示） -->
+        <div id="favBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 -mb-1" aria-label="お気に入りの地点">
+            <span class="shrink-0 text-[11px] font-bold text-slate-400">⭐</span>
             <div id="favChips" class="flex items-center gap-1.5"></div>
-            <button id="favToggleBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-dashed border-indigo-500/60 text-indigo-300 hover:bg-indigo-500/10 transition whitespace-nowrap">☆ この地点を登録</button>
         </div>
 
         <!-- 通知トースト -->
@@ -381,8 +389,8 @@
                 <button type="button" id="rangeNowBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">いま〜24時間</button>
                 <button type="button" id="rangeLongBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">24〜72時間（長期）</button>
             </div>
-            <div class="flex items-start w-full">
-                <canvas id="axisLeft" class="shrink-0" style="width:40px;height:280px"></canvas>
+            <div class="flex items-start -mx-4 sm:-mx-5 px-0">
+                <canvas id="axisLeft" class="shrink-0" style="width:34px;height:280px"></canvas>
                 <div id="chartScroller" class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
                     <div class="min-w-[760px] relative">
                         <div class="h-[280px] sm:h-[320px] relative"><canvas id="pressureChart"></canvas></div>
@@ -505,10 +513,21 @@
 
 
         <!-- 1.2 体調のクイック記録 -->
-        <section class="rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
+        <section id="quickLogBox" class="scroll-mt-24 rounded-2xl bg-slate-900/90 border border-slate-800 px-4 py-3 shadow-lg">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <h3 class="font-display text-base text-[#7d49ad]">📝 今の体調を記録</h3>
-                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">記録を見る</a>
+                <a href="#logSection" class="text-[11px] font-bold text-indigo-300 hover:underline">履歴を見る</a>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <label for="logWhenSelect" class="text-[11px] font-bold text-slate-400">いつの記録？</label>
+                <select id="logWhenSelect" class="bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 px-2.5 py-1.5 outline-none focus:border-indigo-500">
+                    <option value="0">今</option>
+                    <option value="1">1時間前</option>
+                    <option value="3">3時間前</option>
+                    <option value="6">6時間前</option>
+                    <option value="12">12時間前</option>
+                    <option value="24">24時間前</option>
+                </select>
             </div>
             <div id="quickLogButtons" class="grid grid-cols-5 gap-1.5"></div>
         </section>
@@ -566,10 +585,6 @@
             <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">下の数字は月齢（新月からの日数）です。30日分を計算で出した目安です。気分転換や暮らしのリズムの参考として表示しており、体調への影響を示すものではありません。</p>
         </section>
 
-        <section id="tideCard" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg">
-            <h3 class="font-display text-lg sm:text-xl text-[#7d49ad] mb-3">🌊 満潮・干潮</h3>
-            <div id="wxTides"></div>
-        </section>
             </div>
 
 
@@ -619,22 +634,10 @@
         <section id="logSection" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
             <div>
                 <h3 class="font-display text-lg sm:text-xl text-[#7d49ad]">体調ログ</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">ワンタップで記録すると、過去7日間の気圧グラフに重ねて振り返れます。記録はこの端末のブラウザ内にのみ保存されます。</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">記録した体調の履歴・傾向・バックアップです。記録はこの端末のブラウザ内にのみ保存されます。</p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <label for="logWhenSelect" class="text-[11px] font-bold text-slate-400">いつの記録？</label>
-                <select id="logWhenSelect" class="bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 px-2.5 py-1.5 outline-none focus:border-indigo-500">
-                    <option value="0">今</option>
-                    <option value="1">1時間前</option>
-                    <option value="3">3時間前</option>
-                    <option value="6">6時間前</option>
-                    <option value="12">12時間前</option>
-                    <option value="24">24時間前</option>
-                </select>
-            </div>
-
-            <div id="logButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            <a href="#quickLogBox" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-[#9560c0] text-white">📝 記録する（上の記録欄へ）</a>
 
             <div id="logInsight" class="hidden rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed"></div>
 
@@ -929,7 +932,6 @@
             alertCountBadge: document.getElementById('alertCountBadge'),
             toggleDemoBtn: document.getElementById('toggleDemoBtn'),
             logWhenSelect: document.getElementById('logWhenSelect'),
-            logButtons: document.getElementById('logButtons'),
             logInsight: document.getElementById('logInsight'),
             historyStatus: document.getElementById('historyStatus'),
             logList: document.getElementById('logList'),
@@ -1048,10 +1050,12 @@
             const toggle = document.getElementById('favToggleBtn');
             if (!chips || !toggle) return;
             const favs = readFavorites();
+            const bar = document.getElementById('favBar');
+            if (bar) bar.classList.toggle('hidden', !favs.length);
             chips.innerHTML = favs.length ? favs.map((f, i) => {
                 const on = sameLoc(f, state.location);
                 return `<button type="button" data-fav-idx="${i}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition ${on ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">${escapeHtml(favLabel(f))}</button>`;
-            }).join('') : '<span class="text-[11px] text-slate-500 whitespace-nowrap">よく見る地点を登録すると、ワンタップで切り替えられます</span>';
+            }).join('') : '';
             chips.querySelectorAll('[data-fav-idx]').forEach(b => b.addEventListener('click', () => {
                 const f = readFavorites()[Number(b.dataset.favIdx)];
                 if (f && !sameLoc(f, state.location)) setLocation(f);
@@ -1792,10 +1796,9 @@
             const cells = pts.map((p, i) => `<div class="h-7 flex items-center justify-center text-[10px] font-black ${i === 0 ? 'ring-2 ring-[#6b3fa0] z-10' : ''}" style="background:${CELL_COLORS[p.level]};color:#3b2160" title="${p.time.getHours()}時 Lv.${p.level}">${p.level}</div>`).join('');
             const labels = pts.map((p, i) => `<div class="text-[10px] text-slate-500 leading-none pt-1 text-center overflow-visible whitespace-nowrap">${(i === 0) ? 'いま' : (p.time.getHours() % 6 === 0 ? p.time.getHours() + '時' : '')}</div>`).join('');
             const mx = Math.max(...pts.map(p => p.level));
-            box.innerHTML = `<div class="text-[11px] sm:text-xs font-bold text-slate-300 mb-1">1時間ごとの注意度（色と数字＝Lv.）</div>
+            box.innerHTML = `<div class="text-[11px] sm:text-xs font-bold text-slate-300 mb-1">1時間ごとの注意度</div>
                 <div class="grid overflow-hidden rounded-lg" style="grid-template-columns:repeat(${pts.length},minmax(0,1fr))">${cells}</div>
-                <div class="grid" style="grid-template-columns:repeat(${pts.length},minmax(0,1fr))">${labels}</div>
-                <div class="text-[11px] text-slate-500 mt-1">24時間のうち最も高いレベル: <b class="text-slate-200">Lv.${mx}</b></div>`;
+                <div class="grid" style="grid-template-columns:repeat(${pts.length},minmax(0,1fr))">${labels}</div>`;
         }
         function renderHeroCard(data, events) {
             renderHero24h(data);
@@ -2116,6 +2119,7 @@
                     </div>
                 `;
             }).join('');
+            if (typeof fillTides === 'function') fillTides();
         }
 
 
@@ -2159,7 +2163,8 @@
                         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 mt-1.5 text-[11px] text-slate-500">
                             <span>${popMax !== null ? `<span class="font-bold text-sky-800">☔ 降水確率 最大${popMax}%</span>` : ''}${rainMax >= 0.1 ? `<span class="ml-2">最大 ${rainMax.toFixed(1)}mm/h</span>` : ''}</span>
                             <span>${sun ? sun.replace(/<\/?div[^>]*>/g, '') : ''}</span>
-                        </div>`;
+                        </div>
+                        <div class="tide-slot text-[11px] mt-0.5" data-ymd="${ymd}"></div>`;
             });
             sumBox.innerHTML = '';
 
@@ -2200,11 +2205,19 @@
         }
 
         // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾う。沿岸以外は表示しない
+        function fillTides() {
+            const by = state.tideByDay || {};
+            document.querySelectorAll('.tide-slot').forEach(el => {
+                const list = by[el.dataset.ymd];
+                if (!list || !list.length) { el.innerHTML = ''; return; }
+                const items = list.map(e => `<span class="whitespace-nowrap ${e.type === '満潮' ? 'text-sky-800' : 'text-slate-600'}">${e.type === '満潮' ? '▲満潮' : '▽干潮'} <b>${e.t.slice(11, 16)}</b></span>`).join('<span class="mx-1.5 text-slate-300">/</span>');
+                el.innerHTML = `<span class="text-slate-500">🌊 </span>${items}<span class="text-[10px] text-slate-400 ml-1.5">（目安）</span>`;
+            });
+        }
+        // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾い、日ごとのカードに入れる。沿岸以外は表示しない
         async function loadTides() {
-            const box = document.getElementById('wxTides');
-            if (!box) return;
-            const card = document.getElementById('tideCard');
-            if (card) card.classList.add('hidden');
+            state.tideByDay = {};
+            fillTides();
             if (state.isDemoMode) return;
             const { lat, lon } = state.location;
             try {
@@ -2215,23 +2228,16 @@
                 const j = await r.json();
                 const T = j.hourly && j.hourly.time, H = j.hourly && j.hourly.sea_level_height_msl;
                 if (!T || !H || H.filter(v => v !== null).length < 24) return;
-                const ex = [];
+                const by = {};
                 for (let i = 1; i < H.length - 1; i++) {
                     if (H[i] === null || H[i - 1] === null || H[i + 1] === null) continue;
-                    if (H[i] > H[i - 1] && H[i] >= H[i + 1]) ex.push({ t: T[i], type: '満潮', h: H[i] });
-                    else if (H[i] < H[i - 1] && H[i] <= H[i + 1]) ex.push({ t: T[i], type: '干潮', h: H[i] });
+                    let type = null;
+                    if (H[i] > H[i - 1] && H[i] >= H[i + 1]) type = '満潮';
+                    else if (H[i] < H[i - 1] && H[i] <= H[i + 1]) type = '干潮';
+                    if (type) { const d = T[i].slice(0, 10); (by[d] = by[d] || []).push({ t: T[i], type, h: H[i] }); }
                 }
-                if (!ex.length) return;
-                const byDay = {};
-                ex.forEach(e => { const d = e.t.slice(0, 10); (byDay[d] = byDay[d] || []).push(e); });
-                const WDN = ['日', '月', '火', '水', '木', '金', '土'];
-                const rows = Object.keys(byDay).slice(0, 3).map(d => {
-                    const dt = new Date(d + 'T12:00:00');
-                    const items = byDay[d].map(e => `<span class="whitespace-nowrap ${e.type === '満潮' ? 'text-sky-800' : 'text-slate-600'}">${e.type === '満潮' ? '▲満潮' : '▽干潮'} <b>${e.t.slice(11, 16)}</b></span>`).join('<span class="mx-1.5 text-slate-300">|</span>');
-                    return `<div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"><span class="text-xs font-black text-slate-100 w-16 shrink-0">${dt.getMonth() + 1}/${dt.getDate()}(${WDN[dt.getDay()]})</span><span class="text-xs">${items}</span></div>`;
-                }).join('');
-                box.innerHTML = `<div class="space-y-1.5">${rows}</div><div class="text-[10px] text-slate-500 mt-1.5">海面高度の予測モデルから計算した目安です（Open-Meteo）。釣りや海に入る際は、気象庁・海上保安庁の潮汐表で確認してください。</div>`;
-                if (card) card.classList.remove('hidden');
+                state.tideByDay = by;
+                fillTides();
             } catch (e) { /* 沿岸でない・通信できない場合は表示しない */ }
         }
 
@@ -2316,8 +2322,8 @@
                                     <span>${meta.shortName}</span>
                                 </span>
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black ${up ? 'bg-sky-100 text-sky-800' : 'bg-slate-800 text-slate-300'}">${up ? '↗ 気圧上昇' : '↘ 気圧低下'}</span>
-                                <span class="font-display text-lg sm:text-xl text-[#7d49ad]">
-                                    ${formatShortDateTime(ev.startTime)} 〜 ${formatShortDateTime(ev.endTime)}
+                                <span class="font-display text-base sm:text-xl text-[#7d49ad]">
+                                    <span class="whitespace-nowrap">${formatShortDateTime(ev.startTime)}</span> <span class="whitespace-nowrap">〜 ${formatShortDateTime(ev.endTime)}</span>
                                 </span>
                                 
                             </div>
@@ -2875,17 +2881,6 @@
         }
 
         function renderLogButtons() {
-            els.logButtons.innerHTML = Object.entries(LOG_TYPES).map(([key, t]) => `
-                <button type="button" data-log-type="${key}" class="log-btn flex flex-col items-center gap-1 px-2 py-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 active:scale-95 border border-slate-800 hover:border-slate-600 transition">
-                    <span class="text-2xl leading-none">${t.icon}</span>
-                    <span class="text-xs font-bold text-slate-200">${t.label}</span>
-                </button>
-            `).join('');
-
-            els.logButtons.querySelectorAll('.log-btn').forEach(btn => {
-                btn.addEventListener('click', () => addLog(btn.dataset.logType));
-            });
-
             const quick = document.getElementById('quickLogButtons');
             if (quick) {
                 quick.innerHTML = Object.entries(LOG_TYPES).map(([key, t]) => `
@@ -3631,13 +3626,15 @@
                 const b = document.getElementById('installBtn');
                 b.classList.remove('hidden');
                 help.textContent = '下のボタンから、ホーム画面に追加できます。';
-                b.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; card.classList.add('hidden'); };
+                b.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; card.classList.add('hidden'); try { localStorage.setItem('kiaz_install_dismissed', '1'); } catch (e) { /* 無視 */ } };
             });
             document.getElementById('installClose').addEventListener('click', () => {
                 card.classList.add('hidden');
                 try { localStorage.setItem('kiaz_install_dismissed', '1'); } catch (e) { /* 無視 */ }
             });
         }
+
+        window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', window.scrollY > 40); }, { passive: true });
 
         function initPush() {
             if (pushSupported()) {
