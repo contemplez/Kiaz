@@ -83,8 +83,8 @@
         .nav-pill { padding: .35rem .8rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
         .nav-pill:hover { background: #e2d1f5; }
         section[id], details[id] { scroll-margin-top: 7.5rem; }
-        .text-\[10px\] { font-size: 11.5px !important; line-height: 1.55; }
-        .text-\[11px\] { font-size: 12.5px !important; }
+        .text-\[10px\] { font-size: 12px !important; line-height: 1.55; }
+        .text-\[11px\] { font-size: 13px !important; }
         .text-\[9px\] { font-size: 10.5px !important; }
         footer { font-size: 13px; color: #4b3670; }
         footer a { text-decoration: underline; }
@@ -267,6 +267,7 @@
                             <span id="heroLevelIcon" class="text-base leading-none">⏳</span>
                             <span id="heroLevelText">取得中…</span>
                         </span>
+                        <span class="text-[11px] font-bold text-slate-500">← これから24時間の最大レベル</span>
                         <span id="updateTime" class="text-xs text-slate-400 font-medium"></span>
                         <button id="shareBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="この画面の内容を共有する">📤 共有</button>
                         <button id="refreshBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="最新のデータを取得し直す">↻ 更新</button>
@@ -531,7 +532,7 @@
                 </a>
                 <p id="wxChartCaption" class="text-[10px] text-slate-500 mt-1">出典: 気象庁</p>
             </div>
-            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。下のボタンから気象庁で確認してください。</p>
+            <p id="wxChartFail" class="hidden mt-3 text-[11px] text-slate-500">天気図の画像を読み込めませんでした。しばらくしてからもう一度開くか、気象庁のサイトで確認してください。</p>
             <p id="wxChartLoading" class="mt-3 text-[11px] text-slate-500">天気図を読み込み中…</p>
             <div id="weatherNotice" class="mt-3"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
@@ -1232,9 +1233,9 @@
                     const cls = sel
                         ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
                         : 'bg-slate-950/70 hover:bg-slate-800 border-slate-800 text-slate-200';
-                    return '<button type="button" data-pref="' + gi + '-' + pi + '" class="pref-btn px-1.5 py-2 rounded-lg border text-[11px] font-bold transition ' + cls + '">' + escapeHtml(p.name) + '</button>';
+                    return '<button type="button" data-pref="' + gi + '-' + pi + '" class="pref-btn px-1.5 py-2.5 rounded-lg border text-sm font-bold transition ' + cls + '">' + escapeHtml(p.name) + '</button>';
                 }).join('');
-                return '<div><div class="text-[10px] font-bold text-slate-500 mb-1">' + escapeHtml(g.region) + '</div><div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5">' + buttons + '</div></div>';
+                return '<div><div class="text-[10px] font-bold text-slate-500 mb-1">' + escapeHtml(g.region) + '</div><div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">' + buttons + '</div></div>';
             }).join('');
 
             els.prefectureGrid.querySelectorAll('.pref-btn').forEach(btn => {
@@ -1619,6 +1620,7 @@
 
             const events = extractAlertEvents(forecast72h);
             state.alertEvents = events;
+            state.primaryEvent = null;
 
             renderHeroCard(forecast72h, events);
             try {
@@ -1639,11 +1641,27 @@
             if (forecast72h.length > 0) updateInspector(forecast72h[0]);
         }
 
+        function basisText(ev) {
+            const cfg = SENSITIVITY_CONFIG[state.sensitivity], th = cfg['lv' + ev.maxLevel], p = ev.peak;
+            if (!th || !p) return '';
+            const sg = v => (v > 0 ? '+' : '') + v.toFixed(1);
+            const up = ev.kind === 'up';
+            const parts = [];
+            const chk = (v, lim, name) => { if (up ? v >= -lim : v <= lim) parts.push(`${name} ${sg(v)}（基準 ${up ? '+' + (-lim).toFixed(1) + ' 以上' : lim.toFixed(1) + ' 以下'}）`); };
+            chk(p.d1, th.hourly, '1時間'); chk(p.d3, th.drop3h, '3時間'); chk(p.d6, th.drop6h, '6時間');
+            return parts.join(' ／ ');
+        }
         function extractAlertEvents(data) {
             const events = [];
             let cur = null;
             const finish = () => {
                 if (!cur) return;
+                // 開始（さかのぼった点）から終了までの全時間で、最大の1時間・3時間変化を取り直す
+                for (let j = cur.startIdx + 1; j <= cur.endIdx; j++) {
+                    if (cur.kind === 'down') { cur.maxDrop1h = Math.min(cur.maxDrop1h, data[j].diff1h); cur.maxDrop3h = Math.min(cur.maxDrop3h, data[j].diff3h); }
+                    else { cur.maxDrop1h = Math.max(cur.maxDrop1h, data[j].diff1h); cur.maxDrop3h = Math.max(cur.maxDrop3h, data[j].diff3h); }
+                }
+                cur.basis = basisText(cur);
                 cur.minPressure = cur.extremeP;   // 低下は最低値、上昇は最高値
                 cur.totalDrop = Number((cur.extremeP - cur.startPressure).toFixed(1));
                 events.push(cur);
@@ -1671,10 +1689,12 @@
                             extremeP: pt.pressure,
                             maxLevel: pt.level,
                             maxDrop1h: pt.diff1h,
-                            maxDrop3h: pt.diff3h
+                            maxDrop3h: pt.diff3h,
+                            startIdx, endIdx: i,
+                            peak: { d1: pt.diff1h, d3: pt.diff3h, d6: pt.diff6h }
                         };
                     } else {
-                        cur.endTime = pt.time;
+                        cur.endTime = pt.time; cur.endIdx = i;
                         if (cur.kind === 'down') {
                             if (pt.pressure < cur.extremeP) cur.extremeP = pt.pressure;
                             if (pt.diff1h < cur.maxDrop1h) cur.maxDrop1h = pt.diff1h;
@@ -1684,7 +1704,7 @@
                             if (pt.diff1h > cur.maxDrop1h) cur.maxDrop1h = pt.diff1h;
                             if (pt.diff3h > cur.maxDrop3h) cur.maxDrop3h = pt.diff3h;
                         }
-                        if (pt.level > cur.maxLevel) cur.maxLevel = pt.level;
+                        if (pt.level > cur.maxLevel) { cur.maxLevel = pt.level; cur.peak = { d1: pt.diff1h, d3: pt.diff3h, d6: pt.diff6h }; }
                     }
                 } else {
                     finish();
@@ -1723,7 +1743,7 @@
             els.weatherNotice.innerHTML = `
                 <div class="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}">
                     <span class="font-black">${icon} ⚠ 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
-                    <div class="text-[11px] opacity-80 mt-0.5">${now}上の表と同じ3時間ごとの枠では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は下のボタンから気象庁で確認してください。</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">${now}上の表と同じ3時間ごとの枠では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は、気象庁の最新の情報で確認してください。</div>
                 </div>`;
         }
 
@@ -1810,6 +1830,7 @@
                 primaryEvent = ev24.reduce((worst, curr) => compareEvents(curr, worst) < 0 ? curr : worst);
                 highestLevel = primaryEvent.maxLevel;
             }
+            state.primaryEvent = primaryEvent;
 
             const meta = LEVEL_META[highestLevel];
             els.heroMascot.innerHTML = renderMascot(highestLevel);
@@ -1955,9 +1976,10 @@
             if (c === 2) return 'partly';
             return 'cloud';
         }
-        const WX_NAME = { clear: '晴れ', partly: '晴れ時々曇り', cloud: '曇り', rain: '雨', snow: '雪', thunder: '雷雨' };
-        const WX_SHORT = { clear: '晴れ', partly: '晴れ', cloud: '曇り', rain: '雨', snow: '雪', thunder: '雷雨' };
-        const WX_ICON = { clear: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', snow: '❄️', thunder: '⛈️' };
+        const WX_NAME = { clear: '晴れ', partly: '晴れ時々曇り', cloud: '曇り', shower: '一時雨', rain: '雨', snow: '雪', thunder: '雷雨' };
+        const WX_SHORT = { clear: '晴れ', partly: '晴れ', cloud: '曇り', shower: '一時雨', rain: '雨', snow: '雪', thunder: '雷雨' };
+        const WX_ICON = { clear: '☀️', partly: '⛅', cloud: '☁️', shower: '🌦️', rain: '🌧️', snow: '❄️', thunder: '⛈️' };
+        function wxName(cat, hour) { return ((hour < 6 || hour >= 18) && cat === 'partly') ? '曇り' : WX_NAME[cat]; }
         function wxIcon(cat, hour) {
             const night = hour < 6 || hour >= 18;
             if (night && cat === 'clear') return '🌙';
@@ -1972,8 +1994,10 @@
             const rainHrs = pts.filter(p => wxCat(p) === 'rain').length;
             const sum = pts.reduce((a, p) => a + (p.precip || 0), 0);
             if (pts.length <= 3 ? rainHrs >= 1 : (rainHrs >= 2 || sum >= 1)) return 'rain';
+            if (rainHrs >= 1) return 'shower';
             const cnt = {};
             pts.forEach(p => { const c = wxCat(p); if (c !== 'rain') cnt[c] = (cnt[c] || 0) + 1; });
+            if (cnt.rain) delete cnt.rain;
             const n = pts.length, dull = (cnt.cloud || 0), mix = dull + (cnt.partly || 0);
             // 晴れが多くても、曇りが半分以上なら「曇り」、3分の1以上なら「晴れ時々曇り」にする
             if (dull * 2 >= n) return 'cloud';
@@ -1991,17 +2015,20 @@
             const cats = slots.map(x => x.cat).filter(Boolean);
             let text = '—';
             if (cats.length) {
-                const uniq = cats.filter((c, i) => i === 0 || c !== cats[i - 1]);
+                const lab = c => WX_SHORT[c];
+                const uniq = cats.filter((c, i) => i === 0 || lab(c) !== lab(cats[i - 1]));
                 if (uniq.length === 1) text = WX_NAME[uniq[0]];
                 else {
-                    const rainIdx = cats.map((c, i) => c === 'rain' ? i : -1).filter(i => i >= 0);
-                    const others = cats.filter(c => c !== 'rain');
+                    const wet = c => c === 'rain' || c === 'shower';
+                    const rainIdx = cats.map((c, i) => wet(c) ? i : -1).filter(i => i >= 0);
+                    const others = cats.filter(c => !wet(c));
                     const sameOther = others.length && others.every(c => WX_SHORT[c] === WX_SHORT[others[0]]);
                     if (rainIdx.length === 1 && cats.length >= 3 && rainIdx[0] > 0 && rainIdx[0] < cats.length - 1 && sameOther) text = `${WX_SHORT[others[0]]}時々雨`;
+                    else if (rainIdx.length >= 1 && sameOther) text = `${WX_SHORT[others[0]]}${rainIdx[0] === 0 ? 'のち' : '、'}一部で雨`.replace('、一部で雨', 'のち雨').replace(/^(.+)のち一部で雨$/, '$1のち雨');
                     else text = uniq.slice(0, 3).map(c => WX_SHORT[c]).join('のち');
                 }
             }
-            const main = cats.includes('thunder') ? 'thunder' : cats.includes('snow') ? 'snow' : cats.includes('rain') ? 'rain' : (cats.sort((a, b) => cats.filter(x => x === b).length - cats.filter(x => x === a).length)[0] || 'cloud');
+            const main = cats.includes('thunder') ? 'thunder' : cats.includes('snow') ? 'snow' : cats.includes('rain') ? 'rain' : cats.includes('shower') ? 'shower' : (cats.sort((a, b) => cats.filter(x => x === b).length - cats.filter(x => x === a).length)[0] || 'cloud');
             return { slots, text, mainCat: main };
         }
 
@@ -2013,6 +2040,7 @@
             return '';
         }
 
+        function ws0(d, temps, k) { const w = state.wxDayStats && state.wxDayStats[d.key]; return w ? w[k] : (k === 'hi' ? Math.max(...temps) : Math.min(...temps)); }
         function renderDayMap(data) {
             if (!data.length) {
                 els.dayMapContainer.innerHTML = '';
@@ -2036,11 +2064,12 @@
                 const meta = LEVEL_META[maxLv];
                 const temps = d.pts.map(p => p.temp);
                 const press = d.pts.map(p => p.pressure);
-                const tMax = Math.max(...temps), tMin = Math.min(...temps);
+                const tMax = ws0(d, temps, 'hi'), tMin = ws0(d, temps, 'lo');
                 const pMax = Math.max(...press), pMin = Math.min(...press);
-                const sm = daySummary(d.pts);
+                const sm = daySummary((state.wxDayPts && state.wxDayPts[d.key]) || d.pts);
                 const w = { icon: WX_ICON[sm.mainCat], text: sm.text };
-                const dayRain = d.pts.reduce((a, p) => a + (p.precip || 0), 0);
+                const ws = state.wxDayStats && state.wxDayStats[d.key];
+                const dayRain = ws ? ws.rain : d.pts.reduce((a, p) => a + (p.precip || 0), 0);
 
                 let cells = '';
                 for (let h = 0; h < 24; h++) {
@@ -2105,6 +2134,9 @@
                 g.pts.push(pt);
             });
             state.wxDayHtml = {};
+            state.wxDayStats = {};
+            state.wxDayPts = {};
+            days.forEach(g => { state.wxDayPts[g.key] = g.pts; });
             days.forEach((g, di) => {
                 const temps = g.pts.map(p => p.temp);
                 const hi = Math.max(...temps), lo = Math.min(...temps);
@@ -2112,6 +2144,7 @@
                 const rainMax = Math.max(...g.pts.map(p => p.precip || 0));
                 const popVals = g.pts.map(p => p.pop).filter(v => v !== null && v !== undefined);
                 const popMax = popVals.length ? Math.max(...popVals) : null;
+                state.wxDayStats[g.key] = { hi, lo, rain };
                 const label = formatDayLabel(g.date);
                 const sm = daySummary(g.pts);
                 const firstH = g.pts[0].time.getHours(), lastH = g.pts[g.pts.length - 1].time.getHours();
@@ -2141,7 +2174,7 @@
                 const pop3 = pops3.length ? Math.max(...pops3) : null;
                 const popCls = pop3 === null ? 'text-slate-400' : (pop3 >= 60 ? 'text-sky-900 bg-sky-200' : (pop3 >= 30 ? 'text-sky-800 bg-sky-100' : 'text-slate-500'));
                 const sc = slotCat(data.slice(idx, idx + 3));
-                const info = { icon: wxIcon(sc, h), text: WX_NAME[sc] };
+                const info = { icon: wxIcon(sc, h), text: wxName(sc, h) };
                 const dayKey = keyOf(pt.time);
                 const dayHead = dayKey !== lastDay
                     ? `<div class="text-[10px] font-black text-[#7d49ad] whitespace-nowrap">${pt.time.getMonth() + 1}/${pt.time.getDate()}(${WD[pt.time.getDay()]})</div>`
@@ -2251,8 +2284,9 @@
         }
 
         function renderTimeline(events) {
-            const _pri = events.length ? events.reduce((w, c) => compareEvents(c, w) < 0 ? c : w) : null;
-            els.alertCountBadge.textContent = `${_pri ? events.filter(e => e !== _pri && !(e.startTime <= _pri.endTime && e.endTime >= _pri.startTime)).length : 0}件`;
+            const primary = state.primaryEvent || null;
+            const overl = e => primary && e.startTime <= primary.endTime && e.endTime >= primary.startTime;
+            els.alertCountBadge.textContent = `${events.filter(e => e !== primary && !overl(e)).length}件`;
 
             if (events.length === 0) {
                 els.timelineContainer.innerHTML = `
@@ -2263,11 +2297,10 @@
                 return;
             }
 
-            const primary = events.reduce((w, c) => compareEvents(c, w) < 0 ? c : w);
-            const ranked = events.filter(e => e !== primary && !(e.startTime <= primary.endTime && e.endTime >= primary.startTime)).sort((a, b) => a.startTime - b.startTime);
+            const ranked = events.filter(e => e !== primary && !overl(e)).sort((a, b) => a.startTime - b.startTime);
             if (!ranked.length) {
                 els.alertCountBadge.textContent = '0件';
-                els.timelineContainer.innerHTML = '<div class="text-center py-3 text-xs text-slate-500">上の時間帯のほかに、Lv.2以上の大きな変化は見込まれていません。</div>';
+                els.timelineContainer.innerHTML = '<div class="text-center py-3 text-xs text-slate-500">トップの時間帯のほかに、Lv.2以上の大きな変化は見込まれていません。</div>';
                 return;
             }
             els.timelineContainer.innerHTML = ranked.map((ev, idx) => {
@@ -2293,6 +2326,7 @@
                                 <span class="text-slate-400">|</span>
                                 <span>最大1時間${up ? '上昇' : '低下'}: <strong class="${meta.dropColor}">${sgn(ev.maxDrop1h)} hPa/h</strong></span>
                             </div>
+                            ${ev.basis ? `<div class="text-[11px] text-slate-500">判定の根拠（${meta.shortName}になった時点）: ${ev.basis}</div>` : ''}
                             <div class="flex items-center gap-2 pt-0.5">
                                 <div class="h-2 flex-1 max-w-[220px] rounded-full bg-slate-800 overflow-hidden">
                                     <div class="h-full rounded-full" style="width:${Math.min(100, Math.abs(ev.totalDrop) / 12 * 100)}%;background:${meta.lineColor}"></div>
@@ -2344,7 +2378,7 @@
             if (!xs || typeof xs.getPixelForValue !== 'function') return;
             const n = data.length;
             const step = n > 1 ? (xs.getPixelForValue(n - 1) - xs.getPixelForValue(0)) / (n - 1) : 10;
-            const pri = state.alertEvents.length ? state.alertEvents.reduce((w, c) => compareEvents(c, w) < 0 ? c : w) : null;
+            const pri = state.primaryEvent || null;
             let cells = '';
             data.forEach((pt, i) => {
                 const x = xs.getPixelForValue(i) - step / 2;
@@ -2363,7 +2397,7 @@
                 const ei = ei0 < 0 ? n - 1 : ei0;
                 if (si >= 0) {
                     const l = xs.getPixelForValue(si) - step / 2, w = Math.max(step, xs.getPixelForValue(ei) - xs.getPixelForValue(si) + step);
-                    mark = `<div class="absolute top-[20px] h-[34px] rounded-md border-[3px] border-[#6b3fa0] pointer-events-none" style="left:${l.toFixed(1)}px;width:${w.toFixed(1)}px"></div><div class="absolute top-[58px] text-[11px] font-black text-[#6b3fa0] whitespace-nowrap" style="left:${l.toFixed(1)}px">⚠ 特に注意したい時間帯（${formatShortDateTime(pri.startTime)}〜）</div>`;
+                    mark = `<div class="absolute top-[20px] h-[34px] rounded-md border-[3px] border-[#6b3fa0] pointer-events-none" style="left:${l.toFixed(1)}px;width:${w.toFixed(1)}px"></div><div class="absolute top-[58px] text-[11px] font-black text-[#6b3fa0] whitespace-nowrap" style="left:${l.toFixed(1)}px">⚠ 特に注意したい時間帯（24時間以内・${formatShortDateTime(pri.startTime)}〜）</div>`;
                 }
             }
             box.innerHTML = head + cells + mark + '<div id="stripSel" class="absolute top-[18px] h-[38px] rounded-md ring-2 ring-slate-900 hidden pointer-events-none"></div>';
