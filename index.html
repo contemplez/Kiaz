@@ -85,7 +85,7 @@
         body.scrolled .hdr-tag { display: none; }
         body.scrolled .hdr-row { padding-top: .25rem; padding-bottom: .25rem; }
         body.scrolled .nav-pill { padding-top: .15rem; padding-bottom: .15rem; }
-        .nav-pill { padding: .25rem .75rem; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
+        .nav-pill { padding: .25rem .6rem; font-size: 12px; border-radius: 9999px; background: #efe6fa; color: #4b2d78; border: 1px solid #d9c6f0; flex-shrink: 0; }
         .nav-pill:hover { background: #e2d1f5; }
         section[id], details[id] { scroll-margin-top: 7.5rem; }
         .text-\[10px\] { font-size: 12px !important; line-height: 1.55; }
@@ -120,7 +120,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white pb-14">
 
     <!-- ヘッダーバー -->
-    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <header class="sticky top-0 z-30 bg-slate-950 border-b border-slate-800/80">
         <div class="hdr-row max-w-4xl mx-auto px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 <div class="min-w-0">
@@ -159,7 +159,7 @@
             <div class="max-w-4xl mx-auto px-4 py-1 flex gap-1.5 overflow-x-auto text-xs font-bold whitespace-nowrap custom-scrollbar">
                 <a href="#heroCard" class="nav-pill">いま</a>
                 <a href="#sec-chart" class="nav-pill">グラフ</a>
-                <a href="#sec-map" class="nav-pill">日ごとの予報</a>
+                <a href="#sec-map" class="nav-pill">予報</a>
                 <a href="#logSection" class="nav-pill">体調ログ</a>
                 <a href="#pushCard" class="nav-pill">通知</a>
                 <a href="#sec-extra" class="nav-pill">天気図・月</a>
@@ -307,6 +307,7 @@
                             <div id="currentTrend" class="text-[11px] font-semibold text-slate-400">
                                 前時間比: --
                             </div>
+                            <div id="currentLevelNow" class="text-[11px] font-black text-slate-300 mt-0.5"></div>
                         </div>
 
                         
@@ -417,7 +418,7 @@
                                 </div>
             <div class="mt-5 pt-3 border-t border-slate-800 text-[11px] text-slate-500 leading-relaxed">
                 <div class="font-bold text-slate-400 mb-1">見かた・注意書き</div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1.5 text-slate-400"><span><b class="text-rose-500">▼</b> 気圧が下がる</span><span><b class="text-sky-700">▲</b> 気圧が上がる</span><span><b>→</b> ほぼ安定</span><span>色＝注意度Lv.1〜4（濃いほど注意）</span></div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1.5 text-slate-400"><span><b class="text-rose-500">▼</b> 気圧が下がる</span><span><b class="text-sky-700">▲</b> 気圧が上がる</span><span><b>→</b> ほぼ安定</span></div>
                 <ul class="list-disc pl-4 space-y-0.5">
                     <li>気圧のグラフと、1時間ごとの注意度（色帯）は、同じ時間軸です。タップすると、その時間の詳細が上に出ます。</li>
                     <li>グラフと色帯は横にスワイプできます（気圧・気温の目盛りは左右に固定）。</li>
@@ -672,7 +673,7 @@
                         <button id="exportCsvBtn" type="button" class="font-bold text-indigo-300 hover:underline">CSV</button>
                         <button id="importLogsBtn" type="button" class="font-bold text-indigo-300 hover:underline">読み込み</button>
                         <input id="importLogsInput" type="file" accept="application/json,.json" class="hidden">
-                        <button id="clearLogsBtn" type="button" class="text-slate-500 hover:text-rose-300 transition">すべて削除</button>
+                        <button id="clearLogsBtn" type="button" class="text-slate-600 hover:text-rose-600 transition disabled:cursor-not-allowed">すべて削除</button>
                     </div>
                 </div>
                 <div id="logList" class="space-y-1.5"></div>
@@ -1749,7 +1750,7 @@
             els.weatherNotice.innerHTML = `
                 <div class="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${cls}">
                     <span class="font-black">${icon} ⚠ 今後24時間の雨量の目安: 1時間あたり最大 ${maxP.toFixed(1)} mm ― ${label}${extra}</span>
-                    <div class="text-[11px] opacity-80 mt-0.5">${now}上の表と同じ3時間ごとの枠では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は、気象庁の最新の情報で確認してください。</div>
+                    <div class="text-[11px] opacity-80 mt-0.5">${now}「いま」以降に始まる3時間ごとの枠（過ぎた時間は含みません）では、合計の最大が ${max3.toFixed(1)} mm です。気圧のレベルとは別の目安です。警報・注意報は <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener noreferrer" class="underline font-bold">気象庁の警報・注意報ページ</a>で確認してください。</div>
                 </div>`;
         }
 
@@ -1819,6 +1820,8 @@
                 nowPt.level === 2 ? 'text-amber-300' : 'text-emerald-400'
             );
 
+            const lvNow = document.getElementById('currentLevelNow');
+            if (lvNow) lvNow.textContent = `いま ${LEVEL_META[nowPt.level].shortName}`;
             const now = new Date();
             els.updateTime.textContent = state.isDemoMode
                 ? 'シミュレーション表示中'
@@ -2040,7 +2043,7 @@
         function partialNote(d, days) {
             const idx = days.indexOf(d);
             const first = d.pts[0].time.getHours(), last = d.pts[d.pts.length - 1].time.getHours();
-            if (idx === 0 && first > 0) return `<div class="text-[10px] text-slate-500">いま（${first}時）以降のみ。過ぎた時間は灰色</div>`;
+            if (idx === 0 && first > 0) return `<div class="text-[10px] text-slate-500">色マスは「いま（${first}時）」以降。天気・雨・気温は今日0時からの1日分（過ぎた時間を含む）</div>`;
             if (idx === days.length - 1 && last < 23) return `<div class="text-[10px] text-slate-500">${last + 1}時までの予測（それ以降は対象外）</div>`;
             return '';
         }
@@ -2212,8 +2215,8 @@
             document.querySelectorAll('.tide-slot').forEach(el => {
                 const list = by[el.dataset.ymd];
                 if (!list || !list.length) { el.innerHTML = ''; return; }
-                const items = list.map(e => `<span class="whitespace-nowrap ${e.type === '満潮' ? 'text-sky-800' : 'text-slate-600'}">${e.type === '満潮' ? '▲満潮' : '▽干潮'} <b>${e.t.slice(11, 16)}</b></span>`).join('<span class="mx-1.5 text-slate-300">/</span>');
-                el.innerHTML = `<span class="text-slate-500">🌊 </span>${items}<span class="text-[10px] text-slate-400 ml-1.5">（目安）</span>`;
+                const col = type => list.filter(e => e.type === type).map(e => `<b>${e.t.slice(11, 16)}</b>`).join('　') || '–';
+                el.innerHTML = `<div class="grid grid-cols-2 gap-x-3 mt-1 rounded-lg bg-slate-950/50 px-2.5 py-1.5"><div class="text-sky-800 whitespace-nowrap">🌊▲満潮 ${col('満潮')}</div><div class="text-slate-600 whitespace-nowrap">▽干潮 ${col('干潮')}</div></div><div class="text-[10px] text-slate-400 text-right mt-0.5">潮位は計算上の目安です</div>`;
             });
         }
         // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾い、日ごとのカードに入れる。沿岸以外は表示しない
@@ -2305,7 +2308,10 @@
                 return;
             }
 
-            const ranked = events.filter(e => e !== primary && !overl(e)).sort((a, b) => a.startTime - b.startTime);
+            const cand = events.filter(e => e !== primary && !overl(e));
+            // 別のイベントにすっぽり含まれる同じ向きの短い区間は、重複表示になるので1件にまとめる
+            const ranked = cand.filter(e => !cand.some(f => f !== e && f.kind === e.kind && f.startTime <= e.startTime && f.endTime >= e.endTime && (f.endTime - f.startTime > e.endTime - e.startTime || (f.endTime - f.startTime === e.endTime - e.startTime && cand.indexOf(f) < cand.indexOf(e))))).sort((a, b) => a.startTime - b.startTime);
+            els.alertCountBadge.textContent = `${ranked.length}件`;
             if (!ranked.length) {
                 els.alertCountBadge.textContent = '0件';
                 els.timelineContainer.innerHTML = '<div class="text-center py-3 text-xs text-slate-500">トップの時間帯のほかに、Lv.2以上の大きな変化は見込まれていません。</div>';
@@ -3030,10 +3036,10 @@
             const recent = state.logs.slice(-10).reverse();
             if (recent.length === 0) {
                 els.logList.innerHTML = `<div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3.5 py-3 text-xs text-slate-500 text-center">まだ記録がありません。上のボタンをタップして記録してみましょう。</div>`;
-                els.clearLogsBtn.disabled = true; els.clearLogsBtn.classList.add('opacity-40');
+                els.clearLogsBtn.disabled = true; els.clearLogsBtn.classList.add('opacity-60');
                 return;
             }
-            els.clearLogsBtn.disabled = false; els.clearLogsBtn.classList.remove('opacity-40');
+            els.clearLogsBtn.disabled = false; els.clearLogsBtn.classList.remove('opacity-60');
 
             const chip = (label, v) => {
                 if (v === null || v === undefined) return '';
