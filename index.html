@@ -1640,7 +1640,6 @@
             const todayPast = enriched.filter(d => !d.isFutureOrNow && d.time.getTime() >= midnightMs);
             renderWeatherTimeline(todayPast.concat(forecast72h));
             renderDayMap(forecast72h);
-            loadTides();
             renderTimeline(events);
             renderChart(forecast72h);
             try { buildLevelStrip(state.chartInstance); } catch (e) { console.warn('strip', e); }
@@ -2124,7 +2123,6 @@
                     </div>
                 `;
             }).join('');
-            if (typeof fillTides === 'function') fillTides();
         }
 
 
@@ -2168,8 +2166,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 mt-1.5 text-[11px] text-slate-500">
                             <span>${popMax !== null ? `<span class="font-bold text-sky-800">☔ 降水確率 最大${popMax}%</span>` : ''}${rainMax >= 0.1 ? `<span class="ml-2">最大 ${rainMax.toFixed(1)}mm/h</span>` : ''}</span>
                             <span>${sun ? sun.replace(/<\/?div[^>]*>/g, '') : ''}</span>
-                        </div>
-                        <div class="tide-slot text-[11px] mt-0.5" data-ymd="${ymd}"></div>`;
+                        </div>`;
             });
             sumBox.innerHTML = '';
 
@@ -2210,42 +2207,6 @@
         }
 
         // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾う。沿岸以外は表示しない
-        function fillTides() {
-            const by = state.tideByDay || {};
-            document.querySelectorAll('.tide-slot').forEach(el => {
-                const list = by[el.dataset.ymd];
-                if (!list || !list.length) { el.innerHTML = ''; return; }
-                const col = type => list.filter(e => e.type === type).map(e => `<b>${e.t.slice(11, 16)}</b>`).join('　') || '–';
-                el.innerHTML = `<div class="grid grid-cols-2 gap-x-3 mt-1 rounded-lg bg-slate-950/50 px-2.5 py-1.5"><div class="text-sky-800 whitespace-nowrap">🌊▲満潮 ${col('満潮')}</div><div class="text-slate-600 whitespace-nowrap">▽干潮 ${col('干潮')}</div></div><div class="text-[10px] text-slate-400 text-right mt-0.5">潮位は計算上の目安です</div>`;
-            });
-        }
-        // 潮位（満潮・干潮）。Open-Meteo Marine の海面高度から極大・極小を拾い、日ごとのカードに入れる。沿岸以外は表示しない
-        async function loadTides() {
-            state.tideByDay = {};
-            fillTides();
-            if (state.isDemoMode) return;
-            const { lat, lon } = state.location;
-            try {
-                const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
-                const r = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&forecast_days=4&timezone=Asia%2FTokyo`, { signal: ctl.signal });
-                clearTimeout(to);
-                if (!r.ok) return;
-                const j = await r.json();
-                const T = j.hourly && j.hourly.time, H = j.hourly && j.hourly.sea_level_height_msl;
-                if (!T || !H || H.filter(v => v !== null).length < 24) return;
-                const by = {};
-                for (let i = 1; i < H.length - 1; i++) {
-                    if (H[i] === null || H[i - 1] === null || H[i + 1] === null) continue;
-                    let type = null;
-                    if (H[i] > H[i - 1] && H[i] >= H[i + 1]) type = '満潮';
-                    else if (H[i] < H[i - 1] && H[i] <= H[i + 1]) type = '干潮';
-                    if (type) { const d = T[i].slice(0, 10); (by[d] = by[d] || []).push({ t: T[i], type, h: H[i] }); }
-                }
-                state.tideByDay = by;
-                fillTides();
-            } catch (e) { /* 沿岸でない・通信できない場合は表示しない */ }
-        }
-
         if (typeof Chart !== 'undefined' && Chart.Tooltip && Chart.Tooltip.positioners) {
             Chart.Tooltip.positioners.lowerFixed = function (items) {
                 if (!items.length) return false;
