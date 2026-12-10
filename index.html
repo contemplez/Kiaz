@@ -270,7 +270,9 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
 
                 <div class="space-y-3 flex-1">
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center gap-3">
+                        <div id="heroMascot" class="mascot-float shrink-0 w-[72px] sm:w-[104px]"></div>
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
                         <span id="heroLevelBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide bg-slate-800 text-slate-200 border border-slate-700">
                             <span id="heroLevelIcon" class="text-base leading-none">⏳</span>
                             <span id="heroLevelText">取得中…</span>
@@ -279,6 +281,7 @@
                         <span id="updateTime" class="text-xs text-slate-400 font-medium"></span>
                         <button id="shareBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="この画面の内容を共有する">📤 共有</button>
                         <button id="refreshBtn" type="button" class="text-[11px] font-bold text-indigo-300 hover:underline" title="最新のデータを取得し直す">↻ 更新</button>
+                        </div>
                     </div>
 
                 <div class="grid grid-cols-3 items-stretch gap-2 sm:gap-4 bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shrink-0 divide-x divide-slate-800/80">
@@ -322,7 +325,6 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div id="heroMascot" class="mascot-float shrink-0 w-[84px] sm:w-[136px]"></div>
                         <div class="min-w-0">
                             <div class="inline-block text-xs sm:text-sm font-black text-[#6b3fa0] bg-[#efe6fa] border border-[#d9c6f0] rounded-full px-3 py-1 mb-2">⏱ これから24時間の気圧の変化</div>
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
@@ -2333,20 +2335,21 @@
                                 <span>最大1時間${up ? '上昇' : '低下'}: <strong class="${meta.dropColor}">${sgn(ev.maxDrop1h)} hPa/h</strong></span>
                             </div>
                             ${ev.basis ? `<div class="text-[11px] text-slate-500">判定の根拠（${meta.shortName}になった時点）: ${ev.basis}</div>` : ''}
-                            <div class="flex items-center gap-2 pt-0.5">
-                                <div class="h-2 flex-1 max-w-[220px] rounded-full bg-slate-800 overflow-hidden">
-                                    <div class="h-full rounded-full" style="width:${Math.min(100, Math.abs(ev.totalDrop) / 12 * 100)}%;background:${meta.lineColor}"></div>
-                                </div>
-                                <span class="text-[10px] text-slate-400">落差の大きさ</span>
-                            </div>
                         </div>
 
-                        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800/60 pt-2 sm:pt-0 shrink-0">
-                            <span class="text-xs text-slate-400 sm:hidden">区間合計変化幅</span>
-                            <div class="text-right">
-                                <div class="text-lg sm:text-xl font-black ${meta.dropColor}">${sgn(ev.totalDrop)} hPa</div>
-                                <div class="text-[10px] text-slate-400">区間トータル変化</div>
+                        <div class="border-t sm:border-t-0 border-slate-800/60 pt-2 sm:pt-0 shrink-0 w-full sm:w-[200px]">
+                            <div class="flex items-baseline justify-between sm:justify-end gap-2">
+                                <span class="text-[11px] font-bold text-slate-400">落差の大きさ</span>
+                                <span class="text-lg sm:text-xl font-black ${meta.dropColor}">${sgn(ev.totalDrop)} hPa</span>
                             </div>
+                            <div class="relative h-2.5 mt-1 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full" style="width:${Math.min(100, Math.abs(ev.totalDrop) / 12 * 100)}%;background:${meta.lineColor}"></div>
+                                ${[25, 50, 75].map(x => `<i class="absolute top-0 h-full w-px bg-white/70" style="left:${x}%"></i>`).join('')}
+                            </div>
+                            <div class="relative h-3 mt-0.5 text-[9px] text-slate-400 leading-none">
+                                <span class="absolute left-0">0</span><span class="absolute -translate-x-1/2" style="left:25%">3</span><span class="absolute -translate-x-1/2" style="left:50%">6</span><span class="absolute -translate-x-1/2" style="left:75%">9</span><span class="absolute right-0">12hPa〜</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 text-right">区間トータルの変化（1目盛＝3hPa）</div>
                         </div>
                     </div>
                 `;
