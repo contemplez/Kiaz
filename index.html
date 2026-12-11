@@ -273,6 +273,19 @@
 
                 <div class="space-y-3 flex-1">
                     <div class="flex items-center gap-3">
+                        <div class="min-w-0">
+                            <div class="inline-block text-xs sm:text-sm font-black text-[#6b3fa0] bg-[#efe6fa] border border-[#d9c6f0] rounded-full px-3 py-1 mb-2">⏱ これから24時間の気圧の変化</div>
+                            <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
+                                72時間先までの気圧推移をスキャン中
+                            </div>
+                            <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
+                                しばらくお待ちください
+                            </h2>
+                            <div id="hero24h" class="mt-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
                         <div id="heroMascot" class="mascot-float shrink-0 w-[72px] sm:w-[104px]"></div>
                         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
                         <span id="heroLevelBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide bg-slate-800 text-slate-200 border border-slate-700">
@@ -327,19 +340,6 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <div class="min-w-0">
-                            <div class="inline-block text-xs sm:text-sm font-black text-[#6b3fa0] bg-[#efe6fa] border border-[#d9c6f0] rounded-full px-3 py-1 mb-2">⏱ これから24時間の気圧の変化</div>
-                            <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
-                                72時間先までの気圧推移をスキャン中
-                            </div>
-                            <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
-                                しばらくお待ちください
-                            </h2>
-                            <div id="hero24h" class="mt-3"></div>
-                        </div>
-                    </div>
-
                     <div id="heroActionBox" class="inline-flex items-start sm:items-center gap-2 bg-slate-950/70 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200">
                         <span class="text-base leading-none shrink-0 mt-0.5 sm:mt-0">💡</span>
                         <span id="heroActionText">データを取得して過ごし方の目安を表示します。</span>
@@ -376,6 +376,21 @@
                 </div>
             </div>
 
+            <div class="flex items-center gap-2 mb-2 sm:hidden" role="group" aria-label="表示する時間帯">
+                <span class="text-xs font-bold text-slate-300">表示位置</span>
+                <button type="button" id="rangeNowBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">いま〜24時間</button>
+                <button type="button" id="rangeLongBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">24〜72時間（長期）</button>
+            </div>
+            <div class="flex items-start -mx-4 sm:-mx-5 px-0">
+                <canvas id="axisLeft" class="shrink-0" style="width:34px;height:280px"></canvas>
+                <div id="chartScroller" class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
+                    <div class="min-w-[820px] relative">
+                        <div class="h-[280px] sm:h-[320px] relative"><canvas id="pressureChart"></canvas></div>
+                        <div id="levelStrip" class="relative h-[84px] mt-1 select-none"></div>
+                    </div>
+                </div>
+                <canvas id="axisRight" class="shrink-0" style="width:30px;height:280px"></canvas>
+            </div>
             <div class="flex flex-wrap items-center gap-2 mb-2.5"><span class="text-xs font-bold text-slate-300">判定の感度</span><div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group" aria-label="感度設定">
                     <button type="button" data-sensitivity="high" class="sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition text-slate-400 hover:text-slate-200">敏感</button>
                     <button type="button" data-sensitivity="normal" class="sensitivity-btn px-3.5 py-2 text-sm font-bold rounded-lg transition bg-indigo-600 text-white shadow-sm">標準</button>
@@ -389,21 +404,6 @@
             </div>
 
             <div id="hourDetail" class="mb-3 rounded-xl bg-slate-950/70 border border-slate-800 px-3.5 py-3 text-sm text-slate-300">グラフか色帯をタップすると、その時間の気圧・変化量・変化方向・注意度が表示されます。</div>
-            <div class="flex items-center gap-2 mb-2 sm:hidden" role="group" aria-label="表示する時間帯">
-                <span class="text-xs font-bold text-slate-300">表示位置</span>
-                <button type="button" id="rangeNowBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">いま〜24時間</button>
-                <button type="button" id="rangeLongBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6fa] text-[#4b2d78] border border-[#d9c6f0]">24〜72時間（長期）</button>
-            </div>
-            <div class="flex items-start -mx-4 sm:-mx-5 px-0">
-                <canvas id="axisLeft" class="shrink-0" style="width:34px;height:280px"></canvas>
-                <div id="chartScroller" class="flex-1 min-w-0 overflow-x-auto custom-scrollbar pb-1">
-                    <div class="min-w-[760px] relative">
-                        <div class="h-[280px] sm:h-[320px] relative"><canvas id="pressureChart"></canvas></div>
-                        <div id="levelStrip" class="relative h-[84px] mt-1 select-none"></div>
-                    </div>
-                </div>
-                <canvas id="axisRight" class="shrink-0" style="width:40px;height:280px"></canvas>
-            </div>
             <div class="mt-5 pt-4 border-t border-slate-800">
             
             
@@ -1643,7 +1643,9 @@
             renderWeatherTimeline(todayPast.concat(forecast72h));
             renderDayMap(forecast72h);
             renderTimeline(events);
-            renderChart(forecast72h);
+            const padPts = enriched.filter(d => !d.isFutureOrNow).slice(-6);
+            state.chartPad = padPts.length;
+            renderChart(padPts.concat(forecast72h));
             try { buildLevelStrip(state.chartInstance); } catch (e) { console.warn('strip', e); }
 
             if (forecast72h.length > 0) updateInspector(forecast72h[0]);
@@ -2365,18 +2367,19 @@
             const xs = chart.scales && chart.scales.x;
             if (!xs || typeof xs.getPixelForValue !== 'function') return;
             const n = data.length;
-            const step = n > 1 ? (xs.getPixelForValue(n - 1) - xs.getPixelForValue(0)) / (n - 1) : 10;
+            const P = state.chartPad || 0;
+            const step = n > 1 ? (xs.getPixelForValue(P + n - 1) - xs.getPixelForValue(P + 0)) / (n - 1) : 10;
             const pri = state.primaryEvent || null;
             let cells = '';
             data.forEach((pt, i) => {
-                const x = xs.getPixelForValue(i) - step / 2;
+                const x = xs.getPixelForValue(P + i) - step / 2;
                 const far = i > 24;
                 const di = dirInfo(pt);
                 const col = pt.level >= 2 ? (pt.dir === 'up' ? '#1f5f99' : '#9d1d56') : '#5d8a72';
                 cells += `<button type="button" data-i="${i}" aria-label="${formatShortDateTime(pt.time)} Lv.${pt.level} ${di.text}" class="absolute top-[22px] h-[30px] text-[10px] font-black leading-none border-r border-white/40 ${far ? 'opacity-80' : ''}" style="left:${x.toFixed(1)}px;width:${step.toFixed(1)}px;background:${CELL_COLORS[pt.level]};color:${col}">${di.arrow}</button>`;
             });
-            const x24 = xs.getPixelForValue(Math.min(24, n - 1));
-            const x0 = xs.getPixelForValue(0) - step / 2, xe = xs.getPixelForValue(n - 1) + step / 2;
+            const x24 = xs.getPixelForValue(P + Math.min(24, n - 1));
+            const x0 = xs.getPixelForValue(P + 0) - step / 2, xe = xs.getPixelForValue(P + n - 1) + step / 2;
             let head = `<div class="absolute top-0 text-[11px] font-black text-[#4b2d78] whitespace-nowrap" style="left:${(x0 + 4).toFixed(1)}px">▸ いま〜24時間（詳細）</div>`;
             if (n > 25) head += `<div class="absolute top-0 text-[11px] font-black text-slate-500 whitespace-nowrap" style="left:${(x24 + 6).toFixed(1)}px">▸ 24〜72時間（長期予報・目安）</div><div class="absolute top-0 h-[54px] border-l-2 border-dashed border-[#6b3fa0]" style="left:${x24.toFixed(1)}px"></div>`;
             let mark = '';
@@ -2384,7 +2387,7 @@
                 const si = data.findIndex(d => d.time >= pri.startTime), ei0 = data.findIndex(d => d.time >= pri.endTime);
                 const ei = ei0 < 0 ? n - 1 : ei0;
                 if (si >= 0) {
-                    const l = xs.getPixelForValue(si) - step / 2, w = Math.max(step, xs.getPixelForValue(ei) - xs.getPixelForValue(si) + step);
+                    const l = xs.getPixelForValue(P + si) - step / 2, w = Math.max(step, xs.getPixelForValue(P + ei) - xs.getPixelForValue(P + si) + step);
                     mark = `<div class="absolute top-[20px] h-[34px] rounded-md border-[3px] border-[#6b3fa0] pointer-events-none" style="left:${l.toFixed(1)}px;width:${w.toFixed(1)}px"></div><div class="absolute top-[58px] text-[11px] font-black text-[#6b3fa0] whitespace-nowrap" style="left:${l.toFixed(1)}px">⚠ 特に注意したい時間帯（24時間以内・${formatShortDateTime(pri.startTime)}〜）</div>`;
                 }
             }
@@ -2428,8 +2431,9 @@
             const sc = document.getElementById('chartScroller');
             const nb = document.getElementById('rangeNowBtn'), lb = document.getElementById('rangeLongBtn');
             if (!sc || !nb || !lb) return;
-            nb.addEventListener('click', () => sc.scrollTo({ left: 0, behavior: 'smooth' }));
-            lb.addEventListener('click', () => sc.scrollTo({ left: sc.scrollWidth * 24 / 73 - 8, behavior: 'smooth' }));
+            const P = () => state.chartPad || 0, N = () => P() + 73;
+            nb.addEventListener('click', () => sc.scrollTo({ left: Math.max(0, sc.scrollWidth * (P() - 3) / N()), behavior: 'smooth' }));
+            lb.addEventListener('click', () => sc.scrollTo({ left: sc.scrollWidth * (P() + 24) / N() - 8, behavior: 'smooth' }));
         });
         function roundAxis(minV, maxV, step) {
             return { min: Math.floor(minV / step) * step, max: Math.ceil(maxV / step) * step };
@@ -2518,7 +2522,10 @@
                             : (xCenter - x.getPixelForValue(i - 1));
                         const left = xCenter - step / 2;
 
-                        if (pt.level >= 2) {
+                        if (i < (state.chartPad || 0)) {
+                            ctx.fillStyle = 'rgba(110, 90, 140, 0.07)';
+                            ctx.fillRect(left, top, step, bottom - top);
+                        } else if (pt.level >= 2) {
                             ctx.fillStyle = LEVEL_META[pt.level].fillColor;
                             ctx.fillRect(left, top, step, bottom - top);
                         }
@@ -2696,7 +2703,7 @@
                         }
                     }
                 },
-                plugins: [dangerBandsPlugin, nowLinePlugin(() => 0, 'いま'), makeExternalAxesPlugin('axisLeft', 'axisRight')]
+                plugins: [dangerBandsPlugin, nowLinePlugin(() => state.chartPad || 0, 'いま'), makeExternalAxesPlugin('axisLeft', 'axisRight')]
             });
         }
 
