@@ -387,7 +387,7 @@
   showPicks(cur);
 
   var R = {
-    breath: { name: '深呼吸', hint: '背すじをのばして、楽に座ります。鼻から吸い、口からゆっくり吐きます。', phases: function (t) { return (t % 10) < 4 ? '吸って…' : '吐いて…'; } },
+    breath: { name: '深呼吸', hint: '背すじをのばして、楽に座ります。鼻から吸い、口からゆっくり吐きます。', imgs: ['breath-1','breath-2','breath-3'], phases: function (t) { return (t % 10) < 4 ? '吸って…' : '吐いて…'; }, idx: function (t) { return (t % 10) < 4 ? 1 : 2; } },
     neck: { name: '首・肩', hint: '痛くない範囲で、ゆっくり。呼吸は止めません。', imgs: ['neck-1','neck-2','neck-3','neck-4'], phases: function (t) { return ['首をゆっくり傾ける','首を左右に回す','肩をすくめてストン','肩を後ろに回す'][Math.floor(t / 15) % 4]; }, idx: function (t) { return Math.floor(t / 15) % 4; } },
     ear: { name: '耳ほぐし', hint: '痛くない強さで、耳まわりをやさしく動かします。耳まわりの血行をよくするセルフケアの一つで、効果には個人差があります。', imgs: ['ear-1','ear-2','ear-3','ear-4'], phases: function (t) { return ['耳をやさしくつまむ','耳を後ろに引く','耳を包んでくるくる','耳の上をなでる'][Math.floor(t / 15) % 4]; }, idx: function (t) { return Math.floor(t / 15) % 4; } }
   };
