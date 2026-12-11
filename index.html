@@ -1669,6 +1669,16 @@
                 }
                 cur.basis = basisText(cur);
                 cur.minPressure = cur.extremeP;   // 低下は最低値、上昇は最高値
+                // 判定は「3時間・6時間前との差」で行うため、区間内の動きが小さくても、直前までの変化が大きい場合がある。
+                // その場合は、判定に使った時間さかのぼった気圧からの変化を落差として示す。
+                const sgn0 = cur.kind === 'down' ? -1 : 1;
+                const inSpan = sgn0 * (cur.extremeP - cur.startPressure);
+                const d3 = sgn0 * cur.peak.d3, d6 = sgn0 * cur.peak.d6;
+                const back = Math.max(d3, d6);
+                if (back > inSpan + 0.2) {
+                    cur.lookbackH = d6 >= d3 ? 6 : 3;
+                    cur.startPressure = Number((cur.extremeP - sgn0 * back).toFixed(1));
+                }
                 cur.totalDrop = Number((cur.extremeP - cur.startPressure).toFixed(1));
                 events.push(cur);
                 cur = null;
@@ -2292,12 +2302,12 @@
                                 </span>
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black ${up ? 'bg-sky-100 text-sky-800' : 'bg-slate-800 text-slate-300'}">${up ? '↗ 気圧上昇' : '↘ 気圧低下'}</span>
                                 <span class="font-display text-base sm:text-xl text-[#7d49ad]">
-                                    <span class="whitespace-nowrap">${formatShortDateTime(ev.startTime)}</span> <span class="whitespace-nowrap">〜 ${formatShortDateTime(ev.endTime)}</span>
+                                    <span class="whitespace-nowrap">${formatShortDateTime(ev.startTime)}</span>${ev.endTime.getTime() === ev.startTime.getTime() ? '' : ` <span class="whitespace-nowrap">〜 ${formatShortDateTime(ev.endTime)}</span>`}
                                 </span>
                                 
                             </div>
                             <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong> → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
+                                <span>気圧推移: <strong class="text-slate-100">${ev.startPressure.toFixed(1)}</strong>${ev.lookbackH ? `<span class="text-[10px] text-slate-400">（${ev.lookbackH}時間前）</span>` : ''} → <strong class="text-slate-100">${ev.minPressure.toFixed(1)} hPa</strong></span>
                                 <span class="text-slate-400">|</span>
                                 <span>最大1時間${up ? '上昇' : '低下'}: <strong class="${meta.dropColor}">${sgn(ev.maxDrop1h)} hPa/h</strong></span>
                             </div>
