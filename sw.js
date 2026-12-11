@@ -1,6 +1,6 @@
 // KIAZ Service Worker: オフライン表示（アプリ本体のキャッシュ）、プッシュ通知の受信、通知タップ時にサイトを開く
-const CACHE = 'kiaz-shell-v1';
-const SHELL = ['/', '/index.html', '/care.html', '/analytics.js', '/manifest.webmanifest', '/favicon.png', '/assets/logo.png', '/assets/icon-home-192.png'];
+const CACHE = 'kiaz-shell-v2';
+const SHELL = ['/', '/index.html', '/care.html', '/analytics.js', '/manifest.webmanifest', '/favicon.png', '/assets/logo-s.webp', '/assets/icon-home-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -16,14 +16,27 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.endsWith('open-meteo.com') || url.hostname.endsWith('workers.dev') || url.hostname.includes('gsi.go.jp') || url.hostname.includes('jma.go.jp') || url.hostname.includes('cloudflareinsights.com') || url.hostname.includes('googletagmanager.com')) return;
+  // 画像・フォント・外部ライブラリ（Tailwind／Chart.js）は、保存済みがあれば即座に表示し、裏で最新に更新する。
+  const isStatic = url.pathname.startsWith('/assets/') || /\.(webp|png|jpg|svg|css|js|woff2?)$/.test(url.pathname) || url.hostname.includes('cdn.') || url.hostname.includes('gstatic.com') || url.hostname.includes('googleapis.com');
+  if (isStatic) {
+    event.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+      const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()).catch(() => {}); return res; }).catch(() => hit || Response.error());
+      return hit || net;
+    })));
+    return;
+  }
+  // ページ本体は通信を優先し、遅いとき・失敗したときは保存済みを返す（更新はすぐ反映される）
   event.respondWith(
-    fetch(req).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/index.html') : Response.error())))
+    new Promise((resolve) => {
+      let done = false;
+      const fallback = () => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/index.html') : null));
+      const timer = setTimeout(() => { fallback().then((hit) => { if (hit && !done) { done = true; resolve(hit); } }); }, 3000);
+      fetch(req).then((res) => {
+        clearTimeout(timer);
+        if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }
+        if (!done) { done = true; resolve(res); }
+      }).catch(() => { clearTimeout(timer); fallback().then((hit) => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+    })
   );
 });
 

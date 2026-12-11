@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KIAZ｜72時間先までの気圧・気温グラフと体調注意度の目安</title>
+    <link rel="preload" as="image" href="assets/logo-s.webp">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-home-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +36,8 @@
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Mochiy+Pop+One&family=Titan+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
 
     <script>
         tailwind.config = {
@@ -125,7 +127,7 @@
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 <div class="min-w-0">
                     <h1 class="leading-none whitespace-nowrap flex items-center gap-1.5">
-                        <img src="assets/logo.png" alt="KIAZ" width="85" height="40" class="hdr-logo h-9 sm:h-14 w-auto shrink-0">
+                        <img src="assets/logo-s.webp" alt="KIAZ" width="85" height="40" class="hdr-logo h-9 sm:h-14 w-auto shrink-0">
                         <span class="hidden sm:inline ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#efe6fa] text-[#6b3fa0] border border-[#cdb6e6]">β版</span>
                     </h1>
                     <p class="hdr-tag hidden sm:block text-[11px] text-slate-400 mt-1 leading-tight">気圧チェック・気圧と体調の目安</p>
