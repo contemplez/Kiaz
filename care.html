@@ -218,6 +218,7 @@
                 <button type="button" data-r="ear" class="lv-tab">👂 耳ほぐし</button>
             </div>
             <div id="routineBox" class="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center">
+                <img id="routineImg" src="" alt="" width="360" height="300" class="hidden mx-auto mb-2 w-44 sm:w-52 h-auto rounded-xl bg-white">
                 <div id="routinePhase" class="font-display text-2xl text-[#6b3fa0] min-h-[2.2rem]">ボタンを押して始めます</div>
                 <div id="routineHint" class="text-xs text-slate-400 mt-1 min-h-[2.4rem] leading-relaxed"></div>
                 <div id="routineTime" class="text-4xl font-black text-slate-100 my-1 tabular-nums">60</div>
@@ -226,6 +227,7 @@
             <p class="text-[11px] text-slate-500 leading-relaxed">気持ちよく感じる強さで行い、痛み・めまいが出たら中止してください。</p>
         </section>
         <section id="c-morning" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <img src="assets/care-morning.webp" alt="朝にのびをするKIAZちゃん" width="240" height="240" loading="lazy" class="float-right ml-3 mb-1 w-24 sm:w-32 h-auto rounded-xl bg-white">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🌅</span>朝：からだのスイッチを入れる</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>起きる時間をできるだけ毎日そろえます（休日も±1時間くらいに）。</span></li>
@@ -250,6 +252,7 @@
             </div>            <p class="text-[11px] text-slate-500 leading-relaxed">どれも、リラックスのためのセルフケアの例です。痛みやめまいが出るときは中止してください。</p>
         </section>
         <section id="c-bath" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <img src="assets/care-bath.webp" alt="お風呂に入るKIAZちゃん" width="240" height="240" loading="lazy" class="float-right ml-3 mb-1 w-24 sm:w-32 h-auto rounded-xl bg-white">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🛁</span>お風呂：ぬるめにゆっくり</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>38〜40℃くらいのぬるめのお湯に、10〜15分ほどつかります。</span></li>
@@ -260,6 +263,7 @@
             </ul>
         </section>
         <section id="c-sleep" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <img src="assets/care-sleep.webp" alt="ぐっすり眠るKIAZちゃん" width="240" height="240" loading="lazy" class="float-right ml-3 mb-1 w-24 sm:w-32 h-auto rounded-xl bg-white">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">😴</span>睡眠：就寝前は、静かに</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>寝る前の1時間は、スマホやパソコンの画面を控えめにします。</span></li>
@@ -269,6 +273,7 @@
             </ul>
         </section>
         <section id="c-food" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+            <img src="assets/care-food.webp" alt="ごはんを食べるKIAZちゃん" width="240" height="240" loading="lazy" class="float-right ml-3 mb-1 w-24 sm:w-32 h-auto rounded-xl bg-white">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad] flex items-center gap-2"><span class="text-xl leading-none">🥗</span>食事・水分：こまめに、バランスよく</h2>
             <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                 <li class="flex gap-2"><span class="text-indigo-400 shrink-0">●</span><span>水分をこまめにとります。のどが渇く前に少しずつ飲みます。</span></li>
@@ -383,16 +388,23 @@
 
   var R = {
     breath: { name: '深呼吸', hint: '背すじをのばして、楽に座ります。鼻から吸い、口からゆっくり吐きます。', phases: function (t) { return (t % 10) < 4 ? '吸って…' : '吐いて…'; } },
-    neck: { name: '首・肩', hint: '痛くない範囲で、ゆっくり。呼吸は止めません。', phases: function (t) { return ['肩を後ろへまわす','頭を右へ倒す','頭を左へ倒す','肩をストンと落とす'][Math.floor(t / 15) % 4]; } },
-    ear: { name: '耳ほぐし', hint: '耳の上のほうを指でつまみ、痛くない強さで動かします。耳まわりの血行をよくするセルフケアの一つで、効果には個人差があります。', phases: function (t) { return ['上へ引っぱる','横へ引っぱる','後ろへ5回まわす'][Math.floor(t / 10) % 3]; } }
+    neck: { name: '首・肩', hint: '痛くない範囲で、ゆっくり。呼吸は止めません。', imgs: ['neck-1','neck-2','neck-3','neck-4'], phases: function (t) { return ['首をゆっくり傾ける','首を左右に回す','肩をすくめてストン','肩を後ろに回す'][Math.floor(t / 15) % 4]; }, idx: function (t) { return Math.floor(t / 15) % 4; } },
+    ear: { name: '耳ほぐし', hint: '痛くない強さで、耳まわりをやさしく動かします。耳まわりの血行をよくするセルフケアの一つで、効果には個人差があります。', imgs: ['ear-1','ear-2','ear-3','ear-4'], phases: function (t) { return ['耳をやさしくつまむ','耳を後ろに引く','耳を包んでくるくる','耳の上をなでる'][Math.floor(t / 15) % 4]; }, idx: function (t) { return Math.floor(t / 15) % 4; } }
   };
   var rk = 'breath', timer = null;
+  function showImg(k, i) {
+    var img = document.getElementById('routineImg'), r = R[k];
+    if (!r.imgs) { img.classList.add('hidden'); return; }
+    img.src = 'assets/care-' + r.imgs[i] + '.webp'; img.alt = r.phases(i * 15);
+    img.classList.remove('hidden');
+  }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
   function selectR(k) {
     rk = k; stop();
     document.querySelectorAll('#routineTabs .lv-tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.r === k)); });
     document.getElementById('routinePhase').textContent = R[k].name;
     document.getElementById('routineHint').textContent = R[k].hint;
+    showImg(k, 0);
     document.getElementById('routineTime').textContent = '60';
     document.getElementById('routineStart').textContent = 'スタート（60秒）';
   }
@@ -401,6 +413,7 @@
     if (timer) { selectR(rk); return; }
     var t = 0, btn = this; btn.textContent = 'ストップ';
     document.getElementById('routinePhase').textContent = R[rk].phases(0);
+    if (R[rk].idx) showImg(rk, R[rk].idx(0));
     timer = setInterval(function () {
       t++;
       document.getElementById('routineTime').textContent = String(Math.max(60 - t, 0));
@@ -410,7 +423,7 @@
         document.getElementById('routineHint').textContent = 'からだの感じを、ゆっくり確かめてみてください。';
         btn.textContent = 'もう一度（60秒）';
         try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
-      } else { document.getElementById('routinePhase').textContent = R[rk].phases(t); }
+      } else { document.getElementById('routinePhase').textContent = R[rk].phases(t); if (R[rk].idx) showImg(rk, R[rk].idx(t)); }
     }, 1000);
   });
   selectR('breath');
