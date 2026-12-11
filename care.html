@@ -162,7 +162,7 @@
         <section id="timeline" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
             <h2 class="font-display text-lg sm:text-xl text-[#7d49ad]">⏱ 気圧が下がる「前・最中・あと」の過ごし方</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">① 下がる前（半日〜前日）</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>睡眠時間をしっかりとる</li><li>水分をこまめにとる</li><li>耳まわりをほぐしておく（くるくる耳マッサージ）</li><li>予定に余裕をもたせる</li><li>痛み止めなどを常備している人は、使い方を主治医に確認しておく</li></ul></div>
+                <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">① 下がる前（半日〜前日）</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>睡眠時間をしっかりとる</li><li>水分をこまめにとる</li><li>耳まわりをほぐしておく（耳ほぐし）</li><li>予定に余裕をもたせる</li><li>痛み止めなどを常備している人は、使い方を主治医に確認しておく</li></ul></div>
                 <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">② 下がっている最中</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>がんばりすぎず、休める時間を作る</li><li>首・肩・耳まわりを温める</li><li>ぬるめの入浴や深呼吸で、からだをゆるめる</li><li>痛みやめまいの「予兆」を感じたら、早めに休む・対処する</li><li>カフェインやお酒は控えめに</li></ul></div>
                 <div class="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div class="text-sm font-black text-[#6b3fa0] mb-1.5">③ 下がったあと</div><ul class="space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4"><li>軽い散歩や朝の光で、リズムを戻す</li><li>水分と食事で、からだを立て直す</li><li>KIAZの体調ログで、どう感じたか記録する</li><li>気圧が上がるときに不調を感じる人もいるので、様子を見る</li></ul></div>
             </div>
@@ -189,7 +189,7 @@
             <details class="rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
                 <summary class="cursor-pointer text-sm font-black text-slate-100">😵‍💫 めまい・ふらつき</summary>
                 <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
-                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>座るか横になって、頭を動かさず休む</li><li>ゆっくり立ち上がる</li><li>耳まわりを温めてほぐす（くるくる耳マッサージ）</li><li>内関（手首の内側）のツボを軽く押す方法も知られています</li></ul></div>
+                    <div><div class="font-black text-[#6b3fa0] mb-1">やってみること</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>座るか横になって、頭を動かさず休む</li><li>ゆっくり立ち上がる</li><li>耳をつまんで、軽く引っぱったり回したりしてほぐす（耳ほぐし）</li><li>内関（手首の内側）のツボを軽く押す方法も知られています</li></ul></div>
                     <div><div class="font-black text-slate-500 mb-1">避けたいこと</div><ul class="space-y-1 list-disc pl-4 text-slate-300"><li>急に立つ・振り向く</li><li>長湯</li><li>運転や高い所での作業</li></ul></div>
                 </div><p class="mt-2 text-[11px] text-rose-400">立っていられないほど強い、意識がぼんやりする、手足がうまく動かないときは、すぐ医療機関へ。</p>
             </details>
@@ -215,7 +215,7 @@
             <div class="flex flex-wrap gap-1.5" id="routineTabs" role="group" aria-label="セルフケアを選ぶ">
                 <button type="button" data-r="breath" class="lv-tab">🌬 深呼吸</button>
                 <button type="button" data-r="neck" class="lv-tab">🧘 首・肩</button>
-                <button type="button" data-r="ear" class="lv-tab">👂 くるくる耳</button>
+                <button type="button" data-r="ear" class="lv-tab">👂 耳ほぐし</button>
             </div>
             <div id="routineBox" class="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center">
                 <div id="routinePhase" class="font-display text-2xl text-[#6b3fa0] min-h-[2.2rem]">ボタンを押して始めます</div>
@@ -357,7 +357,7 @@
 (function () {
   var PICKS = {
     1: [['🌞','朝の光と、生活リズム','起きる時間をそろえ、朝の光を浴びます。','#c-morning'],['🚶','軽い運動','ウォーキングなど、軽く汗ばむ程度を習慣に。','#c-stretch'],['🥗','3食そろえる','食事を抜かず、水分もこまめに。','#c-food']],
-    2: [['💧','こまめな水分','のどが渇く前に少しずつ飲みます。','#c-food'],['🧘','首・肩のストレッチ','痛くない範囲で、肩まわし・首の横のばし。','#c-stretch'],['👂','くるくる耳マッサージ','耳まわりの血のめぐりを整えます。','#timer']],
+    2: [['💧','こまめな水分','のどが渇く前に少しずつ飲みます。','#c-food'],['🧘','首・肩のストレッチ','痛くない範囲で、肩まわし・首の横のばし。','#c-stretch'],['👂','耳ほぐし','耳まわりの血のめぐりを整えます。','#timer']],
     3: [['🛌','予定に余裕＋早めに休む','詰めこまず、休める時間を先に確保。','#c-plan'],['🛁','ぬるめの入浴','38〜40℃で10〜15分。','#c-bath'],['👂','耳まわりをほぐす・温める','予兆のうちに、早めの対処を。','#timer']],
     4: [['😴','睡眠を最優先','早めに寝て、起きる時間はそろえます。','#c-sleep'],['📅','予定を動かせるなら動かす','大事な用事は、前後の日にずらせないか考えます。','#c-plan'],['🌬','深呼吸で、からだをゆるめる','吸う4秒・吐く6秒を5回。','#timer']]
   };
@@ -384,7 +384,7 @@
   var R = {
     breath: { name: '深呼吸', hint: '背すじをのばして、楽に座ります。鼻から吸い、口からゆっくり吐きます。', phases: function (t) { return (t % 10) < 4 ? '吸って…' : '吐いて…'; } },
     neck: { name: '首・肩', hint: '痛くない範囲で、ゆっくり。呼吸は止めません。', phases: function (t) { return ['肩を後ろへまわす','頭を右へ倒す','頭を左へ倒す','肩をストンと落とす'][Math.floor(t / 15) % 4]; } },
-    ear: { name: 'くるくる耳', hint: '耳を軽くつまんで、気持ちよい強さで。', phases: function (t) { return ['上へ引っぱる','横へ引っぱる','後ろへ5回まわす'][Math.floor(t / 10) % 3]; } }
+    ear: { name: '耳ほぐし', hint: '耳の上のほうを指でつまみ、痛くない強さで動かします。耳まわりの血行をよくするセルフケアの一つで、効果には個人差があります。', phases: function (t) { return ['上へ引っぱる','横へ引っぱる','後ろへ5回まわす'][Math.floor(t / 10) % 3]; } }
   };
   var rk = 'breath', timer = null;
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
