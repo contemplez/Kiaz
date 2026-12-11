@@ -2311,7 +2311,7 @@
                                 <span class="text-slate-400">|</span>
                                 <span>最大1時間${up ? '上昇' : '低下'}: <strong class="${meta.dropColor}">${sgn(ev.maxDrop1h)} hPa/h</strong></span>
                             </div>
-                            ${ev.basis ? `<div class="text-[11px] text-slate-500">判定の根拠（${meta.shortName}になった時点）: ${ev.basis}</div>` : ''}
+                            ${ev.lookbackH ? `<div class="text-[11px] text-slate-500">※ この時刻は「${ev.lookbackH}時間でまとめて見ると基準を超えた」時点です。気圧が${up ? '上がった' : '下がった'}のは主にこの時刻より前で、この時刻の前後はほぼ横ばいです。</div>` : ''}${ev.basis ? `<div class="text-[11px] text-slate-500">判定の根拠（${meta.shortName}になった時点）: ${ev.basis}</div>` : ''}
                         </div>
 
                         <div class="border-t sm:border-t-0 border-slate-800/60 pt-2 sm:pt-0 shrink-0 w-full sm:w-[200px]">
