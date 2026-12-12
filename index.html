@@ -3641,7 +3641,17 @@
             });
         }
 
-        window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', window.scrollY > 40); }, { passive: true });
+        // ヘッダーの縮みは、縮む位置と戻る位置をずらして（ヒステリシス）、境目での高速なちらつきを防ぐ
+        (function () {
+            let ticking = false;
+            const apply = () => {
+                ticking = false;
+                const y = window.scrollY, b = document.body;
+                if (!b.classList.contains('scrolled') && y > 140) b.classList.add('scrolled');
+                else if (b.classList.contains('scrolled') && y < 20) b.classList.remove('scrolled');
+            };
+            window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+        })();
 
         function initPush() {
             if (pushSupported()) {
