@@ -287,7 +287,7 @@
                             <div id="heroTimeWindow" class="text-xs sm:text-sm font-bold text-slate-300 mb-1">
                                 72時間先までの気圧推移をスキャン中
                             </div>
-                            <h2 id="heroTitle" class="font-display text-xl sm:text-3xl text-[#6b3fa0] leading-tight">
+                            <h2 id="heroTitle" class="font-display text-lg sm:text-3xl text-[#6b3fa0] leading-snug">
                                 しばらくお待ちください
                             </h2>
                             <div id="hero24h" class="mt-3"></div>
@@ -1002,6 +1002,13 @@
             return `${formatDayLabel(date)} ${h}:00`;
         }
 
+        // 開始と終了が同じ日なら、日付は1回だけ書く（例：明日 12/13(日) 10:00〜19:00）
+        function formatShortRange(a, b) {
+            const same = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+            if (same) return `${formatShortDateTime(a)}〜${String(b.getHours()).padStart(2, '0')}:00`;
+            return `${formatShortDateTime(a)} 〜 ${formatShortDateTime(b)}`;
+        }
+
         function formatLogDateTime(date) {
             const h = String(date.getHours()).padStart(2, '0');
             const m = String(date.getMinutes()).padStart(2, '0');
@@ -1010,7 +1017,7 @@
 
         // 都道府県・市・区まで細かく分けて表示するための分解
         function getLocationParts(loc) {
-            if (loc.isGps) return { sub: `緯度${Number(loc.lat).toFixed(3)} 経度${Number(loc.lon).toFixed(3)}`, main: loc.name || '現在地 (GPS)' };
+            if (loc.isGps) return { sub: `${Number(loc.lat).toFixed(2)}, ${Number(loc.lon).toFixed(2)}`, main: loc.name || '現在地 (GPS)' };
             const name = loc.name || '';
             const subs = [loc.admin1, loc.admin2, loc.admin3].filter(v => v && v !== name && !name.startsWith(v));
             const uniq = subs.filter((v, i) => subs.indexOf(v) === i);
@@ -1882,9 +1889,9 @@
             els.heroLevelText.textContent = isRise ? meta.fullName.replace(/低下$/, '上昇') : meta.fullName;
 
             if (primaryEvent) {
-                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-base sm:text-xl text-[#7d49ad]">${formatShortDateTime(primaryEvent.startTime)} 〜 ${formatShortDateTime(primaryEvent.endTime)}</span>`;
+                els.heroTimeWindow.innerHTML = `<span class="block text-[11px] text-slate-500 font-bold">⏰ 特に注意したい時間帯（気圧${isRise ? '上昇' : '低下'}）</span><span class="inline-block mt-0.5 px-2.5 py-1 rounded-lg bg-white/70 border border-slate-700 font-display text-sm sm:text-xl text-[#7d49ad] whitespace-nowrap">${formatShortRange(primaryEvent.startTime, primaryEvent.endTime)}</span>`;
                 const riseTitles = { 2: 'やや気圧が上がる時間帯があります', 3: '気圧が大きく上がる見込みの時間帯があります', 4: '気圧が急に大きく上がる見込みがあります' };
-                els.heroTitle.textContent = `${isRise ? riseTitles[highestLevel] : meta.title}（${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa）`;
+                els.heroTitle.innerHTML = `${isRise ? riseTitles[highestLevel] : meta.title}<span class="block mt-1 text-sm sm:text-lg text-slate-400 font-bold whitespace-nowrap">${primaryEvent.startPressure.toFixed(1)} → ${primaryEvent.minPressure.toFixed(1)} hPa</span>`;
                 els.heroActionText.textContent = meta.action;
 
                 els.heroMaxDrop.textContent = (primaryEvent.totalDrop > 0 ? '+' : '') + primaryEvent.totalDrop.toFixed(1);
