@@ -2,7 +2,7 @@
 // - CF_TOKEN: Cloudflare Web Analytics のトークン（Cookieを使わない・個人を特定しない統計）
 // - GA_ID   : Google アナリティクス4 の測定ID（例 G-XXXXXXXXXX）。Cookieを使います
 (function () {
-  var CF_TOKEN = '';
+  var CF_TOKEN = '3672017330814fe895ffa0769a0c8ae2';
   var GA_ID = '';
 
   var host = location.hostname;
